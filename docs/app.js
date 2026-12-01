@@ -2579,7 +2579,7 @@ function gymDoc(s, r, tot, hech) {
   }).join('')}</section>`;
 }
 function itemResumen(s, b, bi, ii, it, r) {
-  const n = nSeries(b, it), k = `${s.id}|${bi}|${ii}`, abierto = S.ui.exAb?.has(k), vid = vidId(it.video);
+  const n = nSeries(b, it), k = `${s.id}|${bi}|${ii}`, abierto = S.ui.exAb?.has(k), vurl = vidDe(it), vid = vidId(vurl);
   const ok = Array.from({ length: n }, (_, j) => !!r.sets?.[`${bi}|${ii}|${j}`]?.ok).filter(Boolean).length;
   const com = r.coment?.[`${bi}|${ii}`] || '', hay = !!(it.notas || com), verC = S.ui.hCom?.has(k);
   const rp = String(it.rpe || '').match(/^\s*(RPE|REP|RIR)\s*([\d.,\-–]+)\s*$/i);
@@ -2592,17 +2592,17 @@ function itemResumen(s, b, bi, ii, it, r) {
   const kg = `<label class="tkg">${iguales ? `<input data-kgall="${k}" inputmode="decimal" value="${esc(kgs[0])}" placeholder="${esc(u?.kg.at(-1) ?? '–')}" aria-label="Kilos de ${esc(it.nombre || '')}">` : `<span>${esc(kgs.filter(Boolean).join('·'))}</span>`}<small>kg</small></label>`;
   const panel = verC ? `<div class="exmc">${it.notas ? `<p><b>Indicaciones:</b> ${esc(it.notas)}</p>` : ''}<textarea class="com" data-com="${k}" rows="2" placeholder="Escribe un comentario para tu entrenador">${esc(com)}</textarea></div>` : '';
   return `<div class="te ${ok && ok === n ? 'done' : ''}">
-    ${vid ? `<button type="button" class="tv" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/default.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : '<span class="tv nov"></span>'}
+    ${vid ? `<button type="button" class="tv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : '<span class="tv nov"></span>'}
     <div class="ti"><b class="tn">${esc(it.nombre || '')}</b><div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button></div>${prev}</div>
     ${kg}<button type="button" class="tex" data-hx="exAb|${k}" aria-pressed="${!!abierto}" aria-label="Ver detalle">${abierto ? '⌃' : '⌄'}</button>
     ${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
 }
 function itemDep(s, b, bi, ii, it, r) {
-  const v = vidId(it.video), c = DEP[s.deporte]?.c;
+  const vurl = vidDe(it), v = vidId(vurl), c = DEP[s.deporte]?.c;
   const extra = [it.dist && (s.deporte === 'natacion' ? it.dist + ' m' : it.dist), it.tiempo && (s.deporte === 'natacion' ? it.tiempo + ' min' : it.tiempo), it.ritmo, it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe), it.desc && (s.deporte === 'fuerza' ? 'Desc. ' + it.desc : 'Rec. ' + it.desc)].filter(Boolean).join(' · ');
   const tk = tareaDe(it, s.deporte);
   const cab = `<div class="exh"><div class="t"><h3>${tk.tit}</h3>${s.deporte === 'fuerza' && it.reps ? `<span class="rx">Reps ${esc(it.reps)}${extra ? ' · ' + esc(extra) : ''}</span>` : extra ? `<span class="rx">${esc(extra)}</span>` : ''}${it.notas ? `<span class="cue">${esc(it.notas)}</span>` : ''}${s.deporte === 'fuerza' ? ultimaVez(it, s) : ''}</div>
-    ${v ? `<button type="button" class="thumb" ${tramo(it.video)} data-n="${esc(it.nombre)}" aria-label="Ver vídeo: ${esc(it.nombre)}"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : ''}
+    ${v ? `<button type="button" class="thumb" ${tramo(vurl)} data-n="${esc(it.nombre)}" aria-label="Ver vídeo: ${esc(it.nombre)}"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : ''}
     ${s.deporte !== 'fuerza' ? `<button type="button" class="chk" data-hecho="${s.id}|${bi}|${ii}" aria-pressed="${!!r.hecho?.[`${bi}|${ii}`]}" aria-label="Marcar hecho">${CHECK}</button>` : ''}</div>`;
   let body = '';
   if (tk.resto.trim()) body += tk.html(tk.resto);
@@ -2741,6 +2741,19 @@ async function duracionYT(v) {
       const pl = new YT.Player(h, { videoId: v, events: { onReady: () => { const d = Math.round(pl.getDuration()); if (d) { clearTimeout(t); fin(d); } else { pl.mute(); pl.playVideo(); } }, onStateChange: () => { const d = Math.round(pl.getDuration()); if (d) { clearTimeout(t); fin(d); } }, onError: () => { clearTimeout(t); fin(null); } } });
     });
   } catch (e) { return null; }
+}
+// Vídeo de un ejercicio: el suyo; si no tiene, el de la biblioteca o el de otra sesión con el mismo ejercicio (mismo nombre)
+const nomN = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+let vidMapa = null, vidMapaK = '';
+function vidDe(it) {
+  if (vidId(it.video)) return it.video;
+  const EJ = D.ejercicio || [], SS = D.sesion || [], k = EJ.length + '|' + SS.length;
+  if (!vidMapa || vidMapaK !== k) {
+    vidMapa = new Map(); vidMapaK = k;
+    EJ.forEach(e => { if (vidId(e.video)) { vidMapa.set('#' + e.id, e.video); if (!vidMapa.has(nomN(e.nombre))) vidMapa.set(nomN(e.nombre), e.video); } });
+    SS.forEach(x => (x.bloques || []).forEach(b => (b.items || []).forEach(y => { if (vidId(y.video) && !vidMapa.has(nomN(y.nombre))) vidMapa.set(nomN(y.nombre), y.video); })));
+  }
+  return (it.ej && vidMapa.get('#' + it.ej)) || vidMapa.get(nomN(it.nombre)) || '';
 }
 const vidId = u => (String(u || '').match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 // Tramo del vídeo: ?start=S&end=E en el enlace (para quedarse con 10 s de un vídeo más largo); la app lo repite en bucle
