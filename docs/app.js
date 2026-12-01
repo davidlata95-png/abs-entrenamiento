@@ -2063,6 +2063,7 @@ function niceStep(max) { const r = max / 4, p = Math.pow(10, Math.floor(Math.log
    MODO DEPORTISTA
    ====================================================================== */
 let colaR = LS.get('abs2-colaR', {});
+const regLocal = {};
 async function entrarDep(id, pin, silencioso) {
   const cache = LS.get('abs2-cache', null);
   if (silencioso && cache?.modo === 'dep') { aplicarDep(cache.r); marcoDep(); }
@@ -2070,9 +2071,12 @@ async function entrarDep(id, pin, silencioso) {
     const j = await api({ a: 'login', id, pin });
     if (!j.ok) { if (j.error === 'pin') { LS.del('abs2-auth'); return silencioso ? pantallaAcceso() : ($('#err').textContent = 'PIN incorrecto.'); } throw 0; }
     S.auth = { modo: 'dep', id, pin, nombre: j.dep.nombre }; LS.set('abs2-auth', S.auth);
-    Object.values(colaR).forEach(r => { const i = j.registros.findIndex(x => x.id === r.id); if (i >= 0) j.registros[i] = r; else j.registros.push(r); });
+    [...Object.values(colaR), ...Object.values(regLocal)].forEach(r => { const i = j.registros.findIndex(x => x.id === r.id); if (i >= 0) j.registros[i] = r; else j.registros.push(r); });
     LS.set('abs2-cache', { modo: 'dep', r: j });
-    aplicarDep(j); marcoDep(); enviarRegs();
+    // Si el deportista está escribiendo (kg, comentario…), no repintamos hasta que suelte la casilla: así no se le cierra el teclado ni se pierde lo escrito
+    const pintar = () => { aplicarDep(j); marcoDep(); enviarRegs(); }, foco = document.activeElement;
+    if (foco && /^(INPUT|TEXTAREA)$/.test(foco.tagName) && foco.closest('#main')) { const f = () => { setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { document.removeEventListener('focusout', f); pintar(); } }, 400); }; document.addEventListener('focusout', f); enviarRegs(); }
+    else pintar();
   } catch (e) {
     if (cache?.modo === 'dep') { aplicarDep(cache.r); marcoDep(); setSync('Sin conexión'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión.';
@@ -2688,6 +2692,7 @@ function enlazarSesionDep(m) {
     if (b.dataset.rpe) { const [sid, v] = b.dataset.rpe.split('|'); const r = reg(sid); r.rpe = +v; const mi = m.querySelector(`[data-min="${sid}"]`); r.minutos = +mi.value || ''; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $(`#rpeT-${sid}`).textContent = RPE_TXT[+v]; $(`#ua-${sid}`).textContent = ua(r) + ' UA'; return; }
     if (b.dataset.guardar) { const sid = b.dataset.guardar, r = reg(sid); r.minutos = +m.querySelector(`[data-min="${sid}"]`).value || ''; if (r.rpe === undefined || r.rpe === '') return toast('Elige el RPE de la sesión'); if (!r.minutos) return toast('Escribe los minutos'); guardarReg(r, true); toast(`Guardado: ${ua(r)} UA`); return; }
   };
+  if (!m._sel) { m._sel = 1; m.addEventListener('focus', e => { const t = e.target; if ((t.dataset?.kg || t.dataset?.kgall) && t.value) { const v0 = t.value; setTimeout(() => { if (t.value === v0) t.select?.(); }, 80); } }, true); }
   m.oninput = e => {
     const t = e.target;
     if (t.dataset.kgall) { const [sid, bi, ii] = t.dataset.kgall.split('|'), s = byId('sesion', sid), bl = s.bloques[+bi], r = reg(sid); for (let j = 0; j < nSeries(bl, bl.items[+ii]); j++) r.sets[`${bi}|${ii}|${j}`] = { ...(r.sets[`${bi}|${ii}|${j}`] || {}), kg: t.value }; guardarReg(r); m.querySelectorAll(`[data-kg^="${sid}|${bi}|${ii}|"]`).forEach(x => x.value = t.value); }
@@ -2698,8 +2703,9 @@ function enlazarSesionDep(m) {
   };
 }
 let tReg;
+
 function guardarReg(r, ya) {
-  colaR[r.id] = r; LS.set('abs2-colaR', colaR);
+  regLocal[r.id] = r; colaR[r.id] = r; LS.set('abs2-colaR', colaR);
   const c = LS.get('abs2-cache', null); if (c?.modo === 'dep') { const i = c.r.registros.findIndex(x => x.id === r.id); if (i >= 0) c.r.registros[i] = r; else c.r.registros.push(r); LS.set('abs2-cache', c); }
   clearTimeout(tReg); tReg = setTimeout(enviarRegs, ya ? 50 : 1200);
 }
