@@ -2553,24 +2553,45 @@ function itemHarbiz(s, b, bi, ii, it, r) {
   if (ui('hNota') || com) html += `<textarea class="com" data-com="${k}" rows="2" placeholder="Notas para tu entrenador">${esc(com)}</textarea>`;
   return html + '</article>';
 }
-function itemResumen(s, b, bi, ii, it, r) {
-  const n = nSeries(b, it), ok = Array.from({ length: n }, (_, k) => !!r.sets?.[`${bi}|${ii}|${k}`]?.ok).filter(Boolean).length;
-  const x = [n + (b.circuito ? (n === 1 ? ' vuelta' : ' vueltas') : ' × ' + (it.reps || '—')), it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe), it.desc && 'desc. ' + it.desc].filter(Boolean);
-  const k = `${s.id}|${bi}|${ii}`, abierto = S.ui.exAb?.has(k);
-  // Comentario del ejercicio (indicaciones del entrenador o lo que escribió el deportista): icono amarillo si hay; al tocarlo se ve
-  const com = r.coment?.[`${bi}|${ii}`] || '', verC = S.ui.hCom?.has(k);
-  const panel = com && verC ? `<div class="exmc"><p>${esc(com)}</p></div>` : '';
-  return `<div class="exw"><details class="exd ${ok && ok === n ? 'done' : ''}" data-exd="${k}" ${abierto ? 'open' : ''}><summary><span class="exn">${esc(it.nombre || '')}</span><span class="exc">${x.map(esc).join(' · ')}${ok && ok < n ? ` · ${ok}/${n} series` : ''}</span>${(() => { const u = ultimaKg(it, s); if (!u) return ''; const dd = Math.round((parseKey(s.fecha) - parseKey(u.f)) / 864e5); return `<span class="exprev">${dd >= 5 && dd <= 9 ? 'Semana pasada' : 'Última vez (' + fmtD(parseKey(u.f)) + ')'}: <b>${esc(u.kg.join(' · '))} kg</b></span>`; })()}${com ? `<button type="button" class="exm on" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="Ver comentario">${ICO_H.nota}</button>` : ''}${vidId(it.video) ? `<button type="button" class="exv" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}">${PLAY}</button>` : ''}${(() => {
-    // Carga sin desplegar: un solo campo de kg para todas las series (si cada serie lleva un peso distinto, se apunta en el detalle)
-    const kgs = Array.from({ length: n }, (_, j) => r.sets?.[`${bi}|${ii}|${j}`]?.kg || ''), iguales = kgs.every(v => v === kgs[0]), ult = ultimaKg(it, s);
-    return `<label class="exkgw">${iguales ? `<input class="exkg" data-kgall="${k}" inputmode="decimal" value="${esc(kgs[0])}" placeholder="${esc(ult?.kg.at(-1) ?? '—')}" aria-label="Kilos de ${esc(it.nombre || '')}">` : `<span class="exkgv">${esc(kgs.filter(Boolean).join(' · '))}</span>`}<span>kg</span></label>`;
-  })()}</summary>${itemDep(s, b, bi, ii, it, r)}</details>${panel}</div>`;
-}
 /* Gimnasio como en Train2Go: la sesión en una hoja, cada parte con su título y cada ejercicio en una línea
    (series × reps · RPE · descanso) con su casilla de «Realizado». Al tocar el ejercicio se abre el detalle
    (vídeo, indicaciones y la tabla para apuntar los kilos). Abajo, «Marcar sesión como realizada». */
+/* Gimnasio como en Train2Go: cada bloque con su nombre en amarillo, las vueltas (↻ 3) y la casilla de bloque hecho;
+   cada ejercicio con su vídeo a la izquierda, el nombre y debajo RPE · series×reps · descanso, bocadillo amarillo si
+   hay indicaciones o comentario, los kilos de la semana pasada y, a la derecha, la casilla para apuntar los kilos.
+   La flecha abre el detalle (tabla de series y comentario para el entrenador). */
+const ICO_VUELTAS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+const ICO_RELOJ = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v5l3 2" stroke="var(--card)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const ICO_BOCA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>';
 function gymDoc(s, r, tot, hech) {
-  return `<section class="card swdoc gym">${(s.bloques || []).filter(b => (b.items || []).length).map((b, nb) => { const bi = s.bloques.indexOf(b); return `<div class="gblk" data-n="${nb % 6}"><h4>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.tiempo ? ` <small>${esc(b.tiempo)}</small>` : ''}</h4>${b.circuito ? `<p class="circ">↻ Circuito: haz los ejercicios seguidos${b.descV ? ` y descansa ${esc(b.descV)} al acabar cada vuelta` : ''}</p>` : ''}${(b.items || []).map((it, ii) => itemResumen(s, b, bi, ii, it, r)).join('')}</div>`; }).join('')}</section>`;
+  return `<section class="card tgym">${(s.bloques || []).filter(b => (b.items || []).length).map(b => {
+    const bi = s.bloques.indexOf(b), ks = [];
+    (b.items || []).forEach((it, ii) => { for (let j = 0; j < nSeries(b, it); j++) ks.push(`${bi}|${ii}|${j}`); });
+    const hecho = ks.length && ks.every(k => r.sets?.[k]?.ok), plegado = S.ui.gPleg?.has(`${s.id}|${bi}`);
+    return `<div class="tb"><div class="tbh"><span class="tbn">${esc(b.nombre || 'Bloque ' + (bi + 1))}</span>${b.series ? `<span class="tbv">${ICO_VUELTAS}${b.series}</span>` : ''}
+      <button type="button" class="tbok" data-hblk="${s.id}|${bi}" aria-pressed="${!!hecho}" aria-label="Bloque hecho">${CHECK}</button>
+      <button type="button" class="tbpl" data-hx="gPleg|${s.id}|${bi}" aria-label="${plegado ? 'Desplegar' : 'Plegar'} bloque">${plegado ? '⌄' : '⌃'}</button></div>
+      ${plegado ? '' : (b.items || []).map((it, ii) => itemResumen(s, b, bi, ii, it, r)).join('')}</div>`;
+  }).join('')}</section>`;
+}
+function itemResumen(s, b, bi, ii, it, r) {
+  const n = nSeries(b, it), k = `${s.id}|${bi}|${ii}`, abierto = S.ui.exAb?.has(k), vid = vidId(it.video);
+  const ok = Array.from({ length: n }, (_, j) => !!r.sets?.[`${bi}|${ii}|${j}`]?.ok).filter(Boolean).length;
+  const com = r.coment?.[`${bi}|${ii}`] || '', hay = !!(it.notas || com), verC = S.ui.hCom?.has(k);
+  const rp = String(it.rpe || '').match(/^\s*(RPE|REP|RIR)\s*([\d.,\-–]+)\s*$/i);
+  const rpe = it.rpe ? (rp ? `<span class="tm"><small>${esc(rp[1].toUpperCase() === 'REP' ? 'RPE' : rp[1].toUpperCase())}</small> ${esc(rp[2])}</span>` : /^\d/.test(it.rpe) ? `<span class="tm"><small>RPE</small> ${esc(it.rpe)}</span>` : `<span class="tm tx">${esc(it.rpe)}</span>`) : '';
+  const sr = `<span class="tm">${b.series && n === +b.series ? 1 : n}<small>X</small>${esc(it.reps || '—')}</span>`;
+  const ds = it.desc && /\d/.test(it.desc) ? `<span class="tm">${ICO_RELOJ} ${esc(it.desc)}</span>` : '';
+  const u = ultimaKg(it, s), dd = u ? Math.round((parseKey(s.fecha) - parseKey(u.f)) / 864e5) : 0;
+  const prev = u ? `<p class="tprev">${dd >= 5 && dd <= 9 ? 'Semana pasada' : 'Última vez (' + fmtD(parseKey(u.f)) + ')'}: <b>${esc(u.kg.join(' · '))} kg</b></p>` : '';
+  const kgs = Array.from({ length: n }, (_, j) => r.sets?.[`${bi}|${ii}|${j}`]?.kg || ''), iguales = kgs.every(v => v === kgs[0]);
+  const kg = `<label class="tkg">${iguales ? `<input data-kgall="${k}" inputmode="decimal" value="${esc(kgs[0])}" placeholder="${esc(u?.kg.at(-1) ?? '–')}" aria-label="Kilos de ${esc(it.nombre || '')}">` : `<span>${esc(kgs.filter(Boolean).join('·'))}</span>`}<small>kg</small></label>`;
+  const panel = verC ? `<div class="exmc">${it.notas ? `<p><b>Indicaciones:</b> ${esc(it.notas)}</p>` : ''}<textarea class="com" data-com="${k}" rows="2" placeholder="Escribe un comentario para tu entrenador">${esc(com)}</textarea></div>` : '';
+  return `<div class="te ${ok && ok === n ? 'done' : ''}">
+    ${vid ? `<button type="button" class="tv" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/default.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : '<span class="tv nov"></span>'}
+    <div class="ti"><b class="tn">${esc(it.nombre || '')}</b><div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button></div>${prev}</div>
+    ${kg}<button type="button" class="tex" data-hx="exAb|${k}" aria-pressed="${!!abierto}" aria-label="Ver detalle">${abierto ? '⌃' : '⌄'}</button>
+    ${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
 }
 function itemDep(s, b, bi, ii, it, r) {
   const v = vidId(it.video), c = DEP[s.deporte]?.c;
@@ -2643,6 +2664,9 @@ function enlazarSesionDep(m) {
       const todas = ks.every(k => fz ? r.sets[k]?.ok : r.hecho[k]); ks.forEach(k => { if (fz) r.sets[k] = { ...(r.sets[k] || {}), ok: !todas }; else r.hecho[k] = !todas; });
       guardarReg(r); pinta(); if (!todas) toast('¡Sesión realizada! Ahora elige el RPE y guarda'); return;
     }
+    if (b.dataset.hblk) { e.preventDefault(); const [sid, bi] = b.dataset.hblk.split('|'), ss = byId('sesion', sid), bl = ss.bloques[+bi], r = reg(sid), ks = [];
+      (bl.items || []).forEach((it, ii) => { for (let j = 0; j < nSeries(bl, it); j++) ks.push(`${bi}|${ii}|${j}`); });
+      const todas = ks.every(k => r.sets[k]?.ok); ks.forEach(k => r.sets[k] = { ...(r.sets[k] || {}), ok: !todas }); guardarReg(r); pinta(); return; }
     if (b.dataset.hcomp) { e.preventDefault();
       const [sid, bi, ii] = b.dataset.hcomp.split('|'), s = byId('sesion', sid), bl = s.bloques[+bi], it = bl.items[+ii], n = nSeries(bl, it), r = reg(sid);
       const todas = Array.from({ length: n }, (_, j) => r.sets[`${bi}|${ii}|${j}`]?.ok).every(Boolean);
