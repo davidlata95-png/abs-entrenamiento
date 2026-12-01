@@ -601,3 +601,6 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .swa-x p{padding:1px 0;color:var(--fg);opacity:.85}
 .swtot{display:flex;justify-content:space-between;margin:14px 0 4px;padding-top:10px;border-top:2px solid var(--fg);font-weight:800}
 .swdoc.mini .swh{font-size:10.5px;margin:8px 0 3px;padding-bottom:3px}.swdoc.mini .swh b{font-size:10.5px}
+/* Peso de la semana anterior en el mismo ejercicio, visible sin desplegar */
+.exprev{grid-column:1;font-size:12.5px;color:var(--muted);margin-top:2px}
+.exprev b{color:var(--fg);font-variant-numeric:tabular-nums}
