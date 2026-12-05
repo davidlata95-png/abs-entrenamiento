@@ -2746,7 +2746,9 @@ const numReps = t => { const m = String(t ?? '').match(/^\s*(\d{1,2})\s*(reps?\.
 // 1RM estimado (Epley): kilos × (1 + reps / 30); solo hasta 12 repeticiones, donde la fórmula es fiable
 const e1rm = (kg, reps) => !kg || !reps || reps > 12 ? 0 : reps === 1 ? kg : kg * (1 + reps / 30);
 const regPara = (s, d) => byId('registro', s.grupo ? `${s.id}~${d.id}` : s.id);
-const planNombre = id => byId('plan', id)?.nombre || (S.planesDep || []).find(p => p.id === id)?.nombre || 'Mesociclo';
+// Nombre del mesociclo: el del plan; si el plan ya no existe, sale del identificador («abs-seco-high-force» → «High Force»)
+const planNombre = id => byId('plan', id)?.nombre || (S.planesDep || []).find(p => p.id === id)?.nombre
+  || (/^[a-z0-9-]+$/i.test(id) && /[a-z]{3}/i.test(id) && !/^(pl|m)[a-z0-9]{6,}$/.test(id) ? id.replace(/^abs-seco-/, '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Mesociclo');
 const kgTxt = v => String(Math.round(v * 10) / 10).replace('.', ',');
 function mesociclos(d) {
   if (!d) return [];
