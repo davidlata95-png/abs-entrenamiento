@@ -336,7 +336,10 @@ function api_(q) {
     const { pin, ...pub } = dep;
     const mensajes = filas.filter(r => r.tipo === 'mensaje' && r.ref === dep.id).map(doc_).filter(Boolean);
     const checkins = filas.filter(r => r.tipo === 'checkin' && r.ref === dep.id).map(doc_).filter(Boolean);
-    return { ok: true, dep: pub, sesiones, registros, ejercicios, grupos, actividades, mensajes, checkins, strava: stravaEstadoDep_(dep.id), pushApp: props_().getProperty('PUSH_APP') || '' };
+    const videos = filas.filter(r => r.tipo === 'video' && r.ref === dep.id).map(doc_).filter(Boolean);
+    const pids = {}; sesiones.forEach(s => { if (s.plan && s.plan.id) pids[s.plan.id] = 1; });
+    const planes = docs_(filas.filter(r => r.tipo === 'plan' && pids[r.id]), 'plan').map(p => ({ id: p.id, nombre: p.nombre, semanas: p.semanas }));
+    return { ok: true, dep: pub, sesiones, registros, ejercicios, grupos, actividades, mensajes, checkins, videos, planes, strava: stravaEstadoDep_(dep.id), pushApp: props_().getProperty('PUSH_APP') || '' };
   }
   // El deportista marca sus días de gimnasio (1 = lunes … 7 = domingo)
   if (a === 'depDias') {
@@ -345,6 +348,35 @@ function api_(q) {
     dep.disponibilidad = (Array.isArray(q.dias) ? q.dias : []).map(Number).filter((n, i, l) => n >= 1 && n <= 7 && l.indexOf(n) === i).sort((x, y) => x - y);
     guardarDocs_([{ tipo: 'deportista', doc: dep }]);
     return { ok: true, dias: dep.disponibilidad };
+  }
+  // Vídeos de técnica: el deportista sube un vídeo corto de un ejercicio (ya comprimido en el móvil) y lo ven solo él y el entrenador.
+  // El archivo queda privado en la carpeta «ABS · Vídeos de técnica» del Drive del entrenador; la app lo pide aquí.
+  if (a === 'video') {
+    const coach = !!q.clave && claveOk_(q.clave), dep = coach ? null : deportista_(q.id, q.pin, false);
+    if (!coach && !dep) return { ok: false, error: 'pin' };
+    if (q.op === 'subir') {
+      if (!dep) return { ok: false, error: 'pin' };
+      const b64 = String(q.b64 || '');
+      if (!b64 || b64.length > 20e6) return { ok: false, error: 'tamaño' };
+      const mime = /^video\/(mp4|webm|quicktime)$/.test(String(q.mime)) ? String(q.mime) : 'video/mp4';
+      const ext = mime === 'video/webm' ? 'webm' : mime === 'video/quicktime' ? 'mov' : 'mp4';
+      const nombre = String(q.nombre || 'Ejercicio').slice(0, 120), fecha = String(q.fecha || '').slice(0, 10);
+      const blob = Utilities.newBlob(Utilities.base64Decode(b64), mime, [dep.nombre, nombre, fecha].join(' · ') + '.' + ext);
+      const file = carpetaVideos_().createFile(blob);
+      const v = { id: 'v' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), dep: dep.id, ses: String(q.ses || ''), k: String(q.k || ''), ej: String(q.ej || ''), nombre, fecha,
+        file: file.getId(), mime, dur: Math.round(+q.dur || 0), creado: new Date().toISOString(), nota: String(q.nota || '').slice(0, 500), corr: [] };
+      guardarDocs_([{ tipo: 'video', doc: v }]);
+      push_(['coach'], '🎥 Vídeo de ' + dep.nombre, nombre + (v.nota ? ' · ' + v.nota.slice(0, 120) : ' · pendiente de corregir'), URL_APP_ + '?video=' + v.id);
+      return { ok: true, video: v };
+    }
+    const v = doc_(leerDatos_().find(r => r.tipo === 'video' && r.id === String(q.vid)) || { json: 'null' });
+    if (!v || (!coach && v.dep !== dep.id)) return { ok: false, error: 'video' };
+    if (q.op === 'ver') {
+      let f; try { f = DriveApp.getFileById(v.file); } catch (e) { return { ok: false, error: 'archivo' }; }
+      const b = f.getBlob();
+      return { ok: true, mime: b.getContentType() || v.mime, b64: Utilities.base64Encode(b.getBytes()) };
+    }
+    return { ok: false, error: 'op' };
   }
   // El deportista guarda sus mensajes al entrenador y su check-in semanal
   if (a === 'depGuardar') {
@@ -414,6 +446,7 @@ function api_(q) {
       return { ok: true, datos: out };
     }
     if (q.op === 'guardar') {
+      (q.docs || []).filter(x => x.tipo === 'video' && x.doc && x.doc.avisar).forEach(x => { delete x.doc.avisar; push_([x.doc.dep], 'Tu entrenador ha corregido tu vídeo', (x.doc.nombre || 'Ejercicio') + ' · ábrelo para ver las correcciones', URL_APP_ + '?video=' + x.doc.id); });
       guardarDocs_(q.docs || []);
       (q.docs || []).filter(x => x.tipo === 'mensaje' && x.doc && x.doc.de === 'coach' && !x.doc.avisado && x.doc.origen !== 'Train2Go').forEach(x => push_([x.doc.dep], 'Tu entrenador te ha contestado', String(x.doc.txt || '').slice(0, 180)));
       // Comentarios nuevos que llegan de Train2Go: aviso al entrenador
@@ -425,7 +458,11 @@ function api_(q) {
     if (q.op === 'pushEstado') return { ok: true, estado: pushEstado_() };
     if (q.op === 'altaCodigo') { let c = props_().getProperty('ALTA_CODE'); if (!c || q.nuevo) { c = Utilities.getUuid().replace(/-/g, '').slice(0, 10); props_().setProperty('ALTA_CODE', c); } return { ok: true, codigo: c }; }
     if (q.op === 'pushPrueba') { const r = push_([String(q.a2 || 'coach')], 'ABS Entrenamiento', 'Aviso de prueba ✓'); return { ok: true, r: r }; }
-    if (q.op === 'borrar') { borrarDocs_(q.items || []); return { ok: true }; }
+    if (q.op === 'borrar') {
+      const vids = (q.items || []).filter(x => x.tipo === 'video').map(x => String(x.id));
+      if (vids.length) leerDatos_().filter(r => r.tipo === 'video' && vids.indexOf(r.id) >= 0).map(doc_).forEach(v => { try { DriveApp.getFileById(v.file).setTrashed(true); } catch (e) {} });
+      borrarDocs_(q.items || []); return { ok: true };
+    }
     // Asistente IA: la clave de la API de Anthropic se guarda en las propiedades del script (no en la hoja)
     if (q.op === 'iaGuardarClave') { PropertiesService.getScriptProperties().setProperty('GEMINI_API_KEY', String(q.key || '').trim()); return { ok: true }; }
     if (q.op === 'iaClave') { const p = PropertiesService.getScriptProperties(); return { ok: true, key: p.getProperty('GEMINI_API_KEY') || '' }; }
@@ -581,17 +618,58 @@ function sesionesDelDia_(todas, d, dia) {
   return mias.filter(s => !gymG(s) && s.fecha === dia)
     .concat(i >= 0 && i < gym.length ? [gym[i]] : [], gym.slice(dias.length).filter(s => s.fecha === dia));
 }
-// Aviso de cada mañana: qué toca hoy (y los lunes, recordar el check-in). Se instala con instalarAvisos().
+// Resumen corto de una sesión para el aviso de la mañana: «Fuerza · Día 1: Sentadilla 4×5, Press banca 3×8 y 2 más»,
+// «Natación · Aeróbico: 3.200 m», «Carrera: 45 min»…
+const DEP_N_ = { fuerza: 'Fuerza', natacion: 'Natación', carrera: 'Carrera', ciclismo: 'Ciclismo', otro: 'Entreno' };
+function resumenSesion_(s) {
+  const tit = (DEP_N_[s.deporte] || 'Entreno') + (s.titulo && s.titulo !== DEP_N_[s.deporte] ? ' · ' + s.titulo : '');
+  const items = [];
+  (s.bloques || []).forEach(b => (b.items || []).forEach(it => items.push({ b, it })));
+  if (s.deporte === 'fuerza') {
+    const ej = items.filter(x => x.it.nombre).map(x => {
+      const p = String(x.it.reps || '').split(/\s*[-·]\s*/).filter(Boolean), n = +x.it.series || +x.b.series || (p.length > 1 ? p.length : 0);
+      const reps = p.length > 1 && p.every(r => r === p[0]) ? p[0] : x.it.reps;
+      return x.it.nombre + (n && reps ? ' ' + n + '×' + reps : reps ? ' ' + reps : '');
+    });
+    if (!ej.length) return tit;
+    return tit + ': ' + ej.slice(0, 3).join(', ') + (ej.length > 3 ? ' y ' + (ej.length - 3) + ' más' : '');
+  }
+  const m = items.reduce((t, x) => t + (parseFloat(String(x.it.dist || '').replace(',', '.')) || 0), 0);
+  const extra = s.deporte === 'natacion' && m ? Math.round(m).toLocaleString('es-ES') + ' m' : s.duracion ? s.duracion + ' min' : '';
+  return tit + (extra ? ': ' + extra : '');
+}
+// Aviso de cada mañana: «Hoy tienes entrenamiento» con el resumen de cada sesión (y los lunes, recordar el check-in).
+// Al día siguiente de la última sesión de un plan (mesociclo) con fuerza, aviso de que ya puede ver su progreso.
+// Se instala con instalarAvisos().
 function avisosDiarios() {
-  const filas = leerDatos_(), hoy = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
-  const lunes = Utilities.formatDate(new Date(), 'Europe/Madrid', 'u') === '1';
-  const ses = docs_(filas, 'sesion');
+  const filas = leerDatos_(), ahora = new Date(), hoy = Utilities.formatDate(ahora, 'Europe/Madrid', 'yyyy-MM-dd');
+  const ayer = Utilities.formatDate(new Date(ahora.getTime() - 864e5), 'Europe/Madrid', 'yyyy-MM-dd');
+  const lunes = Utilities.formatDate(ahora, 'Europe/Madrid', 'u') === '1';
+  const ses = docs_(filas, 'sesion'), planes = docs_(filas, 'plan');
   docs_(filas, 'deportista').filter(d => !d.archivado).forEach(d => {
     const mias = sesionesDelDia_(ses, d, hoy);
-    if (mias.length) push_([d.id], 'Hoy toca entrenar', mias.map(s => s.titulo || s.deporte).join(' · ') + (lunes ? ' · Rellena tu check-in semanal' : ''));
+    if (mias.length) push_([d.id], mias.length > 1 ? 'Hoy tienes ' + mias.length + ' entrenamientos 💪' : 'Hoy tienes entrenamiento 💪', mias.map(resumenSesion_).join('\n').slice(0, 300) + (lunes ? '\nRellena tu check-in semanal' : ''), URL_APP_ + '?dia=' + hoy);
     else if (lunes) push_([d.id], 'Check-in semanal', 'Cuéntale a tu entrenador cómo llegas a la semana (1 minuto).');
+    // Fin de mesociclo: la última sesión de un plan con fuerza fue ayer
+    const fin = {};
+    ses.filter(s => s.plan && s.plan.id && (s.dep === d.id || (s.grupo && (d.grupos || []).indexOf(s.grupo) >= 0)))
+      .forEach(s => { const f = fin[s.plan.id] || (fin[s.plan.id] = { ult: '', fz: false }); if (s.fecha > f.ult) f.ult = s.fecha; if (s.deporte === 'fuerza') f.fz = true; });
+    Object.keys(fin).filter(pid => fin[pid].fz && fin[pid].ult === ayer).forEach(pid => {
+      const p = planes.find(x => x.id === pid);
+      push_([d.id], '🏆 Mesociclo terminado', 'Has terminado ' + (p && p.nombre ? '«' + p.nombre + '»' : 'tu mesociclo') + '. Mira cuánto has mejorado en cada ejercicio.', URL_APP_ + '?informe=' + pid);
+    });
   });
 }
+// Carpeta privada para los vídeos de técnica (se crea la primera vez y su ID queda en las propiedades)
+function carpetaVideos_() {
+  const id = props_().getProperty('VIDEOS_DIR');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('ABS · Vídeos de técnica');
+  props_().setProperty('VIDEOS_DIR', f.getId());
+  return f;
+}
+// Ejecutar una vez desde el editor para dar permiso de Drive (vídeos de técnica)
+function autorizarDrive() { carpetaVideos_(); }
 function instalarAvisos() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisosDiarios').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('avisosDiarios').timeBased().everyDays(1).atHour(8).inTimezone('Europe/Madrid').create();

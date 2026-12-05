@@ -35,7 +35,12 @@ function load() {
     HtmlService: { XFrameOptionsMode: { ALLOWALL: 1 }, createHtmlOutput: h => ({ html: h, setTitle() { return this; }, setXFrameOptionsMode() { return this; } }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ setMimeType() { return this; }, text: t }) },
     PropertiesService: (() => { const P = {}; const sp = { getProperty: k => P[k] ?? null, setProperty: (k, v) => { P[k] = v; }, getKeys: () => Object.keys(P), deleteProperty: k => { delete P[k]; } }; return { getScriptProperties: () => sp }; })(),
+    DriveApp: (() => { const F = global.__drive = {}; let n = 0; const folder = { getId: () => 'dir1', createFile: b => { const id = 'f' + (++n); F[id] = { blob: b, trashed: false }; return { getId: () => id }; } };
+      return { createFolder: () => folder, getFolderById: () => folder, getFileById: id => { if (!F[id]) throw new Error('no'); return { getBlob: () => F[id].blob, setTrashed: t => { F[id].trashed = t; } }; } }; })(),
     Utilities: {
+      base64Decode: t => Array.from(Buffer.from(t, 'base64')).map(b => b > 127 ? b - 256 : b),
+      base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'),
+      newBlob: (bytes, mime, name) => ({ getBytes: () => bytes, getContentType: () => mime, getName: () => name }),
       DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 },
       getUuid: () => crypto.randomUUID(),
       formatDate: (d, tz, f) => f === 'u' ? String((d.getDay() + 6) % 7 + 1) : d.toISOString().slice(0, 10),
@@ -45,9 +50,9 @@ function load() {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(__dirname + '/../apps-script/Codigo.gs', 'utf8') + '\n;this.doPost=doPost;this.doGet=doGet;', ctx);
+  vm.runInContext(fs.readFileSync(__dirname + '/../apps-script/Codigo.gs', 'utf8') + '\n;this.doPost=doPost;this.doGet=doGet;this.avisosDiarios=avisosDiarios;this.resumenSesion_=resumenSesion_;', ctx);
   const post = body => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
   const get = params => { const o = ctx.doGet({ parameter: params }); return o.text ? JSON.parse(o.text) : o; };
-  return { post, get, sheets };
+  return { post, get, sheets, ctx };
 }
 module.exports = { load };

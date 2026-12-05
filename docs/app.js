@@ -295,7 +295,7 @@ function leerT2G(txt, dep, r3s) {
 /* ---------- Estado ---------- */
 const S = {
   auth: LS.get('abs2-auth', null), // {modo:'coach', clave} | {modo:'dep', id, pin, nombre}
-  datos: { deportista: [], grupo: [], ejercicio: [], sesion: [], plan: [], registro: [], referencia: [], actividad: [], mensaje: [], checkin: [], favorita: [] },
+  datos: { deportista: [], grupo: [], ejercicio: [], sesion: [], plan: [], registro: [], referencia: [], actividad: [], mensaje: [], checkin: [], favorita: [], video: [] },
   lista: null, tab: null, ui: {}, guardando: 0,
 };
 const D = S.datos;
@@ -378,6 +378,9 @@ function enlazarInstalar() {
 async function iniciar() {
   const qs = new URLSearchParams(location.search);
   if (qs.get('strava')) { setTimeout(() => toast(qs.get('strava') === 'ok' ? 'Strava conectado: tus entrenos llegarán solos' : 'No se ha conectado Strava', 3500), 900); history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : '')); }
+  // Enlaces de los avisos al móvil (?dia=…, ?informe=…, ?video=…)
+  ['dia', 'informe', 'video'].forEach(k => { if (qs.get(k)) S.deep = { k, v: qs.get(k) }; });
+  if (S.deep) history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : ''));
   if (S.auth?.modo === 'coach') return entrarCoach(S.auth.clave, true);
   if (S.auth?.modo === 'dep') return entrarDep(S.auth.id, S.auth.pin, true);
   pantallaAcceso();
@@ -518,7 +521,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -774,6 +777,7 @@ function avisosCoach() {
       const nuevos = hilo(s, d, r).filter(m => m.de === 'dep' && !v[m.k]);
       if (nuevos.length) out.push({ k: 'msg|' + nuevos.map(m => m.k).join('§'), t: '💬', h: `<b>${nom}</b> ha escrito en «${esc(s.titulo || DEP[s.deporte]?.n)}» (${fmtD(parseKey(s.fecha))}): <i>${esc(nuevos.at(-1).txt.slice(0, 90))}</i>`, s: s.id, d: d.id });
     });
+    (D.video || []).filter(v => v.dep === d.id && !(v.corr || []).length && !off['vid:' + v.id]).forEach(v => out.push({ k: 'vid:' + v.id, t: '🎥', h: `<b>${nom}</b> ha enviado un vídeo de técnica: <i>${esc(v.nombre)}</i>${v.fecha ? ` (${fmtD(parseKey(v.fecha))})` : ''}`, vid: v.id }));
     const noHechas = ss.filter(s => s.fecha >= hace7 && s.fecha < hoy && !hechaPor(s, d));
     const kN = 'nh:' + d.id + ':' + noHechas.map(s => s.id).join(',');
     if (noHechas.length && !off[kN]) out.push({ k: kN, t: '⏳', h: `<b>${nom}</b> no ha registrado ${noHechas.length === 1 ? 'una sesión' : noHechas.length + ' sesiones'} en los últimos 7 días: ${noHechas.map(s => DIAS[(parseKey(s.fecha).getDay() + 6) % 7]).join(', ')}`, u: d.id });
@@ -812,7 +816,7 @@ function vInicio(m) {
   const entrenanHoy = filas.filter(x => x.deHoy.length);
   const color = p => p === null ? 'var(--faint)' : p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--s-carrera)' : 'var(--bad)';
   const avs = avisosCoach();
-  m.innerHTML = `${avisosBox()}${avs.length ? `<section class="card avisos"><div class="row"><h3 class="grow">Avisos <span class="small muted">· ${avs.length}</span></h3></div>${avs.map(a => `<div class="av"><span class="ico">${a.t}</span><button class="grow lnkb" ${a.s ? `data-avs="${a.s}|${a.d}"` : `data-avu="${a.u}" ${a.ficha ? 'data-avf="1"' : ''}`}>${a.h}</button><button class="icon" data-avx="${esc(a.k)}" aria-label="Quitar aviso">✕</button></div>`).join('')}</section>` : ''}
+  m.innerHTML = `${avisosBox()}${avs.length ? `<section class="card avisos"><div class="row"><h3 class="grow">Avisos <span class="small muted">· ${avs.length}</span></h3></div>${avs.map(a => `<div class="av"><span class="ico">${a.t}</span><button class="grow lnkb" ${a.vid ? `data-avv="${a.vid}"` : a.s ? `data-avs="${a.s}|${a.d}"` : `data-avu="${a.u}" ${a.ficha ? 'data-avf="1"' : ''}`}>${a.h}</button><button class="icon" data-avx="${esc(a.k)}" aria-label="Quitar aviso">✕</button></div>`).join('')}</section>` : ''}
     <div class="stepper"><button id="iwP" aria-label="Semana anterior">‹</button><div class="d"><b>${fmtD(lunD)} – ${fmtD(addDays(lunD, 6))}${estaSem ? ' · esta semana' : ''}</b><span>${hech} de ${tot} sesiones hechas${tot ? ` (${Math.round(hech / tot * 100)} %)` : ''}${estaSem ? ` · hoy entrenan ${entrenanHoy.length}` : ''}</span></div><button id="iwN" aria-label="Semana siguiente">›</button></div>
     ${!estaSem ? '<button class="btn sm ghost" id="iwh" style="align-self:center">Volver a esta semana</button>' : ''}
     ${filas.length ? `<div class="list">${filas.map(x => `<div class="card urow2">
@@ -827,6 +831,7 @@ function vInicio(m) {
   enlazarAvisos();
   m.querySelectorAll('[data-avx]').forEach(b => b.onclick = () => { const k = b.dataset.avx; if (k.startsWith('msg|')) marcarVisto(k.slice(4).split('§')); else { const o = LS.get('abs2-avisoOff', {}); o[k] = 1; LS.set('abs2-avisoOff', o); } vInicio(m); });
   m.querySelectorAll('[data-avs]').forEach(b => b.onclick = () => { const [sid, did] = b.dataset.avs.split('|'); verSesion(byId('sesion', sid), did); });
+  m.querySelectorAll('[data-avv]').forEach(b => b.onclick = () => verVideoTec(b.dataset.avv));
   m.querySelectorAll('[data-avu]').forEach(b => b.onclick = () => { if (b.dataset.avf) return editDeportista(byId('deportista', b.dataset.avu)); S.ui.dep = b.dataset.avu; S.ui.semana = key(monday(today())); S.tab = 'cal'; marcoCoach(); });
   $("#iwP").onclick = () => { S.ui.semIni = key(addDays(lunD, -7)); vInicio(m); };
   $("#iwN").onclick = () => { S.ui.semIni = key(addDays(lunD, 7)); vInicio(m); };
@@ -1531,6 +1536,7 @@ function verSesion(s, quienId) {
         else if (it.filas?.length) body += txtHTML(it.filas.map(f => txtFila(f, s.deporte)).join('\n'), s.deporte);
         if (s.deporte === 'fuerza') { const n = nSeries(b, it); body += `<table class="sets"><thead><tr><th>Serie</th><th>Reps</th><th>Kg</th><th class="c"></th></tr></thead><tbody>${Array.from({ length: n }, (_, k) => { const x = r.sets?.[`${bi}|${ii}|${k}`] || {}; return `<tr class="${x.ok ? 'done' : ''}"><td class="n">${k + 1}</td><td class="r">${esc(repsDe(it, k))}</td><td class="kg mono">${x.kg ? esc(x.kg) + ' kg' : '<span class="muted">—</span>'}</td><td class="c">${x.ok ? `<span class="chk" aria-pressed="true" aria-label="Hecha">${CHECK}</span>` : ''}</td></tr>`; }).join('')}</tbody></table>`; }
         if (com) body += `<p class="bubble">${esc(com)}</p>`;
+        if (s.deporte === 'fuerza' && sel) body += videosCoachHTML(s, bi, ii, sel.id);
         const art = `<article class="ex" style="--c:${c}"><div class="exh"><div class="t"><h3>${tk.tit}</h3>${px ? `<span class="rx">${esc(px)}</span>` : ''}${it.notas ? `<span class="cue">${esc(it.notas)}</span>` : ''}</div>
           ${v ? `<button type="button" class="thumb" ${tramo(it.video)} data-n="${esc(it.nombre)}" aria-label="Ver vídeo"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : ''}
           ${s.deporte !== 'fuerza' && r.hecho?.[`${bi}|${ii}`] ? `<span class="chk" aria-pressed="true" aria-label="Hecho">${CHECK}</span>` : ''}</div>${body}</article>`;
@@ -1540,6 +1546,7 @@ function verSesion(s, quienId) {
       }).join('')}</section>`).join('')}`;
   abrirEd(s.titulo || DEP[s.deporte]?.n || 'Sesión', html, () => { setTimeout(() => editSesion(s), 0); }, 'Editar');
   document.querySelectorAll('[data-vq]').forEach(b => b.onclick = () => verSesion(s, b.dataset.vq));
+  document.querySelectorAll('#edBody [data-vtec]').forEach(b => b.onclick = e => { e.preventDefault(); verVideoTec(b.dataset.vtec); });
   if (sel) marcarVisto(hilo(s, sel, regDep(sel)).map(m => m.k));
   document.querySelectorAll('#edBody [data-msgf]').forEach(f => f.onsubmit = e => { e.preventDefault(); const t = f.querySelector('textarea'), txt = t.value.trim(); if (!txt) return; enviarMensaje(s.id, sel.id, txt, 'coach'); verSesion(s, sel.id); toast('Enviado'); });
 }
@@ -1998,6 +2005,7 @@ function vCargaDep(m, dep, propio) {
   const regs = D.registro.filter(r => (r.dep || S.yo?.id) === dep.id && ua(r)).map(r => ({ r, s: byId('sesion', r.ses || r.id) })).sort((a, b) => (b.r.fecha || '').localeCompare(a.r.fecha || '')).slice(0, 40);
   const act = sem[7].t, ant = sem[6].t, media4 = Math.round((sem[3].t + sem[4].t + sem[5].t + sem[6].t) / 4);
   m.innerHTML = `${propio ? `<h2>Mi carga</h2>${S.strava?.conectado ? `<div class="row small muted"><span class="slogo">${STRAVA_LOGO}</span><span class="grow">Strava conectado${S.strava.nombre ? ' · ' + esc(S.strava.nombre) : ''}</span><button class="btn sm ghost" id="stA">Actualizar</button><button class="btn sm ghost danger" id="stD">Desconectar</button></div>` : stravaBoxDep()}` : `<div class="row"><button class="btn sm ghost" id="vc">← Todos</button><h2 class="grow">${esc(dep.nombre)}</h2></div>`}
+    ${mesosHTML(dep)}
     <div class="kpis"><div class="kpi"><small>Esta semana</small><b>${act}</b> <span class="small muted">UA</span></div><div class="kpi"><small>Semana pasada</small><b>${ant}</b> <span class="small muted">UA</span></div><div class="kpi"><small>Media 4 semanas anteriores</small><b>${media4}</b> <span class="small muted">UA</span></div></div>
     ${statsHTML(statsSem(dep), !propio)}
     <div class="card"><h3>Carga semanal (últimas 8 semanas)</h3><div class="chart" id="chW"></div></div>
@@ -2005,6 +2013,7 @@ function vCargaDep(m, dep, propio) {
     <div class="card scroll"><h3>Sesiones registradas</h3><table class="data"><thead><tr><th>Fecha</th><th>Sesión</th><th class="n">Min</th><th class="n">RPE</th><th class="n">UA</th></tr></thead><tbody>
     ${regs.length ? regs.map(({ r, s }) => `<tr><td>${r.fecha ? fmtD(parseKey(r.fecha)) : ''}</td><td>${esc(s?.titulo || DEP[s?.deporte]?.n || '')}</td><td class="n">${r.minutos}</td><td class="n">${r.rpe}</td><td class="n">${ua(r)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Sin registros todavía.</td></tr>'}</tbody></table></div>`;
   const vc = $('#vc'); if (vc) vc.onclick = () => { S.ui.cargaDep = null; renderCoach(); };
+  m.querySelectorAll('[data-meso]').forEach(b => b.onclick = () => { if (propio) marcarVisto(['meso:' + b.dataset.meso]); verProgreso(dep, b.dataset.meso); });
   if (propio) enlazarStravaDep();
   barras2($('#chPH'), statsSem(dep).map(x => ({ etq: fmtD(x.l), a: x.ePlan, b: x.eHecho, tip: `Semana del ${fmtD(x.l)}: ${x.ePlan} ECOs previstos · ≈${x.eHecho} hechos · ${x.hechas}/${x.n} sesiones` })));
   barras($('#chW'), sem.map(x => ({ etq: fmtD(x.l), v: x.t, tip: `Semana del ${fmtD(x.l)}: ${x.t} UA` })));
@@ -2074,11 +2083,11 @@ async function entrarDep(id, pin, silencioso) {
     [...Object.values(colaR), ...Object.values(regLocal)].forEach(r => { const i = j.registros.findIndex(x => x.id === r.id); if (i >= 0) j.registros[i] = r; else j.registros.push(r); });
     LS.set('abs2-cache', { modo: 'dep', r: j });
     // Si el deportista está escribiendo (kg, comentario…), no repintamos hasta que suelte la casilla: así no se le cierra el teclado ni se pierde lo escrito
-    const pintar = () => { aplicarDep(j); marcoDep(); enviarRegs(); }, foco = document.activeElement;
+    const pintar = () => { aplicarDep(j); marcoDep(); enviarRegs(); abrirDeep(); }, foco = document.activeElement;
     if (foco && /^(INPUT|TEXTAREA)$/.test(foco.tagName) && foco.closest('#main')) { const f = () => { setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { document.removeEventListener('focusout', f); pintar(); } }, 400); }; document.addEventListener('focusout', f); enviarRegs(); }
     else pintar();
   } catch (e) {
-    if (cache?.modo === 'dep') { aplicarDep(cache.r); marcoDep(); setSync('Sin conexión'); }
+    if (cache?.modo === 'dep') { aplicarDep(cache.r); marcoDep(); setSync('Sin conexión'); abrirDeep(); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión.';
   }
 }
@@ -2086,6 +2095,7 @@ function aplicarDep(j) {
   S.yo = j.dep; D.deportista = [j.dep]; D.grupo = j.grupos || []; D.sesion = j.sesiones; D.registro = j.registros; D.ejercicio = j.ejercicios;
   D.actividad = j.actividades || []; S.strava = j.strava || {};
   D.mensaje = j.mensajes || []; D.checkin = j.checkins || []; S.pushApp = j.pushApp || S.pushApp || '';
+  D.video = j.videos || []; S.planesDep = j.planes || [];
   if (S.pushApp) cargarPush(j.dep.id);
   reubicarGym();
 }
@@ -2403,7 +2413,7 @@ function vDia(m) {
   const ss = D.sesion.filter(s => s.fecha === S.ui.dia);
   m.innerHTML = bannerInstalar() + `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(lun, i), k = key(d), l = D.sesion.filter(s => s.fecha === k); return `<button data-dia="${k}" aria-pressed="${k === S.ui.dia}" aria-label="${fmtLong(d)}">${DIAS[i]}<b>${d.getDate()}</b><span class="dots">${l.map(s => `<i style="--c:${DEP[s.deporte]?.c}"></i>`).join('')}</span></button>`; }).join('')}</div>
     <div class="datenav"><button id="pw" aria-label="Semana anterior">‹</button><b>${fmtLong(dia)}</b>${S.ui.dia !== key(today()) ? '<button class="hoyb" id="hoy">Hoy</button>' : '<span class="hoyb on" id="hoy">Hoy</span>'}<button id="nw" aria-label="Semana siguiente">›</button></div>
-    ${avisosBox()}${respuestasNuevas()}${checkinBox()}
+    ${avisosBox()}${novedadesDep()}${respuestasNuevas()}${checkinBox()}
     ${stravaBoxDep()}
     ${actividadesDe(S.yo.id, S.ui.dia).length ? `<section class="list"><div class="bh"><i style="--c:#fc4c02"></i>Hecho · Strava</div>${actividadesDe(S.yo.id, S.ui.dia).map(actCard).join('')}</section>` : ''}
     ${ss.length ? ss.map(s => sesionDep(s)).join('') : `<div class="empty">${fmtLong(dia)}<br>No tienes sesión programada.</div>`}
@@ -2566,6 +2576,7 @@ function itemHarbiz(s, b, bi, ii, it, r) {
    La flecha abre el detalle (tabla de series y comentario para el entrenador). */
 const ICO_VUELTAS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
 const ICO_RELOJ = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v5l3 2" stroke="var(--card)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const ICO_CAM = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>';
 const ICO_BOCA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>';
 function gymDoc(s, r, tot, hech) {
   return `<section class="card tgym">${(s.bloques || []).filter(b => (b.items || []).length).map(b => {
@@ -2593,7 +2604,7 @@ function itemResumen(s, b, bi, ii, it, r) {
   const panel = verC ? `<div class="exmc">${it.notas ? `<p><b>Indicaciones:</b> ${esc(it.notas)}</p>` : ''}<textarea class="com" data-com="${k}" rows="2" placeholder="Escribe un comentario para tu entrenador">${esc(com)}</textarea></div>` : '';
   return `<div class="te ${ok && ok === n ? 'done' : ''}">
     ${vid ? `<button type="button" class="tv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : '<span class="tv nov"></span>'}
-    <div class="ti"><b class="tn">${esc(it.nombre || '')}</b><div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button></div>${prev}</div>
+    <div class="ti"><b class="tn">${esc(it.nombre || '')}</b><div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button>${(() => { const l = videosDe(s.id, `${bi}|${ii}`, S.yo?.id), nv = l.some(v => corrNuevas(v).length); return `<button type="button" class="tcam ${l.length ? 'on' : ''} ${nv ? 'nuevo' : ''}" data-hx="exAb|${k}" aria-label="${l.length ? 'Ver tus vídeos de técnica' : 'Enviar un vídeo de técnica'}" title="Vídeo de técnica">${ICO_CAM}</button>`; })()}</div>${prev}</div>
     ${kg}<button type="button" class="tex" data-hx="exAb|${k}" aria-pressed="${!!abierto}" aria-label="Ver detalle">${abierto ? '⌃' : '⌄'}</button>
     ${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
 }
@@ -2612,6 +2623,7 @@ function itemDep(s, b, bi, ii, it, r) {
     const n = nSeries(b, it), ult = ultimaKg(it, s);
     body += `<table class="sets"><thead><tr><th>Serie</th><th>Reps</th><th>Kg</th><th class="c"></th></tr></thead><tbody>${Array.from({ length: n }, (_, k) => { const id = `${s.id}|${bi}|${ii}|${k}`, x = r.sets?.[`${bi}|${ii}|${k}`] || {}; return `<tr class="${x.ok ? 'done' : ''}"><td class="n">${k + 1}</td><td class="r">${esc(repsDe(it, k))}</td><td><input data-kg="${id}" inputmode="decimal" placeholder="${esc(ult?.kg[k] ?? ult?.kg.at(-1) ?? '—')}" value="${esc(x.kg || '')}" aria-label="Kilos serie ${k + 1}${ult ? ' (la última vez ' + esc(ult.kg[k] ?? ult.kg.at(-1)) + ' kg)' : ''}"></td><td class="c"><button type="button" class="chk" data-set="${id}" aria-pressed="${!!x.ok}" aria-label="Serie ${k + 1} hecha">${CHECK}</button></td></tr>`; }).join('')}</tbody></table>`;
   }
+  if (s.deporte === 'fuerza' && S.auth?.modo === 'dep') body += videosEjHTML(s, bi, ii);
   body += `<textarea class="com" data-com="${s.id}|${bi}|${ii}" rows="1" placeholder="Comentario para el entrenador (opcional)">${esc(r.coment?.[`${bi}|${ii}`] || '')}</textarea>`;
   return `<article class="ex" style="--c:${c}">${cab}${body}</article>`;
 }
@@ -2660,6 +2672,8 @@ function enlazarSesionDep(m) {
   m.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const pinta = () => { const y = scrollY; renderDep(); scrollTo(0, y); };
+    if (b.dataset.vtec) { e.preventDefault(); return verVideoTec(b.dataset.vtec); }
+    if (b.dataset.meso) { e.preventDefault(); marcarVisto(['meso:' + b.dataset.meso]); pinta(); verProgreso(S.yo, b.dataset.meso); return; }
     if (b.dataset.hx) { e.preventDefault(); const [q, ...rest] = b.dataset.hx.split('|'), k = rest.join('|'); S.ui[q] = S.ui[q] || new Set(); S.ui[q].has(k) ? S.ui[q].delete(k) : S.ui[q].add(k); pinta(); if ((q === 'hNota' || q === 'hCom') && S.ui[q].has(k)) m.querySelector(`[data-com="${k}"]`)?.focus(); return; }
     if (b.dataset.hcrono) { const [d, ...nm] = b.dataset.hcrono.split('|'); return iniciarDescanso(d, nm.join('|')); }
     if (b.dataset.hall) {
@@ -2693,6 +2707,7 @@ function enlazarSesionDep(m) {
     if (b.dataset.guardar) { const sid = b.dataset.guardar, r = reg(sid); r.minutos = +m.querySelector(`[data-min="${sid}"]`).value || ''; if (r.rpe === undefined || r.rpe === '') return toast('Elige el RPE de la sesión'); if (!r.minutos) return toast('Escribe los minutos'); guardarReg(r, true); toast(`Guardado: ${ua(r)} UA`); return; }
   };
   if (!m._sel) { m._sel = 1; m.addEventListener('focus', e => { const t = e.target; if ((t.dataset?.kg || t.dataset?.kgall) && t.value) { const v0 = t.value; setTimeout(() => { if (t.value === v0) t.select?.(); }, 80); } }, true); }
+  m.onchange = e => { const t = e.target; if (!t.dataset?.vup) return; const f = t.files?.[0]; t.value = ''; if (f) { const [sid, bi, ii] = t.dataset.vup.split('|'); subirVideoTec(f, sid, bi, ii); } };
   m.oninput = e => {
     const t = e.target;
     if (t.dataset.kgall) { const [sid, bi, ii] = t.dataset.kgall.split('|'), s = byId('sesion', sid), bl = s.bloques[+bi], r = reg(sid); for (let j = 0; j < nSeries(bl, bl.items[+ii]); j++) r.sets[`${bi}|${ii}|${j}`] = { ...(r.sets[`${bi}|${ii}|${j}`] || {}), kg: t.value }; guardarReg(r); m.querySelectorAll(`[data-kg^="${sid}|${bi}|${ii}|"]`).forEach(x => x.value = t.value); }
@@ -2719,6 +2734,304 @@ async function enviarRegs() {
     LS.set('abs2-colaR', colaR); setSync('Guardado en la hoja del entrenador ✓');
   } catch (e) { setSync('Sin conexión: se enviará al volver la red'); }
   enviando = false;
+}
+
+/* ======================================================================
+   PROGRESO DE FUERZA POR MESOCICLO
+   Cada plan (High Force, Fast Force…) es un mesociclo. Al acabarlo, el deportista ve una gráfica por ejercicio
+   con el peso más alto de cada semana y el 1RM estimado.
+   ====================================================================== */
+const numKg = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const numReps = t => { const m = String(t ?? '').match(/^\s*(\d{1,2})\s*(reps?\.?)?\s*$/i); return m ? +m[1] : 0; };
+// 1RM estimado (Epley): kilos × (1 + reps / 30); solo hasta 12 repeticiones, donde la fórmula es fiable
+const e1rm = (kg, reps) => !kg || !reps || reps > 12 ? 0 : reps === 1 ? kg : kg * (1 + reps / 30);
+const regPara = (s, d) => byId('registro', s.grupo ? `${s.id}~${d.id}` : s.id);
+const planNombre = id => byId('plan', id)?.nombre || (S.planesDep || []).find(p => p.id === id)?.nombre || 'Mesociclo';
+const kgTxt = v => String(Math.round(v * 10) / 10).replace('.', ',');
+function mesociclos(d) {
+  if (!d) return [];
+  const m = {}, hoy = key(today());
+  sesionesDe(d).filter(s => s.plan?.id).forEach(s => (m[s.plan.id] = m[s.plan.id] || { id: s.plan.id, ses: [] }).ses.push(s));
+  return Object.values(m).filter(x => x.ses.some(s => s.deporte === 'fuerza')).map(x => {
+    const f = x.ses.map(s => s.fecha).sort();
+    return { ...x, nombre: planNombre(x.id), ini: f[0], fin: f.at(-1), acabado: f.at(-1) < hoy };
+  }).sort((a, b) => b.fin.localeCompare(a.fin));
+}
+function progresoMeso(d, me) {
+  const ej = {}, l0 = monday(parseKey(me.ini));
+  me.ses.filter(s => s.deporte === 'fuerza').forEach(s => {
+    const r = regPara(s, d); if (!r?.sets) return;
+    const w = +s.plan?.semana || Math.floor((parseKey(s.fecha) - l0) / 6048e5) + 1;
+    (s.bloques || []).forEach((b, bi) => (b.items || []).forEach((it, ii) => {
+      if (!it.nombre && !it.ej) return;
+      const k = it.ej || norm(it.nombre).trim();
+      for (let j = 0; j < nSeries(b, it); j++) {
+        const kg = numKg(r.sets[`${bi}|${ii}|${j}`]?.kg); if (!kg) continue;
+        const x = ej[k] = ej[k] || { nombre: it.nombre || byId('ejercicio', it.ej)?.nombre || 'Ejercicio', sem: {} };
+        const y = x.sem[w] = x.sem[w] || { kg: 0, e1: 0 };
+        y.kg = Math.max(y.kg, kg); y.e1 = Math.max(y.e1, e1rm(kg, numReps(repsDe(it, j))));
+      }
+    }));
+  });
+  return Object.values(ej).map(x => {
+    const ws = Object.keys(x.sem).map(Number).sort((a, b) => a - b), a = x.sem[ws[0]], z = x.sem[ws.at(-1)];
+    return { ...x, ws, dif: z.kg - a.kg, pct: a.kg ? (z.kg - a.kg) / a.kg * 100 : 0, e0: a.e1, e9: z.e1 };
+  }).sort((a, b) => (b.ws.length > 1) - (a.ws.length > 1) || b.pct - a.pct || a.nombre.localeCompare(b.nombre, 'es'));
+}
+function verProgreso(d, pid) {
+  const me = mesociclos(d).find(x => x.id === pid);
+  if (!me) return toast('No hay sesiones de ese mesociclo');
+  const P = progresoMeso(d, me), dos = P.filter(x => x.ws.length > 1), mej = dos.filter(x => x.dif > 0).length;
+  const nF = me.ses.filter(s => s.deporte === 'fuerza').length;
+  const html = `<div class="card list pgcab"><p class="muted small" style="margin:0">${esc(d.nombre)} · del ${fmtD(parseKey(me.ini))} al ${fmtD(parseKey(me.fin))} · ${nF} ${nF === 1 ? 'sesión' : 'sesiones'} de fuerza${me.acabado ? '' : ' · en curso'}</p>
+      ${dos.length ? `<p class="pgres"><b>${mej}</b> de ${dos.length} ${dos.length === 1 ? 'ejercicio' : 'ejercicios'} con más kilos que al empezar</p>` : ''}</div>
+    ${P.length ? P.map((x, i) => `<div class="card pgex"><div class="row"><b class="grow">${esc(x.nombre)}</b>${x.ws.length > 1 ? `<span class="pgd ${x.dif > 0 ? 'up' : x.dif < 0 ? 'down' : ''}">${x.dif > 0 ? '+' : ''}${kgTxt(x.dif)} kg${x.dif ? ` (${x.dif > 0 ? '+' : ''}${Math.round(x.pct)} %)` : ''}</span>` : ''}</div>
+      <p class="small muted pgtx">${x.ws.length > 1 ? `Peso máximo: ${kgTxt(x.sem[x.ws[0]].kg)} → ${kgTxt(x.sem[x.ws.at(-1)].kg)} kg` : `Solo hay kilos de una semana: ${kgTxt(x.sem[x.ws[0]].kg)} kg`}${x.ws.length > 1 && x.e0 && x.e9 ? ` · 1RM estimado: ${kgTxt(x.e0)} → ${kgTxt(x.e9)} kg` : ''}</p>
+      ${x.ws.length > 1 ? `<div class="chart" id="pg${i}"></div>` : ''}</div>`).join('') : '<div class="empty">Todavía no hay kilos apuntados en este mesociclo.</div>'}
+    ${P.some(x => x.e0) ? '<p class="small muted">1RM estimado con la fórmula de Epley: kilos × (1 + repeticiones ÷ 30), en series de hasta 12 repeticiones.</p>' : ''}`;
+  abrirEd('📈 ' + me.nombre, html, () => {}, 'Cerrar');
+  P.forEach((x, i) => { if (x.ws.length > 1) lineas($('#pg' + i), x.ws.map(w => 'Sem. ' + w), [{ n: 'Peso máximo', c: 'var(--accent)', v: x.ws.map(w => x.sem[w].kg) }, ...(x.ws.some(w => x.sem[w].e1) ? [{ n: '1RM estimado', c: 'var(--s-fuerza)', v: x.ws.map(w => x.sem[w].e1 || null), dash: 1 }] : [])]); });
+}
+// Gráfico de líneas (SVG): una o dos series, valor escrito sobre cada punto de la primera
+function lineas(el, etq, series) {
+  if (!el) return;
+  const W = Math.max(280, Math.round(el.clientWidth || 560)), H = 180, pl = 40, pr = 18, pb = 24, pt = 20, n = etq.length;
+  const vals = series.flatMap(s => s.v).filter(v => v > 0), lo0 = Math.min(...vals), hi0 = Math.max(...vals);
+  const paso = niceStep(Math.max(hi0 - lo0, hi0 * .08, 1) * 1.3), lo = Math.max(0, Math.floor(lo0 / paso) * paso - (lo0 % paso < paso * .2 ? paso : 0)), hi = Math.ceil(hi0 / paso) * paso + (hi0 % paso === 0 || hi0 % paso > paso * .8 ? paso : 0);
+  const x = i => pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)), y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+  let g = '';
+  for (let v = lo; v <= hi + 1e-9; v += paso) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chart-grid)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${kgTxt(v)}</text>`;
+  const salto = Math.max(1, Math.ceil(n * 56 / (W - pl - pr)));
+  etq.forEach((t, i) => { if ((n - 1 - i) % salto === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(t)}</text>`; });
+  series.forEach((s, si) => {
+    const pts = s.v.map((v, i) => v > 0 ? [x(i), y(v), v] : null).filter(Boolean);
+    g += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="5 5"' : ''}/>`;
+    g += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${si ? 3 : 4}" fill="${si ? 'var(--card)' : s.c}" stroke="${s.c}" stroke-width="2"/>${si ? '' : `<text x="${p[0]}" y="${p[1] - 9}" text-anchor="middle" class="pgv">${kgTxt(p[2])}</text>`}`).join('');
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.n).join(' y '))} por semana">${g}</svg><div class="pgley">${series.map(s => `<span><i style="--c:${s.c}" class="${s.dash ? 'dash' : ''}"></i>${esc(s.n)}</span>`).join('')}</div>`;
+}
+function mesosHTML(d) {
+  const l = mesociclos(d); if (!l.length) return '';
+  return `<div class="card list"><h3>Progreso de fuerza por mesociclo</h3>${l.map(x => `<button type="button" class="item" data-meso="${x.id}"><div class="t"><b>${x.acabado ? '🏆' : '⏳'} ${esc(x.nombre)}</b><small>${fmtD(parseKey(x.ini))} – ${fmtD(parseKey(x.fin))} · ${x.acabado ? 'terminado' : 'en curso'}</small></div><span class="chip">📈 Ver progreso</span></button>`).join('')}</div>`;
+}
+
+/* ======================================================================
+   VÍDEOS DE TÉCNICA
+   El deportista graba o elige un vídeo de un ejercicio (máximo 30 s): se comprime en el móvil y se guarda en privado
+   en el Drive del entrenador. El entrenador lo para donde quiere, dibuja encima (trazo, línea, flecha, círculo)
+   y escribe la corrección. Al deportista el vídeo se le para solo en cada corrección.
+   ====================================================================== */
+const VID_MAX = 30;
+const videosDe = (sid, k, depId) => (D.video || []).filter(v => v.ses === sid && v.k === k && (!depId || v.dep === depId)).sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
+const authVideo = () => S.auth?.modo === 'coach' ? { clave: S.auth.clave } : { id: S.auth.id, pin: S.auth.pin };
+const corrNuevas = v => (v.corr || []).filter(c => !vistos()['vc:' + c.id]);
+function videosEjHTML(s, bi, ii) {
+  const l = videosDe(s.id, `${bi}|${ii}`, S.yo?.id);
+  return `<div class="vtec">${l.map(v => { const n = (v.corr || []).length, nv = corrNuevas(v).length; return `<button type="button" class="vchip ${nv ? 'nuevo' : ''}" data-vtec="${v.id}">🎥 ${v.fecha ? fmtD(parseKey(v.fecha)) : 'Vídeo'} · ${n ? `${n} ${n === 1 ? 'corrección' : 'correcciones'}${nv ? ' · nueva' : ''}` : 'pendiente de corregir'}</button>`; }).join('')}
+    <label class="btn sm vupb">🎥 ${l.length ? 'Enviar otro vídeo' : 'Enviar vídeo de técnica'}<input type="file" accept="video/*" data-vup="${s.id}|${bi}|${ii}" hidden></label>
+    <small class="muted">Máximo ${VID_MAX} s · solo lo veis tú y tu entrenador</small></div>`;
+}
+// Novedades en «Hoy»: correcciones de vídeo sin ver y mesociclos recién terminados
+function novedadesDep() {
+  const vis = vistos(), out = [];
+  (D.video || []).filter(v => corrNuevas(v).length).forEach(v => out.push(`<button type="button" class="novd" data-vtec="${v.id}"><span class="ic">✏️</span><span class="grow">Tu entrenador ha corregido tu vídeo de <b>${esc(v.nombre)}</b></span><b class="go">Ver</b></button>`));
+  mesociclos(S.yo).filter(x => x.acabado && x.fin >= key(addDays(today(), -14)) && !vis['meso:' + x.id]).forEach(x => out.push(`<button type="button" class="novd" data-meso="${x.id}"><span class="ic">🏆</span><span class="grow">Has terminado <b>${esc(x.nombre)}</b>. Mira cuánto has mejorado</span><b class="go">Ver</b></button>`));
+  return out.join('');
+}
+function capaSubida(txt) {
+  let el = $('#vup'); if (!txt) return el?.remove();
+  if (!el) { el = document.createElement('div'); el.id = 'vup'; el.className = 'vup'; el.setAttribute('role', 'status'); document.body.append(el); }
+  el.innerHTML = `<span class="spin"></span><span>${esc(txt)}</span>`;
+}
+// Reduce el vídeo (720 px como máximo, ~1,5 Mb/s, sin sonido, hasta 30 s) dibujándolo en un lienzo y grabándolo de nuevo
+async function comprimirVideo(file, max, prog) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('sin soporte');
+  const tipo = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
+  if (!tipo) throw new Error('sin formato');
+  const url = URL.createObjectURL(file), v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url;
+  try {
+    await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error('no se lee')); setTimeout(() => ko(new Error('tiempo')), 20000); });
+    const dur = Math.min(max, isFinite(v.duration) && v.duration > 0 ? v.duration : max), f = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+    const W = Math.max(2, Math.round(v.videoWidth * f / 2) * 2), H = Math.max(2, Math.round(v.videoHeight * f / 2) * 2);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(v, 0, 0, W, H);
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 1500000 }), trozos = [];
+    rec.ondataavailable = e => { if (e.data?.size) trozos.push(e.data); };
+    const parado = new Promise(ok => rec.onstop = ok);
+    rec.start(250); await v.play();
+    await new Promise(ok => {
+      const fin = () => { clearTimeout(t); ok(); }, t = setTimeout(fin, (dur + 8) * 1000); v.onended = fin;
+      const paso = () => { g.drawImage(v, 0, 0, W, H); prog?.(Math.min(1, v.currentTime / dur)); if (v.ended || v.currentTime >= dur) return fin(); requestAnimationFrame(paso); };
+      paso();
+    });
+    const durReal = Math.min(dur, v.currentTime || dur); v.pause(); rec.stop(); await parado;
+    const mime = tipo.split(';')[0];
+    return { blob: new Blob(trozos, { type: mime }), mime, dur: Math.round(durReal * 10) / 10 };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function subirVideoTec(file, sid, bi, ii) {
+  const s = byId('sesion', sid), it = s?.bloques?.[+bi]?.items?.[+ii]; if (!it) return;
+  if (file.type && !/^video\//.test(file.type)) return toast('Elige un vídeo');
+  let out = null;
+  capaSubida('Preparando el vídeo…');
+  try { out = await comprimirVideo(file, VID_MAX, p => capaSubida(`Preparando el vídeo… ${Math.round(p * 100)} %`)); } catch (e) { out = null; }
+  if (!out || out.blob.size < 1000) {
+    if (file.size > 12e6) { capaSubida(); return toast(`No se ha podido preparar el vídeo. Prueba con uno más corto (máximo ${VID_MAX} s).`, 4500); }
+    out = { blob: file, mime: file.type || 'video/mp4', dur: 0 };
+  }
+  capaSubida('Enviando a tu entrenador…');
+  try {
+    const b64 = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = ko; fr.readAsDataURL(out.blob); });
+    const j = await api({ a: 'video', op: 'subir', ...authVideo(), b64, mime: out.mime, dur: out.dur, ses: sid, k: `${bi}|${ii}`, ej: it.ej || '', nombre: it.nombre || 'Ejercicio', fecha: s.fecha });
+    if (!j.ok) throw new Error(j.error);
+    D.video = [...(D.video || []), j.video];
+    const c = LS.get('abs2-cache', null); if (c?.modo === 'dep') { c.r.videos = D.video; LS.set('abs2-cache', c); }
+    capaSubida(); toast('Vídeo enviado a tu entrenador ✓', 3000);
+    const y = scrollY; renderDep(); scrollTo(0, y);
+  } catch (e) { capaSubida(); toast('No se ha podido enviar el vídeo. Revisa la conexión y vuelve a probar.', 4000); }
+}
+const vidCache = {};
+async function urlVideo(v) {
+  if (vidCache[v.id]) return vidCache[v.id];
+  const j = await api({ a: 'video', op: 'ver', vid: v.id, ...authVideo() });
+  if (!j.ok) throw new Error(j.error);
+  const bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return vidCache[v.id] = URL.createObjectURL(new Blob([u8], { type: j.mime || v.mime || 'video/mp4' }));
+}
+const COL_T = [['#ff3b30', 'Rojo'], ['#ffd60a', 'Amarillo'], ['#34c759', 'Verde'], ['#ffffff', 'Blanco']];
+const HERR_T = [['flecha', '➚', 'Flecha'], ['linea', '╱', 'Línea'], ['circulo', '◯', 'Círculo'], ['libre', '✎', 'Trazo libre']];
+// Dibuja los trazos (coordenadas de 0 a 1 sobre la imagen del vídeo)
+function pintarTrazos(g, ox, oy, W, H, trazos) {
+  const lw = Math.max(3, W * .008);
+  trazos.forEach(t => {
+    const P = (t.p || []).map(([a, b]) => [ox + a * W, oy + b * H]); if (!P.length) return;
+    g.save(); g.strokeStyle = g.fillStyle = t.c || '#ff3b30'; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 4;
+    const a = P[0], b = P.at(-1);
+    g.beginPath();
+    if (t.h === 'circulo') g.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(2, Math.abs(b[0] - a[0]) / 2), Math.max(2, Math.abs(b[1] - a[1]) / 2), 0, 0, 2 * Math.PI);
+    else if (t.h === 'libre') P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    else { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }
+    g.stroke();
+    if (t.h === 'flecha' && P.length > 1) { const an = Math.atan2(b[1] - a[1], b[0] - a[0]), L = lw * 4.5; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] - L * Math.cos(an - .45), b[1] - L * Math.sin(an - .45)); g.lineTo(b[0] - L * Math.cos(an + .45), b[1] - L * Math.sin(an + .45)); g.closePath(); g.fill(); }
+    g.restore();
+  });
+}
+function verVideoTec(vid) {
+  let v = byId('video', vid); if (!v) return toast('Ese vídeo ya no está');
+  const coach = S.auth?.modo === 'coach', quien = coach ? byId('deportista', v.dep) : S.yo;
+  let dlg = $('#vt');
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.id = 'vt'; dlg.className = 'vtd'; dlg.setAttribute('aria-label', 'Vídeo de técnica'); document.body.append(dlg);
+    dlg.addEventListener('close', () => { dlg.querySelector('video')?.pause(); dlg._fin?.(); });
+  }
+  const st = { modo: 'ver', herr: 'flecha', col: COL_T[0][0], trazos: [], cur: null, actual: null, ult: -1, borrarV: false };
+  dlg.innerHTML = `<div class="vtw"><header class="vth"><div class="grow"><b>${esc(v.nombre)}</b><small>${esc(quien?.nombre || '')}${v.fecha ? ' · ' + fmtD(parseKey(v.fecha)) : ''}${v.nota ? ' · ' + esc(v.nota) : ''}</small></div>
+      ${coach ? '<button type="button" class="btn sm ghost danger" data-vtdel>Borrar vídeo</button>' : ''}<button type="button" class="icon" data-vtx aria-label="Cerrar">✕</button></header>
+    <div class="vts"><video playsinline muted preload="auto"></video><canvas></canvas><div class="vtl">Cargando el vídeo…</div></div>
+    <div class="vtc"><button type="button" class="btn sm" data-vtp aria-label="Reproducir">▶</button><div class="vtbar" data-vtbar><i></i></div><span class="mono small" data-vtt>0:00</span><button type="button" class="btn sm ghost" data-vtv aria-label="Velocidad">1×</button></div>
+    <div class="vtn" hidden></div>
+    <div class="vtdraw" hidden></div>
+    ${coach ? '<div class="row vtacc"><button type="button" class="btn pri" data-vtdib>✏️ Corregir en este momento</button></div>' : ''}
+    <div class="vtlist"></div></div>`;
+  const q = s => dlg.querySelector(s), video = q('video'), cv = q('canvas'), g = cv.getContext('2d'), bar = q('[data-vtbar]');
+  const dur = () => isFinite(video.duration) && video.duration > 0 ? video.duration : (v.dur || VID_MAX);
+  const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  // Zona que ocupa la imagen dentro del reproductor (sin las franjas negras)
+  const zona = () => { const ew = video.clientWidth, eh = video.clientHeight, vw = video.videoWidth || ew, vh = video.videoHeight || eh, k = Math.min(ew / vw, eh / vh); return { ew, eh, W: vw * k, H: vh * k, ox: (ew - vw * k) / 2, oy: (eh - vh * k) / 2 }; };
+  const redibujar = () => {
+    const z = zona(), dpr = window.devicePixelRatio || 1;
+    cv.style.width = z.ew + 'px'; cv.style.height = z.eh + 'px'; cv.width = Math.round(z.ew * dpr); cv.height = Math.round(z.eh * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, z.ew, z.eh);
+    const tr = st.modo === 'dibujar' ? [...st.trazos, ...(st.cur ? [st.cur] : [])] : st.actual ? st.actual.trazos || [] : [];
+    pintarTrazos(g, z.ox, z.oy, z.W, z.H, tr);
+  };
+  const barra = () => { q('[data-vtbar] i').style.width = (video.currentTime / dur() * 100) + '%'; q('[data-vtt]').textContent = `${mm(video.currentTime)} / ${mm(dur())}`; q('[data-vtp]').textContent = video.paused ? '▶' : '❚❚'; };
+  const marcas = () => { bar.querySelectorAll('.vtm').forEach(x => x.remove()); (v.corr || []).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vtm'; b.style.left = Math.min(100, c.t / dur() * 100) + '%'; b.dataset.vtc = c.id; b.setAttribute('aria-label', 'Corrección en ' + mm(c.t)); bar.append(b); }); };
+  const mostrar = c => {
+    st.actual = c; redibujar();
+    const n = q('.vtn'); n.hidden = !c;
+    if (c) n.innerHTML = `<div class="row"><b class="grow">✏️ Corrección en ${mm(c.t)}</b>${coach ? `<button type="button" class="btn sm ghost danger" data-vtcdel="${c.id}">Borrar</button>` : ''}<button type="button" class="btn sm pri" data-vtgo>▶ Seguir</button></div>${c.nota ? `<p>${esc(c.nota)}</p>` : ''}`;
+  };
+  const lista = () => {
+    const l = (v.corr || []);
+    q('.vtlist').innerHTML = l.length ? `<h3>${l.length === 1 ? '1 corrección' : l.length + ' correcciones'}</h3>${l.map(c => `<button type="button" class="vtli" data-vtc="${c.id}"><span class="mono">${mm(c.t)}</span><span class="grow">${esc(c.nota || (c.trazos?.length ? 'Dibujo' : ''))}</span></button>`).join('')}`
+      : `<p class="muted small">${coach ? 'Para el vídeo donde quieras y pulsa «Corregir en este momento» para dibujar encima y escribir la corrección.' : 'Tu entrenador aún no lo ha corregido. Te llegará un aviso cuando lo haga.'}</p>`;
+    marcas();
+    if (!coach) marcarVisto(l.map(c => 'vc:' + c.id));
+  };
+  const guardarV = avisar => { const doc = { ...v, corr: v.corr || [] }; if (avisar) doc.avisar = true; guardar([{ tipo: 'video', doc }]); v = byId('video', vid); };
+  // Modo dibujo (solo entrenador)
+  const panelDibujo = () => {
+    const p = q('.vtdraw'); p.hidden = st.modo !== 'dibujar'; cv.classList.toggle('on', st.modo === 'dibujar'); q('.vtacc')?.toggleAttribute('hidden', st.modo === 'dibujar');
+    if (st.modo !== 'dibujar') return;
+    p.innerHTML = `<div class="row wrap">${HERR_T.map(([k, s, n]) => `<button type="button" class="vtt ${st.herr === k ? 'on' : ''}" data-vth="${k}" aria-label="${n}" title="${n}">${s}</button>`).join('')}<span class="vtsep"></span>${COL_T.map(([c, n]) => `<button type="button" class="vtcol ${st.col === c ? 'on' : ''}" data-vtk="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('')}<span class="grow"></span><button type="button" class="btn sm ghost" data-vtun>Deshacer</button><button type="button" class="btn sm ghost" data-vtcl>Borrar todo</button></div>
+      <textarea class="com" rows="2" data-vtnota placeholder="Explica la corrección (p. ej. «Rodillas hacia fuera al bajar»)"></textarea>
+      <div class="row"><span class="small muted grow">En ${mm(video.currentTime)} · dibuja sobre el vídeo</span><button type="button" class="btn sm ghost" data-vtcan>Cancelar</button><button type="button" class="btn sm pri" data-vtok>Guardar corrección</button></div>`;
+  };
+  const pt = e => { const r = cv.getBoundingClientRect(), z = zona(); return [Math.max(0, Math.min(1, (e.clientX - r.left - z.ox) / z.W)), Math.max(0, Math.min(1, (e.clientY - r.top - z.oy) / z.H))]; };
+  cv.onpointerdown = e => { if (st.modo !== 'dibujar') return; e.preventDefault(); cv.setPointerCapture(e.pointerId); st.cur = { h: st.herr, c: st.col, p: [pt(e)] }; };
+  cv.onpointermove = e => { if (!st.cur) return; const p = pt(e), u = st.cur.p.at(-1); if (st.cur.h === 'libre') { if (Math.hypot(p[0] - u[0], p[1] - u[1]) > .004) st.cur.p.push(p); } else st.cur.p = [st.cur.p[0], p]; redibujar(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (!st.cur) return; const p = st.cur.p, a = p[0], b = p.at(-1); if (p.length > 1 && Math.hypot(b[0] - a[0], b[1] - a[1]) > .01) st.trazos.push({ ...st.cur, p: st.cur.p.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]) }); st.cur = null; redibujar(); };
+  // Reproducción: se para sola en cada corrección
+  const bucle = () => {
+    if (video.paused) return barra();
+    const t = video.currentTime, c = (v.corr || []).find(c => c.t > st.ult && c.t <= t + .04);
+    if (c && st.modo === 'ver') { video.pause(); video.currentTime = c.t; st.ult = c.t; mostrar(c); return barra(); }
+    st.ult = t; barra(); requestAnimationFrame(bucle);
+  };
+  video.onplay = () => { if (st.actual) st.ult = st.actual.t; else st.ult = video.currentTime - .05; mostrar(null); requestAnimationFrame(bucle); };
+  video.onpause = barra; video.onended = () => { st.ult = -1; barra(); };
+  video.onloadedmetadata = () => {
+    q('.vtl').remove(); redibujar(); marcas(); barra();
+    if (!isFinite(video.duration)) { video.currentTime = 1e6; video.ontimeupdate = () => { video.ontimeupdate = null; video.currentTime = 0; marcas(); barra(); }; }
+  };
+  const ro = new ResizeObserver(() => redibujar()); ro.observe(video);
+  dlg._fin = () => { ro.disconnect(); if (!coach && S.auth?.modo === 'dep') { const y = scrollY; renderDep(); scrollTo(0, y); } };
+  dlg.onclick = e => {
+    if (e.target === dlg) return dlg.close();
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if ('vtx' in d) return dlg.close();
+    if ('vtp' in d) { if (st.modo === 'dibujar') return; video.paused ? video.play() : video.pause(); return; }
+    if ('vtgo' in d) return video.play();
+    if ('vtv' in d) { const r = video.playbackRate === 1 ? .5 : video.playbackRate === .5 ? .25 : 1; video.playbackRate = r; b.textContent = (r === 1 ? '1' : String(r).replace('.', ',')) + '×'; return; }
+    if (d.vtc) { const c = (v.corr || []).find(x => x.id === d.vtc); if (!c) return; video.pause(); video.currentTime = c.t; st.ult = c.t; mostrar(c); barra(); return; }
+    if ('vtdib' in d) { video.pause(); st.modo = 'dibujar'; st.trazos = []; mostrar(null); panelDibujo(); redibujar(); return; }
+    if (d.vth) { st.herr = d.vth; const n = q('[data-vtnota]')?.value; panelDibujo(); if (n) q('[data-vtnota]').value = n; return; }
+    if (d.vtk) { st.col = d.vtk; const n = q('[data-vtnota]')?.value; panelDibujo(); if (n) q('[data-vtnota]').value = n; return; }
+    if ('vtun' in d) { st.trazos.pop(); return redibujar(); }
+    if ('vtcl' in d) { st.trazos = []; return redibujar(); }
+    if ('vtcan' in d) { st.modo = 'ver'; st.trazos = []; panelDibujo(); return redibujar(); }
+    if ('vtok' in d) {
+      const nota = q('[data-vtnota]').value.trim();
+      if (!st.trazos.length && !nota) return toast('Dibuja algo o escribe la corrección');
+      const c = { id: uid(), t: Math.round(video.currentTime * 100) / 100, trazos: st.trazos, nota, fecha: key(today()) };
+      v.corr = [...(v.corr || []), c].sort((a, b) => a.t - b.t); guardarV(true);
+      st.modo = 'ver'; st.trazos = []; panelDibujo(); lista(); mostrar(c); toast('Corrección guardada · le llega un aviso a ' + String(quien?.nombre || 'tu deportista').split(' ')[0]);
+      return;
+    }
+    if (d.vtcdel) { v.corr = (v.corr || []).filter(c => c.id !== d.vtcdel); guardarV(false); mostrar(null); lista(); return; }
+    if ('vtdel' in d) {
+      if (!st.borrarV) { st.borrarV = true; b.textContent = '¿Seguro? Toca otra vez'; return; }
+      borrar([{ tipo: 'video', id: vid }]); dlg.close(); toast('Vídeo borrado'); if (S.tab === 'inicio') renderCoach(); return;
+    }
+  };
+  bar.onpointerdown = e => { if (e.target.closest('.vtm') || st.modo === 'dibujar') return; const r = bar.getBoundingClientRect(); video.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); st.ult = video.currentTime - .05; mostrar(null); barra(); };
+  lista();
+  if (!dlg.open) dlg.showModal();
+  urlVideo(v).then(u => { video.src = u; }).catch(() => { const l = q('.vtl'); if (l) l.textContent = 'No se ha podido cargar el vídeo. Revisa la conexión.'; });
+}
+// Vídeos de un ejercicio en la vista de la sesión del entrenador
+function videosCoachHTML(s, bi, ii, depId) {
+  const l = videosDe(s.id, `${bi}|${ii}`, depId); if (!l.length) return '';
+  return `<div class="vtec">${l.map(v => `<button type="button" class="vchip ${(v.corr || []).length ? '' : 'nuevo'}" data-vtec="${v.id}">🎥 Vídeo de técnica · ${(v.corr || []).length ? (v.corr.length === 1 ? '1 corrección' : v.corr.length + ' correcciones') : 'sin corregir'}</button>`).join('')}</div>`;
+}
+// Enlaces de los avisos al móvil: ?dia=…, ?informe=PLAN, ?video=ID
+function abrirDeep() {
+  const x = S.deep; if (!x) return; S.deep = null;
+  if (x.k === 'dia' && S.auth?.modo === 'dep') { S.ui.dia = x.v; if (S.tab !== 'hoy') { S.tab = 'hoy'; marcoDep(); } else renderDep(); }
+  else if (x.k === 'informe' && S.auth?.modo === 'dep') { marcarVisto(['meso:' + x.v]); verProgreso(S.yo, x.v); }
+  else if (x.k === 'video') verVideoTec(x.v);
 }
 
 /* ---------- Vídeo emergente, descanso y editor a pantalla completa ---------- */
