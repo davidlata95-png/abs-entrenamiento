@@ -1020,13 +1020,9 @@ function vCalendario(m) {
   m.innerHTML = `<div class="row calbar">${selDep('cd')}<div class="row grow" style="justify-content:flex-end">${Q.grupo ? '<button class="btn sm" id="ce">Copiar enlace</button>' : ''}<button class="btn sm" id="ipl">📋 De la planificación</button><button class="btn sm" id="inat">🏊 Pegar natación</button><button class="btn sm" id="ap">Asignar plan</button><button class="btn sm" id="cs">Copiar semana a…</button><button class="btn sm ${S.ui.selOn ? 'pri' : ''}" id="selB">${S.ui.selOn ? 'Terminar selección' : 'Seleccionar'}</button></div></div>
     ${fichaAviso(Q)}
     ${barraTemporada(lun, ses, objetivosDe(Q))}
-    <div class="stepper"><button id="pw" aria-label="Semana anterior">‹</button><div class="d"><b>${fmtD(lun)} – ${fmtD(fin)}</b><span>${resumen}</span></div><button id="nw" aria-label="Semana siguiente">›</button></div>
-    <div class="week">${[0, 1, 2, 3, 4, 5, 6].map(i => {
-      const d = addDays(lun, i), k = key(d), lista = ses.filter(s => s.fecha === k);
-      const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1), obj = objetivosDe(Q).filter(o => o.fecha === k);
-      return `<div class="wday ${k === key(today()) ? 'today' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}"><div class="dh"><span>${DIAS[i]}${nod ? ' · <i>no disponible</i>' : ''}</span><b>${d.getDate()}</b></div>${obj.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
-        ${lista.map(s => scard(s)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}<button class="add" data-add="${k}">+ Sesión</button></div>`;
-    }).join('')}</div>`;
+    <div class="stepper"><button id="pw" aria-label="Semana anterior">‹</button><div class="d"><b>${fmtD(lun)} – ${fmtD(fin)}</b><span>${resumen}</span></div>${key(lun) !== key(monday(today())) ? '<button class="btn sm ghost" id="hoyW">Hoy</button>' : ''}<button id="nw" aria-label="Semana siguiente">›</button></div>
+    ${tpSemanas(lun, ses, Q)}`;
+  const hw = $('#hoyW'); if (hw) hw.onclick = () => { S.ui.semana = key(monday(today())); renderCoach(); };
   $('#cd').onchange = e => { S.ui.dep = e.target.value; renderCoach(); };
   $('#pw').onclick = () => { S.ui.semana = key(addDays(lun, -7)); renderCoach(); };
   $('#nw').onclick = () => { S.ui.semana = key(addDays(lun, 7)); renderCoach(); };
@@ -1060,6 +1056,97 @@ function vCalendario(m) {
   });
   $('#selB').onclick = () => { S.ui.selOn = !S.ui.selOn; if (!S.ui.selOn) S.ui.sel.clear(); renderCoach(); };
   barraSel();
+}
+/* ---------- Calendario por semanas (estilo TrainingPeaks) ----------
+   Varias semanas una debajo de otra, los 7 días en columnas y una columna de resumen. Cada sesión es una tarjeta con su
+   icono, título, duración (h:mm:ss), distancia, carga, el texto del entreno y una barra de color según lo hecho:
+   verde = hecho (80–120 %), amarillo = a medias, rojo = no hecho, naranja = de más, sin color = aún no toca. */
+const ICO_DEP = {
+  fuerza: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  natacion: '<path d="M2 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="16" cy="5.5" r="2"/><path d="M5 12l5-4 3 2.5 3-2.5"/>',
+  carrera: '<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-3.5 4 .5 2 3 3 1M11 15l2-6.5"/>',
+  ciclismo: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 6h3"/>',
+  otro: '<path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
+};
+const icoDep = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_DEP[d] || ICO_DEP.otro}</svg>`;
+const hmsTxt = min => { const t = Math.round((+min || 0) * 60); return `${Math.floor(t / 3600)}:${String(Math.floor(t % 3600 / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+const hm = min => { const t = Math.round(+min || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+// Registro de una persona en una sesión (en las de grupo cada uno tiene el suyo)
+const regDeEn = (s, d) => d && (s.grupo ? D.registro.find(x => x.ses === s.id && x.dep === d.id) : byId('registro', s.id));
+const minPrev = s => +s.duracion || (conEcos(s.deporte) && ecoDe(s)?.min) || 0;
+// Cuánto se ha hecho de una sesión (1 = lo previsto); null si aún no toca y no hay nada
+function cumplido(s, d, hoy) {
+  if (!d) return null;
+  const rt = D.registro.find(r => r.ses === s.id && r.dep === d.id && r.t2g); if (rt) return rt.t2g / 100;
+  const x = realizado(s, d), h = hechaPor(s, d);
+  if (x.pct !== null && x.pct !== undefined && (x.pct > 0 || !h)) return x.pct;
+  if (h) return 1;
+  return s.fecha < hoy ? 0 : null;
+}
+const colorCump = p => p === null ? '' : p >= 1.2 ? 'mas' : p >= .8 ? 'ok' : p >= .5 ? 'medio' : 'no';
+// Texto del entreno para la tarjeta: notas o, si no hay, la lista de ejercicios / tareas
+function textoSesion(s) {
+  const l = [];
+  (s.bloques || []).forEach(b => (b.items || []).forEach(it => {
+    if (s.deporte === 'fuerza' && it.nombre) { const n = nSeries(b, it); l.push(`${it.nombre}${it.reps ? ` ${n}×${it.reps}` : ''}`); }
+    else if (it.texto) l.push(String(it.texto).split('\n')[0]);
+    else if (it.nombre) l.push(it.nombre + (it.dist ? ' ' + it.dist : ''));
+  }));
+  return [s.notas, l.join(' · ')].filter(Boolean).join('\n');
+}
+function tpCard(s, Q, hoy) {
+  const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), r = regDeEn(s, d), mp = minPrev(s);
+  let p = cumplido(s, d, hoy), hecho = '';
+  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
+  else if (r && (r.minutos || r.rpe !== undefined && r.rpe !== '')) hecho = ['✓', r.minutos && hm(r.minutos), r.rpe !== undefined && r.rpe !== '' && 'RPE ' + r.rpe, ua(r) && ua(r) + ' UA'].filter(Boolean).join(' · ');
+  else if (d && s.deporte !== 'fuerza') { const x = realizado(s, d); if (x.acts?.length) hecho = '✓ ' + [x.dist && fmtDist(x.dist), x.mov && hm(x.mov / 60)].filter(Boolean).join(' · '); }
+  const nc = r ? Object.values(r.coment || {}).filter(Boolean).length + (r.nota ? 1 : 0) : 0;
+  const nv = d ? (D.video || []).filter(v => v.ses === s.id && v.dep === d.id && !(v.corr || []).length).length : 0;
+  const series = s.deporte === 'fuerza' ? (s.bloques || []).reduce((a, b) => a + (b.items || []).reduce((c, it) => c + (it.nombre ? nSeries(b, it) : 0), 0), 0) : 0;
+  const pct = p === null ? '' : Math.round(p * 100) + ' %';
+  return `<button type="button" class="tpc ${colorCump(p)}" style="--c:${DEP[s.deporte]?.c || 'var(--muted)'}" data-s="${s.id}" title="${esc(s.titulo || DEP[s.deporte]?.n || '')}${pct ? ' · hecho ' + pct : ''}">
+    <span class="tph"><span class="tpi">${icoDep(s.deporte)}</span>${nc ? `<span class="tpb">💬 ${nc}</span>` : ''}${nv ? '<span class="tpb nuevo">🎥</span>' : ''}</span>
+    <b class="tpt">${esc(s.titulo || DEP[s.deporte]?.n || 'Sesión')}</b>
+    ${mp ? `<span class="tpd">${hmsTxt(mp)}</span>` : ''}
+    ${e?.metros ? `<span class="tpm">${fmtDist(e.metros)}</span>` : ''}
+    ${e?.ecos ? `<span class="tpm">${e.ecos} ECOs</span>` : series ? `<span class="tpm">${series} series</span>` : ''}
+    ${hecho ? `<span class="tpok">${esc(hecho)}</span>` : ''}
+    ${textoSesion(s) ? `<span class="tpx">${esc(textoSesion(s))}</span>` : ''}
+    <i class="tpbar" aria-label="${pct ? 'Hecho ' + pct : 'Sin hacer todavía'}"></i></button>`;
+}
+// Resumen de una semana (columna de la derecha)
+function tpResumen(lista, Q, hoy) {
+  const d = Q.dep; let mP = 0, mH = 0, distP = 0, distH = 0, eP = 0, eH = 0, uaT = 0, hechas = 0;
+  lista.forEach(s => {
+    mP += minPrev(s); const e = conEcos(s.deporte) && ecoDe(s); distP += e?.metros || 0; eP += e?.ecos || 0;
+    if (!d) return;
+    const r = regDeEn(s, d), x = realizado(s, d);
+    if (r?.minutos) mH += +r.minutos; else if (x.mov) mH += x.mov / 60;
+    distH += x.dist || 0; eH += x.ecos || 0; uaT += ua(r); if (hechaPor(s, d)) hechas++;
+  });
+  const fila = (n, a, b) => `<div class="tpr"><small>${n}</small><b>${a}</b>${b !== undefined ? `<span>${b}</span>` : ''}</div>`;
+  if (!lista.length) return '<div class="tps vacia"><small class="muted">Sin sesiones</small></div>';
+  return `<div class="tps">${d ? fila('Sesiones', `${hechas}/${lista.length}`, lista.filter(s => s.fecha < hoy).length ? Math.round(hechas / lista.length * 100) + ' %' : undefined) : fila('Sesiones', lista.length)}
+    ${mP || mH ? fila('Duración', d ? hm(mH) : hm(mP), d ? 'de ' + hm(mP) : undefined) : ''}
+    ${distP || distH ? fila('Distancia', d ? fmtDist(distH) : fmtDist(distP), d ? 'de ' + fmtDist(distP) : undefined) : ''}
+    ${eP ? fila('ECOs', d ? eH : eP, d ? 'de ' + eP : undefined) : ''}
+    ${uaT ? fila('Carga', uaT + ' UA') : ''}</div>`;
+}
+function tpSemanas(lun, ses, Q) {
+  const hoy = key(today()), sems = [-1, 0, 1, 2].map(n => addDays(lun, 7 * n)), objs = objetivosDe(Q);
+  return `<div class="tpcal"><div class="tpgrid"><div class="tphd">${DIAS.map(x => `<span>${x}</span>`).join('')}<span>Resumen</span></div>
+    ${sems.map(l0 => {
+      const k0 = key(l0), k6 = key(addDays(l0, 6)), lista = ses.filter(s => s.fecha >= k0 && s.fecha <= k6);
+      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(i => {
+        const f = addDays(l0, i), k = key(f), del = ses.filter(s => s.fecha === k);
+        const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1), ob = objs.filter(o => o.fecha === k);
+        return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
+          ${ob.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
+          ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+          <button type="button" class="tpadd" data-add="${k}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
+      }).join('')}${tpResumen(lista, Q, hoy)}</div>`;
+    }).join('')}</div></div>
+    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Arrastra una sesión para moverla (con Ctrl, para copiarla)</p>`;
 }
 // Barra de acciones para varias sesiones seleccionadas (mover, copiar o borrar de golpe)
 function barraSel() {

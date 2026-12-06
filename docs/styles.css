@@ -696,3 +696,43 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .vtli .mono{color:#ffd60a;font-weight:700}
 .row.wrap{flex-wrap:wrap}
 .vtw [hidden]{display:none!important}
+
+/* ---------- Calendario por semanas (estilo TrainingPeaks) ---------- */
+.tpcal{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+.tpgrid{min-width:1060px;display:flex;flex-direction:column}
+.tphd,.tpw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 150px}
+.tphd{position:sticky;top:0;z-index:2;background:var(--card2);border-bottom:1px solid var(--line)}
+.tphd span{padding:7px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tpw{border-bottom:1px solid var(--line)}.tpw:last-child{border-bottom:0}
+.tpw.tpcur{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.tpd0{border-right:1px solid var(--line);padding:6px 6px 30px;min-height:190px;display:flex;flex-direction:column;gap:6px;position:relative;min-width:0}
+.tpd0.pas{background:color-mix(in srgb,var(--card2) 55%,transparent)}
+.tpd0.hoy{box-shadow:inset 0 0 0 2px var(--accent)}
+.tpd0.hoy .tpn b{background:var(--accent);color:#fff;border-radius:6px;padding:0 5px}
+.tpd0.nodisp{background:repeating-linear-gradient(135deg,transparent,transparent 8px,var(--card2) 8px,var(--card2) 16px)}
+.tpd0.over{box-shadow:inset 0 0 0 2px var(--accent)}
+.tpn{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--muted)}.tpn b{font-size:13px;color:var(--fg)}.tpn small{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--faint)}
+.tpc{position:relative;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08);padding:6px 7px 9px;display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.3;color:var(--fg);overflow:hidden;cursor:pointer}
+.tpc:hover{border-color:var(--c)}
+.tpc.drag{opacity:.4}.tpc.sel{box-shadow:0 0 0 2px var(--hero1)}
+.tph{display:flex;align-items:center;gap:6px;color:var(--c)}
+.tpi{display:grid;place-items:center}
+.tpb{font-size:10.5px;color:var(--muted);font-weight:700}.tpb.nuevo{color:var(--accent)}
+.tpt{font-size:12px;font-weight:800;line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
+.tpd{font-family:var(--f-num);font-weight:700;font-size:12px;margin-top:3px}
+.tpm{font-family:var(--f-num);font-size:11px;color:var(--muted)}
+.tpok{font-size:11px;font-weight:700;color:var(--ok);margin-top:2px}
+.tpx{margin-top:4px;color:var(--muted);font-size:11px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tpbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line)}
+.tpc.ok .tpbar{background:var(--ok)}.tpc.medio .tpbar{background:#e5b31b}.tpc.no .tpbar{background:var(--bad)}.tpc.mas .tpbar{background:#ef8a2f}
+.tpc.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.tpc.no{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.tpadd{position:absolute;left:6px;right:6px;bottom:5px;height:22px;border:1px dashed var(--line);border-radius:7px;background:transparent;color:var(--faint);font-size:16px;line-height:1;opacity:0;transition:opacity .15s}
+.tpd0:hover .tpadd,.tpadd:focus-visible{opacity:1}
+@media (hover:none){.tpadd{opacity:.7}}
+.tpd0 .actm{font-size:11px}
+.tps{padding:8px 10px;display:flex;flex-direction:column;gap:8px;background:var(--card2)}
+.tps.vacia{justify-content:center}
+.tpr small{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tpr b{font-family:var(--f-num);font-size:15px}.tpr span{font-size:11px;color:var(--muted);margin-left:5px}
+.tpley{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 2px 0}
+.tpley i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:-4px}.tpley i.ok{background:var(--ok)}.tpley i.medio{background:#e5b31b}.tpley i.no{background:var(--bad)}.tpley i.mas{background:#ef8a2f}
