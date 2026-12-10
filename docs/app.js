@@ -1647,11 +1647,12 @@ function bloquesEdit(s, r, sel) {
   const area = (attr, v, ph, cls = '') => `<textarea class="bin ${cls}" rows="1" ${attr} placeholder="${ph}">${esc(v ?? '')}</textarea>`;
   return `<div class="bcols">${(s.bloques || []).map((b, bi) => `<section class="bcol" style="--c:${c}">
     <div class="bch">${inp(`data-eb="${bi}|nombre"`, b.nombre, 'Bloque ' + (bi + 1), 'bn')}<label class="bser">${inp(`data-eb="${bi}|series" type="number" min="1" inputmode="numeric"`, b.series, '—')}<span>${b.circuito ? 'vueltas' : 'series'}</span></label><button type="button" class="bx" data-edelb="${bi}" aria-label="Quitar bloque">×</button></div>
+    <div class="bexf blab"><small>Reps</small><small>RPE/RIR</small><small>Desc.</small><small>Carga</small></div>
     ${(b.items || []).map((it, ii) => {
       const v = vidId(it.video), k = `${bi}|${ii}`, kgs = Array.from({ length: nSeries(b, it) }, (_, j) => r.sets?.[`${k}|${j}`]?.kg).filter(x => x !== undefined && x !== ''), com = r.coment?.[k];
       return `<div class="bex">
         <div class="bexh">${v ? `<button type="button" class="bvid" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo">${PLAY}</button>` : ''}${area(`data-ei="${k}|nombre"`, it.nombre, 'Ejercicio', 'bexn')}<button type="button" class="bx" data-edel="${k}" aria-label="Quitar ejercicio">×</button></div>
-        <div class="bexf"><label><small>Reps</small>${inp(`data-ei="${k}|reps"`, it.reps, '—')}</label><label><small>RPE/RIR</small>${inp(`data-ei="${k}|rpe"`, it.rpe, '—')}</label><label><small>Desc.</small>${inp(`data-ei="${k}|desc"`, it.desc, '—')}</label><label><small>Carga</small>${inp(`data-ei="${k}|carga"`, it.carga, '—')}</label></div>
+        <div class="bexf">${inp(`data-ei="${k}|reps" title="Reps"`, it.reps, '—')}${inp(`data-ei="${k}|rpe" title="RPE / RIR"`, it.rpe, '—')}${inp(`data-ei="${k}|desc" title="Descanso"`, it.desc, '—')}${inp(`data-ei="${k}|carga" title="Carga"`, it.carga, '—')}</div>
         ${area(`data-ei="${k}|notas"`, it.notas, 'Indicaciones', 'bnota')}
         ${kgs.length ? `<div class="bhizo">✓ ${esc(String(sel?.nombre || '').split(' ')[0])}: <b>${kgs.map(esc).join(' · ')} kg</b></div>` : ''}${com ? `<p class="bubble">${esc(com)}</p>` : ''}${sel ? videosCoachHTML(s, bi, ii, sel.id) : ''}
       </div>`;

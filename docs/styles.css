@@ -776,3 +776,22 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 textarea.bin{resize:none;field-sizing:content;min-height:0;line-height:1.3;overflow:hidden}
 .bexh{align-items:flex-start}.bexh .bvid,.bexh .bx{margin-top:3px}
 .bexf .bin{font-size:12px;padding:3px 4px}.bexf small{padding-left:4px}
+/* Más compacto: todo el entreno en una pantalla */
+#ed .body.ancho{padding:8px 10px 60px;gap:8px}
+#ed .body.ancho>.card:first-child{padding:6px 12px;gap:2px}
+#ed .body.ancho>.card:first-child p{font-size:12px!important;line-height:1.35}
+.bcols{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}
+.bcol{padding:5px 6px;gap:2px;border-radius:9px;border-top-width:2px}
+.bch{gap:2px}.bin.bn{font-size:12.5px;padding:2px 4px}
+.bser .bin{width:30px;padding:2px}.bser{font-size:10px}
+.bin{font-size:12px;padding:2px 4px;border-radius:4px}
+.bex{padding-top:3px;gap:0}
+.bin.bexn{font-size:12px;font-weight:700;line-height:1.2}
+.bvid{width:17px;height:17px}.bvid svg{width:9px;height:9px}.bexh .bvid,.bexh .bx{margin-top:1px}
+.bx{width:18px;height:18px;font-size:14px}
+.bexf{gap:1px}.bexf .bin{font-size:11.5px;padding:1px 3px;text-align:left}
+.bexf.blab{margin:0 0 -1px}.bexf.blab small{font-size:9px;color:var(--muted);text-transform:uppercase;padding-left:3px;letter-spacing:0}
+.bin.bnota{font-size:11px;padding:0 4px}
+.bex .bin.bnota:placeholder-shown:not(:focus){display:none}.bex:hover .bin.bnota:placeholder-shown{display:block}
+.bhizo{font-size:11px;padding-left:4px}.bex .bubble{font-size:11px;padding:3px 7px;margin:1px 0}
+.badd{padding:2px;font-size:11px;border-radius:6px}.baddb{min-height:30px}
