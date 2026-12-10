@@ -1393,6 +1393,21 @@ async function importarPlani(k) {
    Recibe lo que saca docs/t2g-extract.js de Train2Go (actividades con su % hecho y comentarios de los últimos días)
    y lo guarda en ABS: sesiones «t2g-a<id>», deportistas «t2g-d<id>», mensajes «t2g-c<id>» y el % hecho en el registro.
    Lo que ya estaba no se duplica. Lo lanza la tarea programada desde el Chrome del entrenador. */
+// Sesión de ABS a partir de una actividad de Train2Go: las de fuerza con sus bloques y ejercicios; el resto, con su texto
+const hashTxt = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
+const t2gBruta = s => (s.bloques || []).length === 1 && s.bloques[0].nombre === 'Sesión' && (s.bloques[0].items || []).length === 1 && !!s.bloques[0].items[0].texto;
+function t2gSesion(a, depId, fecha, dSp) {
+  const tit = a.tit || dSp[a.sp] || 'Sesión', m = String(a.med || '').match(/(?:(\d+)\s*h)?\s*(?:(\d+)\s*(?:min|'))?/i);
+  const dur = m && (m[1] || m[2]) ? (+m[1] || 0) * 60 + (+m[2] || 0) : '';
+  const s = { id: 't2g-a' + a.id, dep: depId, fecha, titulo: tit, deporte: DEP[a.sp] ? a.sp : 'otro', duracion: dur ? String(dur) : '', origen: 'Train2Go' };
+  if (Array.isArray(a.blq) && a.blq.some(b => (b.items || []).length)) {
+    s.deporte = 'fuerza'; s.notas = String(a.desc || '').trim();
+    s.bloques = a.blq.filter(b => (b.items || []).length).map((b, bi) => ({ id: s.id + '-b' + bi, nombre: b.n || 'Bloque ' + (bi + 1), series: +b.r || 1,
+      items: b.items.map((x, ii) => ({ id: s.id + '-' + bi + '-' + ii, nombre: x.n || 'Ejercicio', reps: String(x.reps ?? ''), ...(x.rir !== null && x.rir !== undefined && x.rir !== '' ? { rpe: 'RIR ' + x.rir } : {}),
+        ...(x.rest ? { desc: x.rest } : {}), ...(x.w ? { carga: x.w + ' kg' } : {}), ...(x.nota ? { notas: x.nota } : {}), ...(x.yt ? { video: 'https://www.youtube.com/watch?v=' + x.yt } : {}) })) }));
+  } else s.bloques = [{ nombre: 'Sesión', items: [{ nombre: tit, texto: [a.med, a.desc].filter(Boolean).join('\n') }] }];
+  return s;
+}
 function t2gSync(p) {
   if (S.auth?.modo !== 'coach') return { error: 'entra como entrenador' };
   if (typeof p === 'string') p = JSON.parse(p);
@@ -1406,10 +1421,13 @@ function t2gSync(p) {
       const ids = [];
       (day.acts || []).forEach(a => {
         const sid = 't2g-a' + a.id; let s = byId('sesion', sid);
+        const nueva = t2gSesion(a, depId, day.f, dSp), h = hashTxt(JSON.stringify([a.tit, a.med, a.desc, a.blq || null]));
         if (!s) {
-          s = { id: sid, dep: depId, fecha: day.f, titulo: a.tit || dSp[a.sp] || 'Sesión', deporte: DEP[a.sp] ? a.sp : 'otro', duracion: '', origen: 'Train2Go',
-            bloques: [{ nombre: 'Sesión', items: [{ nombre: a.tit || dSp[a.sp] || 'Sesión', texto: [a.med, a.desc].filter(Boolean).join('\n') }] }] };
+          s = { ...nueva, t2gh: h };
           docs.push({ tipo: 'sesion', doc: s }); D.sesion.push(s); cuenta.sesiones++;
+        } else if (s.origen === 'Train2Go' && s.t2gh !== h && (s.t2gh || t2gBruta(s))) {
+          // Cambió en Train2Go (o estaba guardada como texto sin estructura): se actualiza con lo de Train2Go
+          Object.assign(s, { ...nueva, fecha: s.fecha, t2gh: h }); docs.push({ tipo: 'sesion', doc: s }); cuenta.sesiones++;
         }
         ids.push(sid);
         const r0 = byId('registro', sid);
