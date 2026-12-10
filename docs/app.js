@@ -2387,6 +2387,7 @@ function configAvisos() {
   const estado = !('Notification' in window) ? (esIOS() && !enPantalla() ? 'En el iPhone, instala primero la app en la pantalla de inicio y ábrela desde el icono.' : 'Este navegador no admite avisos.') : Notification.permission === 'granted' ? '✓ Este dispositivo recibe avisos.' : Notification.permission === 'denied' ? 'Los avisos están bloqueados en este navegador: actívalos en sus ajustes.' : 'Este dispositivo aún no recibe avisos.';
   abrirEd('Avisos al móvil', `<div class="card list">
     <p class="small" style="margin:0">Avisos que se mandan solos: a cada deportista, cada mañana a las 8 lo que le toca (y los lunes, que rellene el check-in) y cuando le contestas; a ti, cuando alguien comenta, te escribe, se une a un grupo o tiene un check-in preocupante.</p>
+    ${e.appId && e.conClave ? '<p class="small" style="margin:0"><b>✓ Cuenta de OneSignal ya conectada.</b> No tienes que crear nada: solo activa los avisos en este móvil (arriba).</p><details><summary class="small muted">Configuración (ya hecha)</summary>' : ''}
     <ol class="small" style="margin:0;padding-left:18px;line-height:1.6">
       <li>Crea una cuenta gratuita en <a href="https://onesignal.com" target="_blank" rel="noopener">onesignal.com</a> → <b>New App/Website</b> → plataforma <b>Web</b>.</li>
       <li>Integración <b>Typical Site</b>. Site URL: <b class="mono">${esc(location.origin)}</b>. Activa «Auto Resubscribe».</li>
@@ -2395,7 +2396,7 @@ function configAvisos() {
       <li>En el editor del Apps Script, ejecuta una vez <b class="mono">instalarAvisos</b> para el aviso diario de las 8:00.</li>
     </ol>
     <div class="grid2"><label class="l">App ID<input class="f mono" id="pAp" value="${esc(e.appId || '')}"></label><label class="l">API Key (REST)<input class="f mono" id="pKe" type="password" placeholder="${e.conClave ? 'Guardada · escribe para cambiarla' : ''}"></label></div>
-    <small class="muted">La API Key se guarda en el Apps Script, no en la hoja.</small></div>
+    <small class="muted">La API Key se guarda en el Apps Script, no en la hoja.</small>${e.appId && e.conClave ? '</details>' : ''}</div>
     <div class="card list"><b>Este dispositivo</b><p class="small" style="margin:0">${estado}</p><div class="row">${'Notification' in window && Notification.permission === 'default' && e.appId ? '<button class="btn sm pri" id="pOn">Activar avisos aquí</button>' : ''}${e.appId && e.conClave ? '<button class="btn sm" id="pTe">Mandarme un aviso de prueba</button>' : ''}</div></div>`,
     () => {
       const appId = $('#pAp').value.trim(), k = $('#pKe').value.trim();
