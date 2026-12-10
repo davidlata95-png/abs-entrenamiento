@@ -750,3 +750,29 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .caldos .tphd span{padding:6px 5px;font-size:10px}
 .tpx{-webkit-line-clamp:10}
 .caldos .tpt{overflow-wrap:normal;word-break:normal;hyphens:auto}
+/* Sesión de fuerza en columnas (entrenador): un bloque por columna, editable ahí mismo */
+#ed .body.ancho{max-width:1600px}
+.bcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;align-items:start}
+.bcol{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh)}
+.bch{display:flex;align-items:center;gap:6px}
+.bin{width:100%;min-width:0;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.bin:hover{border-color:var(--line)}.bin:focus{outline:0;border-color:var(--c,var(--hero1));background:var(--card2)}
+.bin::placeholder{color:var(--faint,#aaa)}
+.bin.bn{font-weight:800;font-size:14px;color:var(--c)}
+.bser{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--muted);flex:0 0 auto}.bser .bin{width:42px;text-align:center;font-weight:700}
+.bx{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;width:22px;height:22px;border-radius:6px;cursor:pointer;flex:0 0 auto;opacity:.5}.bx:hover{opacity:1;background:var(--card2);color:var(--bad)}
+.bex{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:2px}
+.bexh{display:flex;align-items:center;gap:4px}.bin.bexn{font-weight:700;font-size:13.5px}
+.bvid{border:0;background:var(--c);color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;flex:0 0 auto}.bvid svg{width:12px;height:12px}
+.bexf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.bexf label{display:flex;flex-direction:column}.bexf small{font-size:10px;color:var(--muted);padding-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.bexf .bin{font-variant-numeric:tabular-nums;font-weight:600}
+.bin.bnota{font-size:12px;color:var(--muted)}
+.bhizo{font-size:12px;color:var(--ok);padding-left:6px}.bhizo b{font-variant-numeric:tabular-nums}
+.bex .bubble{margin:2px 0;font-size:12px}
+.badd{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:5px;font-size:12px;cursor:pointer}.badd:hover{color:var(--fg);border-color:var(--muted)}
+.baddb{min-height:60px}
+.bexf small{letter-spacing:0}.bex{gap:0}.bin.bnota{padding-top:2px;padding-bottom:2px}
+textarea.bin{resize:none;field-sizing:content;min-height:0;line-height:1.3;overflow:hidden}
+.bexh{align-items:flex-start}.bexh .bvid,.bexh .bx{margin-top:3px}
+.bexf .bin{font-size:12px;padding:3px 4px}.bexf small{padding-left:4px}

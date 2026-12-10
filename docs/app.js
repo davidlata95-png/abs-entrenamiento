@@ -1640,6 +1640,41 @@ function editSesion(s, nueva, enPlan) {
 }
 // Vista del entrenador de una sesión ya programada: el plan tal cual lo ve el deportista, con lo que ha hecho
 // cada persona (kilos por serie, series hechas, comentarios, RPE) y lo que ha llegado de Strava ese día.
+/* ---------- Sesión de fuerza en columnas (entrenador) ----------
+   Un bloque por columna con sus ejercicios; todo se cambia ahí mismo y se guarda solo, sin pasar por «Editar». */
+function bloquesEdit(s, r, sel) {
+  const c = DEP[s.deporte]?.c, inp = (attr, v, ph, cls = '') => `<input class="bin ${cls}" ${attr} value="${esc(v ?? '')}" placeholder="${ph}" autocomplete="off">`;
+  const area = (attr, v, ph, cls = '') => `<textarea class="bin ${cls}" rows="1" ${attr} placeholder="${ph}">${esc(v ?? '')}</textarea>`;
+  return `<div class="bcols">${(s.bloques || []).map((b, bi) => `<section class="bcol" style="--c:${c}">
+    <div class="bch">${inp(`data-eb="${bi}|nombre"`, b.nombre, 'Bloque ' + (bi + 1), 'bn')}<label class="bser">${inp(`data-eb="${bi}|series" type="number" min="1" inputmode="numeric"`, b.series, '—')}<span>${b.circuito ? 'vueltas' : 'series'}</span></label><button type="button" class="bx" data-edelb="${bi}" aria-label="Quitar bloque">×</button></div>
+    ${(b.items || []).map((it, ii) => {
+      const v = vidId(it.video), k = `${bi}|${ii}`, kgs = Array.from({ length: nSeries(b, it) }, (_, j) => r.sets?.[`${k}|${j}`]?.kg).filter(x => x !== undefined && x !== ''), com = r.coment?.[k];
+      return `<div class="bex">
+        <div class="bexh">${v ? `<button type="button" class="bvid" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo">${PLAY}</button>` : ''}${area(`data-ei="${k}|nombre"`, it.nombre, 'Ejercicio', 'bexn')}<button type="button" class="bx" data-edel="${k}" aria-label="Quitar ejercicio">×</button></div>
+        <div class="bexf"><label><small>Reps</small>${inp(`data-ei="${k}|reps"`, it.reps, '—')}</label><label><small>RPE/RIR</small>${inp(`data-ei="${k}|rpe"`, it.rpe, '—')}</label><label><small>Desc.</small>${inp(`data-ei="${k}|desc"`, it.desc, '—')}</label><label><small>Carga</small>${inp(`data-ei="${k}|carga"`, it.carga, '—')}</label></div>
+        ${area(`data-ei="${k}|notas"`, it.notas, 'Indicaciones', 'bnota')}
+        ${kgs.length ? `<div class="bhizo">✓ ${esc(String(sel?.nombre || '').split(' ')[0])}: <b>${kgs.map(esc).join(' · ')} kg</b></div>` : ''}${com ? `<p class="bubble">${esc(com)}</p>` : ''}${sel ? videosCoachHTML(s, bi, ii, sel.id) : ''}
+      </div>`;
+    }).join('')}
+    <button type="button" class="badd" data-eadd="${bi}">+ Ejercicio</button></section>`).join('')}
+    <button type="button" class="badd baddb" data-eaddb="1">+ Bloque</button></div>`;
+}
+function enlazarBloquesEdit(s0, sel) {
+  const body = $('#edBody'), ses = () => byId('sesion', s0.id) || s0;
+  let t = null;
+  const grabar = (repinta) => { const s = ses(); clearTimeout(t); t = setTimeout(() => { guardar([{ tipo: 'sesion', doc: s }]); toast('Guardado'); }, 400); if (repinta) verSesion(s, sel?.id); };
+  body.querySelectorAll('[data-eb],[data-ei]').forEach(el => el.onchange = () => {
+    const s = ses(), v = el.value.trim();
+    if (el.dataset.eb) { const [bi, f] = el.dataset.eb.split('|'), b = s.bloques[+bi]; if (!b) return; b[f] = f === 'series' ? (+v || '') : v; }
+    else { const [bi, ii, f] = el.dataset.ei.split('|'), it = s.bloques[+bi]?.items?.[+ii]; if (!it) return; if (v) it[f] = v; else delete it[f]; }
+    grabar(false);
+  });
+  body.querySelectorAll('textarea[data-ei]').forEach(el => el.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); } });
+  body.querySelectorAll('[data-eadd]').forEach(b => b.onclick = () => { const s = ses(), bl = s.bloques[+b.dataset.eadd]; bl.items = bl.items || []; bl.items.push({ id: uid(), nombre: '' }); grabar(true); setTimeout(() => { const l = [...document.querySelectorAll(`[data-ei^="${b.dataset.eadd}|"][data-ei$="|nombre"]`)].pop(); l?.focus(); }, 50); });
+  body.querySelectorAll('[data-eaddb]').forEach(b => b.onclick = () => { const s = ses(); s.bloques = s.bloques || []; s.bloques.push({ id: uid(), nombre: 'Bloque ' + (s.bloques.length + 1), series: 3, items: [{ id: uid(), nombre: '' }] }); grabar(true); });
+  body.querySelectorAll('[data-edel]').forEach(b => b.onclick = () => { const [bi, ii] = b.dataset.edel.split('|').map(Number), s = ses(), it = s.bloques[bi].items[ii]; if (!confirm(`¿Quitar «${it.nombre || 'este ejercicio'}» de la sesión?`)) return; s.bloques[bi].items.splice(ii, 1); grabar(true); });
+  body.querySelectorAll('[data-edelb]').forEach(b => b.onclick = () => { const bi = +b.dataset.edelb, s = ses(); if (!confirm(`¿Quitar el bloque «${s.bloques[bi].nombre || ''}» y sus ejercicios?`)) return; s.bloques.splice(bi, 1); grabar(true); });
+}
 function verSesion(s, quienId) {
   const gente = s.grupo ? miembros(byId('grupo', s.grupo)) : [byId('deportista', s.dep)].filter(Boolean);
   const regDep = d => d && (s.grupo ? D.registro.find(r => r.ses === s.id && r.dep === d.id) : byId('registro', s.id));
@@ -1648,17 +1683,19 @@ function verSesion(s, quienId) {
   const r = regDep(sel) || {}, c = DEP[s.deporte]?.c, e = conEcos(s.deporte) && ecoDe(s);
   const acts = sel ? actividadesDe(sel.id, s.fecha) : [];
   const presc = (it, b) => [s.deporte === 'fuerza' && it.reps && 'Reps ' + it.reps, it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe), it.desc && 'Desc. ' + it.desc].filter(Boolean).join(' · ');
+  const bloquesFuerza = s.deporte === 'fuerza' && !esNatDoc(s);
   const html = `
     <div class="card list"><p class="muted small" style="margin:0">${s.grupo ? 'Grupo ' + esc(byId('grupo', s.grupo)?.nombre || '') + ' · ' : ''}${fmtLong(parseKey(s.fecha))} · ${DEP[s.deporte]?.n || ''}${s.duracion ? ` · ${s.duracion} min` : ''}${e ? ' · ' + ecoTxt(e) : ''}</p>
       ${s.notas ? `<p class="small" style="margin:0;white-space:pre-wrap">${esc(s.notas)}</p>` : ''}
       ${gente.length > 1 ? `<div class="chips">${gente.map(d => `<button type="button" class="chip" data-vq="${d.id}" aria-pressed="${d === sel}">${conAlgo(regDep(d)) ? '<i style="--c:var(--ok)"></i>' : ''}${esc(d.nombre)}</button>`).join('')}</div>` : ''}
     </div>
+    ${bloquesFuerza ? bloquesEdit(s, r, sel) : ''}
     ${sel ? `<div class="vres card"><div class="row"><div class="avatar">${esc(ini(sel.nombre))}</div><b class="grow">${esc(sel.nombre)}</b>
       ${r.rpe !== undefined && r.rpe !== '' ? `<span class="kv"><small>RPE</small><b>${esc(r.rpe)}</b></span><span class="kv"><small>Min</small><b>${esc(r.minutos || '—')}</b></span><span class="kv"><small>Carga</small><b>${ua(r)} UA</b></span>` : '<small class="muted">Aún no ha registrado esta sesión</small>'}</div>
       ${r.nota ? `<p class="bubble">${esc(r.nota)}</p>` : ''}
       ${acts.map(actCard).join('')}${realizadoHTML(s, sel)}</div>
     <div class="card list"><h3>Conversación con ${esc(String(sel.nombre).split(' ')[0])}</h3>${hiloHTML(s, sel, regDep(sel), 'coach')}</div>` : ''}
-    ${esNatDoc(s) ? natDoc(s) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>${b.circuito ? `<p class="circ">↻ Circuito${b.descV ? ` · descanso ${esc(b.descV)} al acabar cada vuelta` : ''}</p>` : ''}
+    ${bloquesFuerza ? '' : esNatDoc(s) ? natDoc(s) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>${b.circuito ? `<p class="circ">↻ Circuito${b.descV ? ` · descanso ${esc(b.descV)} al acabar cada vuelta` : ''}</p>` : ''}
       ${(b.items || []).map((it, ii) => {
         const v = vidId(it.video), com = r.coment?.[`${bi}|${ii}`], px = presc(it, b);
         let body = '';
@@ -1676,6 +1713,7 @@ function verSesion(s, quienId) {
         return `<details class="exd"><summary><span class="exn">${esc(it.nombre || '')}</span><span class="exc">${x.map(esc).join(' · ')}</span>${com ? `<span class="exm on" aria-label="Tiene comentario">${ICO_H.nota}</span>` : ''}</summary>${art}</details>`;
       }).join('')}</section>`).join('')}`;
   abrirEd(s.titulo || DEP[s.deporte]?.n || 'Sesión', html, () => { setTimeout(() => editSesion(s), 0); }, 'Editar');
+  if (bloquesFuerza) { $('#edBody').classList.add('ancho'); enlazarBloquesEdit(s, sel); }
   document.querySelectorAll('[data-vq]').forEach(b => b.onclick = () => verSesion(s, b.dataset.vq));
   document.querySelectorAll('#edBody [data-vtec]').forEach(b => b.onclick = e => { e.preventDefault(); verVideoTec(b.dataset.vtec); });
   if (sel) marcarVisto(hilo(s, sel, regDep(sel)).map(m => m.k));
@@ -3228,9 +3266,9 @@ function setupDialogs() {
   $('#pk').addEventListener('click', e => { if (e.target.id === 'pk') $('#pk').close(); });
   $('#rPlus').onclick = () => { if (R.fin || R.none) return; R.end += 15000; R.tot += 15; tick(); };
   $('#rSkip').onclick = ocultarDescanso;
-  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
+  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb, #edBody .bvid'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
 }
-function abrirEd(titulo, html, ok, okTxt = 'Guardar') { $('#edT').textContent = titulo; $('#edBody').innerHTML = html; $('#edOk').textContent = okTxt; edOk = ok; const d = $('#ed'); if (!d.open) d.showModal(); $('#edBody').scrollTop = 0; }
+function abrirEd(titulo, html, ok, okTxt = 'Guardar') { $('#edT').textContent = titulo; $('#edBody').classList.remove('ancho'); $('#edBody').innerHTML = html; $('#edOk').textContent = okTxt; edOk = ok; const d = $('#ed'); if (!d.open) d.showModal(); $('#edBody').scrollTop = 0; }
 function cerrarEd() { const d = $('#ed'); if (d.open) d.close(); edOk = null; }
 function abrirVideo(v, n, s, e) {
   const d = $('#vd'), f = d.querySelector('iframe'); d.querySelector('p').textContent = n || ''; d.classList.toggle('h', !!abrirVideo.h); s = +s || 0; e = +e || 0;
