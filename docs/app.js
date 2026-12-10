@@ -1662,7 +1662,9 @@ function bloquesEdit(s, r, sel) {
 function enlazarBloquesEdit(s0, sel) {
   const body = $('#edBody'), ses = () => byId('sesion', s0.id) || s0;
   let t = null;
-  const grabar = (repinta) => { const s = ses(); clearTimeout(t); t = setTimeout(() => { guardar([{ tipo: 'sesion', doc: s }]); toast('Guardado'); }, 400); if (repinta) verSesion(s, sel?.id); };
+  // Al cerrar la sesión, el calendario se vuelve a pintar con los cambios
+  const alCerrar = () => { const d = $('#ed'); if (d.dataset.bedit) return; d.dataset.bedit = '1'; d.addEventListener('close', () => { delete d.dataset.bedit; try { renderCoach(); } catch (e) {} }, { once: true }); };
+  const grabar = (repinta) => { const s = ses(); alCerrar(); clearTimeout(t); t = setTimeout(() => { guardar([{ tipo: 'sesion', doc: s }]); toast('Guardado'); }, 300); if (repinta) verSesion(s, sel?.id); };
   body.querySelectorAll('[data-eb],[data-ei]').forEach(el => el.onchange = () => {
     const s = ses(), v = el.value.trim();
     if (el.dataset.eb) { const [bi, f] = el.dataset.eb.split('|'), b = s.bloques[+bi]; if (!b) return; b[f] = f === 'series' ? (+v || '') : v; }
