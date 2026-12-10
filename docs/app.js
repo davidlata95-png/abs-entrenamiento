@@ -1106,13 +1106,18 @@ function cumplido(s, d, hoy) {
 const colorCump = p => p === null ? '' : p >= 1.2 ? 'mas' : p >= .8 ? 'ok' : p >= .5 ? 'medio' : 'no';
 // Texto del entreno para la tarjeta: notas o, si no hay, la lista de ejercicios / tareas
 function textoSesion(s) {
-  const l = [];
-  (s.bloques || []).forEach(b => (b.items || []).forEach(it => {
-    if (s.deporte === 'fuerza' && it.nombre) { const n = nSeries(b, it); l.push(`${it.nombre}${it.reps ? ` ${n}×${it.reps}` : ''}`); }
-    else if (it.texto) l.push(String(it.texto).split('\n')[0]);
-    else if (it.nombre) l.push(it.nombre + (it.dist ? ' ' + it.dist : ''));
-  }));
-  return [s.notas, l.join('\n')].filter(Boolean).join('\n');
+  // Resumen para el calendario: en fuerza, el calentamiento (movilidad, activación…) en una línea y los ejercicios principales uno por línea
+  const l = [], cal = [], CAL = /movil|activ|calent|warm|vuelta a la calma|estira/i;
+  (s.bloques || []).forEach(b => {
+    if (s.deporte === 'fuerza' && CAL.test(b.nombre || '') && (b.items || []).length) { cal.push(b.nombre); return; }
+    (b.items || []).forEach(it => {
+      if (s.deporte === 'fuerza' && it.nombre) { const n = nSeries(b, it); l.push(`${it.nombre}${it.reps ? ` ${n}×${it.reps}` : ''}`); }
+      else if (it.texto) l.push(String(it.texto).split('\n')[0]);
+      else if (it.nombre) l.push(it.nombre + (it.dist ? ' ' + it.dist : ''));
+    });
+  });
+  const nota = String(s.notas || '').trim(), notaC = s.deporte === 'fuerza' && nota.length > 90 ? nota.slice(0, 88).replace(/\s+\S*$/, '') + '…' : nota;
+  return [notaC, cal.length ? cal.join(' · ') : '', l.join('\n')].filter(Boolean).join('\n');
 }
 function tpCard(s, Q, hoy) {
   const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), r = regDeEn(s, d), mp = minPrev(s);
