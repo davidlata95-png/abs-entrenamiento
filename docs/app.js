@@ -816,7 +816,8 @@ function vInicio(m) {
   const entrenanHoy = filas.filter(x => x.deHoy.length);
   const color = p => p === null ? 'var(--faint)' : p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--s-carrera)' : 'var(--bad)';
   const avs = avisosCoach();
-  m.innerHTML = `${avisosBox()}${avs.length ? `<section class="card avisos"><div class="row"><h3 class="grow">Avisos <span class="small muted">· ${avs.length}</span></h3></div>${avs.map(a => `<div class="av"><span class="ico">${a.t}</span><button class="grow lnkb" ${a.vid ? `data-avv="${a.vid}"` : a.s ? `data-avs="${a.s}|${a.d}"` : `data-avu="${a.u}" ${a.ficha ? 'data-avf="1"' : ''}`}>${a.h}</button><button class="icon" data-avx="${esc(a.k)}" aria-label="Quitar aviso">✕</button></div>`).join('')}</section>` : ''}
+  const sinPush = !('Notification' in window) || Notification.permission !== 'granted';
+  m.innerHTML = `${sinPush ? `<section class="card pushban"><div class="row"><span style="font-size:22px">🔔</span><div class="grow"><b>Activa los avisos en este móvil</b><p class="small muted" style="margin:2px 0 0">Te llegará un aviso cuando un cliente comente, te escriba o suba un vídeo.</p></div><button class="btn pri sm" id="pushIni">Activar</button></div></section>` : ''}${avisosBox()}${avs.length ? `<section class="card avisos"><div class="row"><h3 class="grow">Avisos <span class="small muted">· ${avs.length}</span></h3></div>${avs.map(a => `<div class="av"><span class="ico">${a.t}</span><button class="grow lnkb" ${a.vid ? `data-avv="${a.vid}"` : a.s ? `data-avs="${a.s}|${a.d}"` : `data-avu="${a.u}" ${a.ficha ? 'data-avf="1"' : ''}`}>${a.h}</button><button class="icon" data-avx="${esc(a.k)}" aria-label="Quitar aviso">✕</button></div>`).join('')}</section>` : ''}
     <div class="stepper"><button id="iwP" aria-label="Semana anterior">‹</button><div class="d"><b>${fmtD(lunD)} – ${fmtD(addDays(lunD, 6))}${estaSem ? ' · esta semana' : ''}</b><span>${hech} de ${tot} sesiones hechas${tot ? ` (${Math.round(hech / tot * 100)} %)` : ''}${estaSem ? ` · hoy entrenan ${entrenanHoy.length}` : ''}</span></div><button id="iwN" aria-label="Semana siguiente">›</button></div>
     ${!estaSem ? '<button class="btn sm ghost" id="iwh" style="align-self:center">Volver a esta semana</button>' : ''}
     ${filas.length ? `<div class="list">${filas.map(x => `<div class="card urow2">
@@ -833,6 +834,7 @@ function vInicio(m) {
   m.querySelectorAll('[data-avs]').forEach(b => b.onclick = () => { const [sid, did] = b.dataset.avs.split('|'); verSesion(byId('sesion', sid), did); });
   m.querySelectorAll('[data-avv]').forEach(b => b.onclick = () => verVideoTec(b.dataset.avv));
   m.querySelectorAll('[data-avu]').forEach(b => b.onclick = () => { if (b.dataset.avf) return editDeportista(byId('deportista', b.dataset.avu)); S.ui.dep = b.dataset.avu; S.ui.semana = key(monday(today())); S.tab = 'cal'; marcoCoach(); });
+  const pi = $('#pushIni'); if (pi) pi.onclick = () => configAvisos();
   $("#iwP").onclick = () => { S.ui.semIni = key(addDays(lunD, -7)); vInicio(m); };
   $("#iwN").onclick = () => { S.ui.semIni = key(addDays(lunD, 7)); vInicio(m); };
   const h = $('#iwh'); if (h) h.onclick = () => { S.ui.semIni = null; vInicio(m); };
@@ -2400,6 +2402,8 @@ function configAvisos() {
       if (!appId) return toast('Falta el App ID'), false;
       api({ a: 'coach', op: 'pushConfig', clave: S.auth.clave, appId, key: k }).then(j => { if (j.ok) { S.pushE = j.estado; S.pushApp = appId; cargarPush('coach'); toast('Avisos activados'); } else toast('No se ha podido guardar'); }).catch(() => toast('Sin conexión'));
     });
+  // Si ya está configurado, lo primero que se ve es «Este dispositivo» (activar y probar)
+  if (e.appId && e.conClave) { const dv = [...document.querySelectorAll('#edBody .card')].find(c => c.querySelector('#pOn,#pTe') || /^Este dispositivo/.test(c.textContent.trim())); if (dv) $('#edBody').prepend(dv); }
   const on = $('#pOn'); if (on) on.onclick = async () => { cargarPush('coach'); for (let i = 0; i < 20 && !S.OS; i++) await new Promise(r => setTimeout(r, 300)); if (!S.OS) return toast('No se ha podido cargar el servicio de avisos'); await S.OS.Notifications.requestPermission(); cerrarEd(); configAvisos(); };
   const te = $('#pTe'); if (te) te.onclick = async () => { const j = await api({ a: 'coach', op: 'pushPrueba', clave: S.auth.clave }).catch(() => ({})); toast(j.ok ? (j.r === 200 ? 'Aviso enviado' : 'Respuesta de OneSignal: ' + j.r) : 'No se ha podido enviar'); };
 }

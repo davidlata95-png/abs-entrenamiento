@@ -736,3 +736,4 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .tpr b{font-family:var(--f-num);font-size:15px}.tpr span{font-size:11px;color:var(--muted);margin-left:5px}
 .tpley{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 2px 0}
 .tpley i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:-4px}.tpley i.ok{background:var(--ok)}.tpley i.medio{background:#e5b31b}.tpley i.no{background:var(--bad)}.tpley i.mas{background:#ef8a2f}
+.pushban{border:1px solid color-mix(in srgb,var(--acc,#1fbf9f) 45%,transparent)}
