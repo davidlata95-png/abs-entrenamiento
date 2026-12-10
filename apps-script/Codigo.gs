@@ -319,7 +319,7 @@ function api_(q) {
       guardarDocs_([{ tipo: 'registro', doc: reg }]);
       const nuevos = Object.keys(reg.coment || {}).filter(k => reg.coment[k] && reg.coment[k] !== (antes.coment || {})[k]).map(k => reg.coment[k]);
       if (reg.nota && reg.nota !== antes.nota) nuevos.push(reg.nota);
-      if (nuevos.length) push_(['coach'], dep.nombre + ' ha comentado' + (ses ? ' · ' + (ses.titulo || '') : ''), nuevos.join(' · ').slice(0, 180));
+      if (nuevos.length) push_(['coach'], '💬 ' + dep.nombre + ' ha comentado' + (ses ? ' · ' + (ses.titulo || '') : ''), nuevos.join(' · ').slice(0, 180), ses ? URL_APP_ + '?ses=' + encodeURIComponent(ses.id) + '&dep=' + encodeURIComponent(dep.id) : '');
       anotarCarga_(reg, dep, ses);
       anotarSeries_(reg, dep, ses);
       return { ok: true };
@@ -394,7 +394,7 @@ function api_(q) {
     });
     if (docs.length) guardarDocs_(docs);
     docs.forEach(x => {
-      if (x.tipo === 'mensaje') push_(['coach'], 'Mensaje de ' + dep.nombre, String(x.doc.txt || '').slice(0, 180));
+      if (x.tipo === 'mensaje') push_(['coach'], '💬 Mensaje de ' + dep.nombre, String(x.doc.txt || '').slice(0, 180), x.doc.ses ? URL_APP_ + '?ses=' + encodeURIComponent(x.doc.ses) + '&dep=' + encodeURIComponent(dep.id) : '');
       if (x.tipo === 'checkin') { const c = x.doc, mal = (+c.fatiga >= 4) || (+c.molestias >= 4) || (+c.estres >= 4) || (+c.sueno && +c.sueno <= 2); if (mal) push_(['coach'], 'Check-in de ' + dep.nombre, 'Sueño ' + c.sueno + ' · fatiga ' + c.fatiga + ' · molestias ' + c.molestias + ' · estrés ' + c.estres + ' · motivación ' + c.motivacion); }
     });
     return { ok: true, n: docs.length };

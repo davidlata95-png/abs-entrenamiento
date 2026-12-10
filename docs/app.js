@@ -379,7 +379,7 @@ async function iniciar() {
   const qs = new URLSearchParams(location.search);
   if (qs.get('strava')) { setTimeout(() => toast(qs.get('strava') === 'ok' ? 'Strava conectado: tus entrenos llegarán solos' : 'No se ha conectado Strava', 3500), 900); history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : '')); }
   // Enlaces de los avisos al móvil (?dia=…, ?informe=…, ?video=…)
-  ['dia', 'informe', 'video'].forEach(k => { if (qs.get(k)) S.deep = { k, v: qs.get(k) }; });
+  ['dia', 'informe', 'video', 'ses'].forEach(k => { if (qs.get(k)) S.deep = { k, v: qs.get(k), dep: qs.get('dep') || '' }; });
   if (S.deep) history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : ''));
   if (S.auth?.modo === 'coach') return entrarCoach(S.auth.clave, true);
   if (S.auth?.modo === 'dep') return entrarDep(S.auth.id, S.auth.pin, true);
@@ -3121,6 +3121,8 @@ function abrirDeep() {
   if (x.k === 'dia' && S.auth?.modo === 'dep') { S.ui.dia = x.v; if (S.tab !== 'hoy') { S.tab = 'hoy'; marcoDep(); } else renderDep(); }
   else if (x.k === 'informe' && S.auth?.modo === 'dep') { marcarVisto(['meso:' + x.v]); verProgreso(S.yo, x.v); }
   else if (x.k === 'video') verVideoTec(x.v);
+  // Comentario o mensaje de un deportista: el entrenador abre esa sesión con su conversación, lista para contestar
+  else if (x.k === 'ses' && S.auth?.modo === 'coach') { const ss = byId('sesion', x.v); if (ss) verSesion(ss, x.dep); else toast('No encuentro esa sesión'); }
 }
 
 /* ---------- Vídeo emergente, descanso y editor a pantalla completa ---------- */
