@@ -1004,9 +1004,9 @@ function editGrupo(g) {
 }
 
 /* ---------- Calendario ---------- */
-function selDep(id) {
+function selDep(id, val = S.ui.dep) {
   const gs = gruposOrd(), ds = depsOrd();
-  const op = (k, n) => `<option value="${k}" ${k === S.ui.dep ? 'selected' : ''}>${esc(n)}</option>`;
+  const op = (k, n) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(n)}</option>`;
   return `<select class="f" id="${id}" style="max-width:300px" aria-label="Grupo o deportista">${gs.length ? `<optgroup label="Grupos">${gs.map(g => op('g:' + g.id, g.nombre)).join('')}</optgroup>` : ''}<optgroup label="Deportistas">${ds.map(d => op(d.id, d.nombre)).join('')}</optgroup></select>`;
 }
 function vCalendario(m) {
@@ -1019,11 +1019,27 @@ function vCalendario(m) {
   const fin = addDays(lun, 6), deSemana = ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(fin));
   const ecoSem = deSemana.reduce((a, s) => a + (conEcos(s.deporte) ? ecoDe(s)?.ecos || 0 : 0), 0);
   const resumen = (ecoSem ? `${ecoSem} ECOs previstos · ` : '') + (Q.grupo ? `${miembros(Q.grupo).length} personas · ${deSemana.length} ${deSemana.length === 1 ? 'sesión' : 'sesiones'}` : `Carga registrada: ${deSemana.reduce((a, s) => a + ua(byId('registro', s.id)), 0)} UA`);
-  m.innerHTML = `<div class="row calbar">${selDep('cd')}<div class="row grow" style="justify-content:flex-end">${Q.grupo ? '<button class="btn sm" id="ce">Copiar enlace</button>' : ''}<button class="btn sm" id="ipl">📋 De la planificación</button><button class="btn sm" id="inat">🏊 Pegar natación</button><button class="btn sm" id="ap">Asignar plan</button><button class="btn sm" id="cs">Copiar semana a…</button><button class="btn sm ${S.ui.selOn ? 'pri' : ''}" id="selB">${S.ui.selOn ? 'Terminar selección' : 'Seleccionar'}</button></div></div>
-    ${fichaAviso(Q)}
-    ${barraTemporada(lun, ses, objetivosDe(Q))}
-    <div class="stepper"><button id="pw" aria-label="Semana anterior">‹</button><div class="d"><b>${fmtD(lun)} – ${fmtD(fin)}</b><span>${resumen}</span></div>${key(lun) !== key(monday(today())) ? '<button class="btn sm ghost" id="hoyW">Hoy</button>' : ''}<button id="nw" aria-label="Semana siguiente">›</button></div>
-    ${tpSemanas(lun, ses, Q)}`;
+  // Vista como TrainingPeaks: una barra con el cliente, «Hoy» y las flechas, y debajo sus semanas. En el PC se puede abrir un segundo cliente al lado.
+  const ancho = innerWidth >= 1100, doble = ancho && S.ui.calDoble;
+  if (doble && !quien(S.ui.dep2)) S.ui.dep2 = (ds.find(x => x.k !== S.ui.dep) || ds[0]).k;
+  S.ui.sem2 = S.ui.sem2 || S.ui.semana;
+  const panel = n => {
+    const qk = n === 1 ? S.ui.dep : S.ui.dep2, Qn = quien(qk), l0 = parseKey(n === 1 ? S.ui.semana : S.ui.sem2), sesn = D.sesion.filter(Qn.filtro), sx = n === 1 ? '' : '2';
+    const esHoy = key(l0) === key(monday(today()));
+    return `<div class="calp"><div class="tpbarra">${selDep('cd' + sx, qk)}<button class="btn sm" id="hoyW${sx}" ${esHoy ? 'disabled' : ''}>Hoy</button><button class="icon" id="pw${sx}" aria-label="Semana anterior">‹</button><button class="icon" id="nw${sx}" aria-label="Semana siguiente">›</button>
+      <span class="tprango"><b>${fmtD(l0)} – ${fmtD(addDays(l0, 6))}</b>${n === 1 ? `<small>${resumen}</small>` : ''}</span></div>
+      ${n === 1 && !doble ? fichaAviso(Q) + barraTemporada(lun, ses, objetivosDe(Q)) : ''}
+      ${tpSemanas(l0, sesn, Qn, { q: qk, n, sinRes: doble })}</div>`;
+  };
+  m.innerHTML = `<div class="row calbar"><div class="row grow" style="justify-content:flex-end">${ancho ? `<button class="btn sm ${doble ? 'pri' : ''}" id="cal2">${doble ? 'Ver un cliente' : '👥 Ver dos clientes'}</button>` : ''}${Q.grupo ? '<button class="btn sm" id="ce">Copiar enlace</button>' : ''}<button class="btn sm" id="ipl">📋 De la planificación</button><button class="btn sm" id="inat">🏊 Pegar natación</button><button class="btn sm" id="ap">Asignar plan</button><button class="btn sm" id="cs">Copiar semana a…</button><button class="btn sm ${S.ui.selOn ? 'pri' : ''}" id="selB">${S.ui.selOn ? 'Terminar selección' : 'Seleccionar'}</button></div></div>
+    <div class="${doble ? 'caldos' : ''}">${panel(1)}${doble ? panel(2) : ''}</div>`;
+  const c2 = $('#cal2'); if (c2) c2.onclick = () => { S.ui.calDoble = !S.ui.calDoble; renderCoach(); };
+  if (doble) {
+    $('#cd2').onchange = e => { S.ui.dep2 = e.target.value; renderCoach(); };
+    $('#pw2').onclick = () => { S.ui.sem2 = key(addDays(parseKey(S.ui.sem2), -7)); renderCoach(); };
+    $('#nw2').onclick = () => { S.ui.sem2 = key(addDays(parseKey(S.ui.sem2), 7)); renderCoach(); };
+    $('#hoyW2').onclick = () => { S.ui.sem2 = key(monday(today())); renderCoach(); };
+  }
   const hw = $('#hoyW'); if (hw) hw.onclick = () => { S.ui.semana = key(monday(today())); renderCoach(); };
   $('#cd').onchange = e => { S.ui.dep = e.target.value; renderCoach(); };
   $('#pw').onclick = () => { S.ui.semana = key(addDays(lun, -7)); renderCoach(); };
@@ -1033,7 +1049,7 @@ function vCalendario(m) {
   $('#ipl').onclick = () => importarPlani(Q.k);
   $('#cs').onclick = () => copiarSemana(lun, Q);
   const ce = $('#ce'); if (ce) ce.onclick = () => copiarEnlace(Q.grupo);
-  m.querySelectorAll('[data-add]').forEach(b => b.onclick = () => nuevaSesion(b.dataset.add));
+  m.querySelectorAll('[data-add]').forEach(b => b.onclick = () => nuevaSesion(b.dataset.add, b.dataset.q));
   m.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { S.ui.semana = b.dataset.wk; renderCoach(); });
   const wa = m.querySelector('.season [aria-current]'); if (wa) wa.scrollIntoView({ block: 'nearest', inline: 'center' });
   S.ui.sel = S.ui.sel || new Set();
@@ -1051,6 +1067,8 @@ function vCalendario(m) {
     w.ondrop = e => {
       e.preventDefault(); w.classList.remove('over');
       const s0 = byId('sesion', e.dataTransfer.getData('text/plain')); if (!s0 || s0.fecha === w.dataset.drop && !(e.ctrlKey || e.altKey)) return;
+      const Qd = w.dataset.q && quien(w.dataset.q);
+      if (Qd && !Qd.filtro(s0)) { const n = clone(s0); delete n.dep; delete n.grupo; Object.assign(n, { id: uid(), ...Qd.asig, fecha: w.dataset.drop }); guardar([{ tipo: 'sesion', doc: n }]); toast('Sesión copiada a ' + Qd.nombre + ' el ' + fmtD(parseKey(n.fecha))); return renderCoach(); }
       if (e.ctrlKey || e.altKey) { const n = clone(s0); n.id = uid(); n.fecha = w.dataset.drop; guardar([{ tipo: 'sesion', doc: n }]); toast('Sesión copiada al ' + fmtD(parseKey(n.fecha))); }
       else { guardar([{ tipo: 'sesion', doc: { ...s0, fecha: w.dataset.drop } }]); toast('Sesión movida al ' + fmtD(parseKey(w.dataset.drop))); }
       renderCoach();
@@ -1094,7 +1112,7 @@ function textoSesion(s) {
     else if (it.texto) l.push(String(it.texto).split('\n')[0]);
     else if (it.nombre) l.push(it.nombre + (it.dist ? ' ' + it.dist : ''));
   }));
-  return [s.notas, l.join(' · ')].filter(Boolean).join('\n');
+  return [s.notas, l.join('\n')].filter(Boolean).join('\n');
 }
 function tpCard(s, Q, hoy) {
   const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), r = regDeEn(s, d), mp = minPrev(s);
@@ -1134,19 +1152,19 @@ function tpResumen(lista, Q, hoy) {
     ${eP ? fila('ECOs', d ? eH : eP, d ? 'de ' + eP : undefined) : ''}
     ${uaT ? fila('Carga', uaT + ' UA') : ''}</div>`;
 }
-function tpSemanas(lun, ses, Q) {
+function tpSemanas(lun, ses, Q, o = {}) {
   const hoy = key(today()), sems = [-1, 0, 1, 2].map(n => addDays(lun, 7 * n)), objs = objetivosDe(Q);
-  return `<div class="tpcal"><div class="tpgrid"><div class="tphd">${DIAS.map(x => `<span>${x}</span>`).join('')}<span>Resumen</span></div>
+  return `<div class="tpcal ${o.sinRes ? 'sinres' : ''}"><div class="tpgrid"><div class="tphd">${DIAS.map(x => `<span>${x}</span>`).join('')}${o.sinRes ? '' : '<span>Resumen</span>'}</div>
     ${sems.map(l0 => {
       const k0 = key(l0), k6 = key(addDays(l0, 6)), lista = ses.filter(s => s.fecha >= k0 && s.fecha <= k6);
-      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(i => {
+      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) && (o.n || 1) === 1 ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(i => {
         const f = addDays(l0, i), k = key(f), del = ses.filter(s => s.fecha === k);
         const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1), ob = objs.filter(o => o.fecha === k);
-        return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
+        return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${esc(o.q || Q.k)}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
           ${ob.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
           ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
-          <button type="button" class="tpadd" data-add="${k}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
-      }).join('')}${tpResumen(lista, Q, hoy)}</div>`;
+          <button type="button" class="tpadd" data-add="${k}" data-q="${esc(o.q || Q.k)}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
+      }).join('')}${o.sinRes ? '' : tpResumen(lista, Q, hoy)}</div>`;
     }).join('')}</div></div>
     <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Arrastra una sesión para moverla (con Ctrl, para copiarla)</p>`;
 }
@@ -1208,7 +1226,8 @@ function scard(s, plan) {
   const nReg = !plan && !dep && s.grupo ? D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length : 0;
   return `<button class="scard" style="--c:${DEP[s.deporte]?.c || 'var(--muted)'}" data-s="${s.id}" ${plan ? `data-ps="${s.id}"` : ''}><b>${esc(s.titulo || DEP[s.deporte]?.n)}</b><small>${esc(DEP[s.deporte]?.n || '')}${s.duracion ? ` · ${s.duracion}'` : ''}</small>${conEcos(s.deporte) && ecoDe(s) ? `<small class="mono">${ecoTxt(ecoDe(s))}</small>` : ''}${r && r.rpe ? `<small class="ok">✓ RPE ${r.rpe} · ${ua(r)} UA</small>` : ''}${!plan && !dep && r ? (() => { const nc = Object.values(r.coment || {}).filter(Boolean).length + (r.nota ? 1 : 0), nk = Object.values(r.sets || {}).filter(v => v.kg).length; return nk || nc ? `<small class="ok">${nk ? `✓ ${nk} series con kilos` : ''}${nk && nc ? ' · ' : ''}${nc ? `💬 ${nc}` : ''}</small>` : ''; })() : ''}${nReg ? `<small class="ok">✓ ${nReg} de ${miembros(byId('grupo', s.grupo)).length} han registrado</small>` : ''}</button>`;
 }
-function nuevaSesion(fecha) {
+function nuevaSesion(fecha, qk) {
+  if (qk && quien(qk)) S.ui.dep = qk;
   const Q = quien(S.ui.dep), dep = Q.dep || Q.grupo;
   const tipos = dep.deportes?.length ? dep.deportes : Object.keys(DEP);
   abrirEd('Nueva sesión', `<div class="card list"><p class="muted">${fmtLong(parseKey(fecha))} · ${Q.grupo ? 'Grupo ' : ''}${esc(dep.nombre)}</p>
