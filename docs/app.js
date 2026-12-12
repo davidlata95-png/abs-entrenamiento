@@ -1647,12 +1647,12 @@ function bloquesEdit(s, r, sel) {
   const area = (attr, v, ph, cls = '') => `<textarea class="bin ${cls}" rows="1" ${attr} placeholder="${ph}">${esc(v ?? '')}</textarea>`;
   return `<div class="bcols">${(s.bloques || []).map((b, bi) => `<section class="bcol" style="--c:${c}">
     <div class="bch">${inp(`data-eb="${bi}|nombre"`, b.nombre, 'Bloque ' + (bi + 1), 'bn')}<label class="bser">${inp(`data-eb="${bi}|series" type="number" min="1" inputmode="numeric"`, b.series, '—')}<span>${b.circuito ? 'vueltas' : 'series'}</span></label><button type="button" class="bx" data-edelb="${bi}" aria-label="Quitar bloque">×</button></div>
-    <div class="bexf blab"><small>Reps</small><small>RPE/RIR</small><small>Desc.</small><small>Carga</small></div>
+    ${(b.items || []).some(it => !(it.texto !== undefined && !it.reps)) ? '<div class="bexf blab"><small>Reps</small><small>RPE/RIR</small><small>Desc.</small><small>Carga</small></div>' : ''}
     ${(b.items || []).map((it, ii) => {
       const v = vidId(it.video), k = `${bi}|${ii}`, kgs = Array.from({ length: nSeries(b, it) }, (_, j) => r.sets?.[`${k}|${j}`]?.kg).filter(x => x !== undefined && x !== ''), com = r.coment?.[k];
       return `<div class="bex">
         <div class="bexh">${v ? `<button type="button" class="bvid" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo">${PLAY}</button>` : ''}${area(`data-ei="${k}|nombre"`, it.nombre, 'Ejercicio', 'bexn')}<button type="button" class="bx" data-edel="${k}" aria-label="Quitar ejercicio">×</button></div>
-        <div class="bexf">${inp(`data-ei="${k}|reps" title="Reps"`, it.reps, '—')}${inp(`data-ei="${k}|rpe" title="RPE / RIR"`, it.rpe, '—')}${inp(`data-ei="${k}|desc" title="Descanso"`, it.desc, '—')}${inp(`data-ei="${k}|carga" title="Carga"`, it.carga, '—')}</div>
+        ${it.texto !== undefined && !it.reps ? area(`data-ei="${k}|texto"`, it.texto, 'Tarea', 'btexto') : `<div class="bexf">${inp(`data-ei="${k}|reps" title="Reps"`, it.reps, '—')}${inp(`data-ei="${k}|rpe" title="RPE / RIR"`, it.rpe, '—')}${inp(`data-ei="${k}|desc" title="Descanso"`, it.desc, '—')}${inp(`data-ei="${k}|carga" title="Carga"`, it.carga, '—')}</div>`}
         ${area(`data-ei="${k}|notas"`, it.notas, 'Indicaciones', 'bnota')}
         ${kgs.length ? `<div class="bhizo">✓ ${esc(String(sel?.nombre || '').split(' ')[0])}: <b>${kgs.map(esc).join(' · ')} kg</b></div>` : ''}${com ? `<p class="bubble">${esc(com)}</p>` : ''}${sel ? videosCoachHTML(s, bi, ii, sel.id) : ''}
       </div>`;
@@ -1660,19 +1660,52 @@ function bloquesEdit(s, r, sel) {
     <button type="button" class="badd" data-eadd="${bi}">+ Ejercicio</button></section>`).join('')}
     <button type="button" class="badd baddb" data-eaddb="1">+ Bloque</button></div>`;
 }
+// Biblioteca de ejercicios: buscar por nombre y lista desplegable al escribir
+const ejPorNombre = n => { const q = norm(String(n || '').trim()); return q ? D.ejercicio.find(e => norm(e.nombre || '') === q) : null; };
+function ponerEj(it, e) { it.nombre = e.nombre; it.ej = e.id; if (vidId(e.video)) it.video = e.video; else delete it.video; }
+let sugEl = null, sugI = -1, sugPick = null;
+function cerrarSug() { sugEl?.remove(); sugEl = null; sugI = -1; sugPick = null; }
+function sugerirEj(el, dep, pick) {
+  const q = norm(el.value.trim());
+  if (q.length < 2) return cerrarSug();
+  const ws = q.split(/\s+/), l = D.ejercicio.filter(e => { const n = norm(e.nombre || ''); return ws.every(w => n.includes(w)); })
+    .sort((a, b) => (b.deporte === dep) - (a.deporte === dep) || norm(b.nombre).startsWith(q) - norm(a.nombre).startsWith(q) || a.nombre.localeCompare(b.nombre)).slice(0, 8);
+  if (!l.length) return cerrarSug();
+  if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'bsug'; $('#ed').appendChild(sugEl); }
+  const r = el.getBoundingClientRect(); Object.assign(sugEl.style, { left: r.left + 'px', top: r.bottom + 2 + 'px', width: Math.max(r.width, 240) + 'px' });
+  sugPick = i => pick(l[i]); sugI = -1;
+  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? PLAY : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('');
+  sugEl.querySelectorAll('[data-si]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); sugPick?.(+b.dataset.si); });
+}
+function sugNav(e) {
+  if (!sugEl) return false;
+  const bs = [...sugEl.querySelectorAll('[data-si]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === sugI)); return true; }
+  if (e.key === 'Enter' && sugI >= 0) { e.preventDefault(); sugPick?.(sugI); return true; }
+  if (e.key === 'Escape') { e.preventDefault(); cerrarSug(); return true; }
+  return false;
+}
 function enlazarBloquesEdit(s0, sel) {
   const body = $('#edBody'), ses = () => byId('sesion', s0.id) || s0;
   let t = null;
   // Al cerrar la sesión, el calendario se vuelve a pintar con los cambios
   const alCerrar = () => { const d = $('#ed'); if (d.dataset.bedit) return; d.dataset.bedit = '1'; d.addEventListener('close', () => { delete d.dataset.bedit; try { renderCoach(); } catch (e) {} }, { once: true }); };
   const grabar = (repinta) => { const s = ses(); alCerrar(); clearTimeout(t); t = setTimeout(() => { guardar([{ tipo: 'sesion', doc: s }]); toast('Guardado'); }, 300); if (repinta) verSesion(s, sel?.id); };
+  // Nombre del ejercicio: lista de la biblioteca al escribir; al elegir (o escribir uno que existe) se pone su vídeo
+  const elegir = (el, e) => { const [bi, ii] = el.dataset.ei.split('|'), it = ses().bloques[+bi]?.items?.[+ii]; if (!it) return; el.value = e.nombre; ponerEj(it, e); cerrarSug(); grabar(true); };
+  body.querySelectorAll('textarea.bexn').forEach(el => {
+    el.addEventListener('input', () => sugerirEj(el, ses().deporte, e => elegir(el, e)));
+    el.addEventListener('keydown', e => { if (sugNav(e)) e.stopImmediatePropagation(); }, true);
+    el.addEventListener('blur', () => setTimeout(cerrarSug, 150));
+  });
   body.querySelectorAll('[data-eb],[data-ei]').forEach(el => el.onchange = () => {
     const s = ses(), v = el.value.trim();
+    if (el.dataset.ei && el.dataset.ei.endsWith('|nombre')) { const [bi, ii] = el.dataset.ei.split('|'), it = s.bloques[+bi]?.items?.[+ii]; if (!it) return; if (it.nombre === v) return; it.nombre = v; const e = ejPorNombre(v); if (e) ponerEj(it, e); else { delete it.ej; delete it.video; } return grabar(true); }
     if (el.dataset.eb) { const [bi, f] = el.dataset.eb.split('|'), b = s.bloques[+bi]; if (!b) return; b[f] = f === 'series' ? (+v || '') : v; }
     else { const [bi, ii, f] = el.dataset.ei.split('|'), it = s.bloques[+bi]?.items?.[+ii]; if (!it) return; if (v) it[f] = v; else delete it[f]; }
     grabar(false);
   });
-  body.querySelectorAll('textarea[data-ei]').forEach(el => el.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); } });
+  body.querySelectorAll('textarea[data-ei]:not(.btexto)').forEach(el => el.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); } });
   body.querySelectorAll('[data-eadd]').forEach(b => b.onclick = () => { const s = ses(), bl = s.bloques[+b.dataset.eadd]; bl.items = bl.items || []; bl.items.push({ id: uid(), nombre: '' }); grabar(true); setTimeout(() => { const l = [...document.querySelectorAll(`[data-ei^="${b.dataset.eadd}|"][data-ei$="|nombre"]`)].pop(); l?.focus(); }, 50); });
   body.querySelectorAll('[data-eaddb]').forEach(b => b.onclick = () => { const s = ses(); s.bloques = s.bloques || []; s.bloques.push({ id: uid(), nombre: 'Bloque ' + (s.bloques.length + 1), series: 3, items: [{ id: uid(), nombre: '' }] }); grabar(true); });
   body.querySelectorAll('[data-edel]').forEach(b => b.onclick = () => { const [bi, ii] = b.dataset.edel.split('|').map(Number), s = ses(), it = s.bloques[bi].items[ii]; if (!confirm(`¿Quitar «${it.nombre || 'este ejercicio'}» de la sesión?`)) return; s.bloques[bi].items.splice(ii, 1); grabar(true); });
@@ -1686,7 +1719,8 @@ function verSesion(s, quienId) {
   const r = regDep(sel) || {}, c = DEP[s.deporte]?.c, e = conEcos(s.deporte) && ecoDe(s);
   const acts = sel ? actividadesDe(sel.id, s.fecha) : [];
   const presc = (it, b) => [s.deporte === 'fuerza' && it.reps && 'Reps ' + it.reps, it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe), it.desc && 'Desc. ' + it.desc].filter(Boolean).join(' · ');
-  const bloquesFuerza = s.deporte === 'fuerza' && !esNatDoc(s);
+  // Todas las sesiones se editan ahí mismo (en columnas) salvo las de natación escritas como texto, que se ven como hoja
+  const bloquesFuerza = !esNatDoc(s);
   const html = `
     <div class="card list"><p class="muted small" style="margin:0">${s.grupo ? 'Grupo ' + esc(byId('grupo', s.grupo)?.nombre || '') + ' · ' : ''}${fmtLong(parseKey(s.fecha))} · ${DEP[s.deporte]?.n || ''}${s.duracion ? ` · ${s.duracion} min` : ''}${e ? ' · ' + ecoTxt(e) : ''}</p>
       ${s.notas ? `<p class="small" style="margin:0;white-space:pre-wrap">${esc(s.notas)}</p>` : ''}
