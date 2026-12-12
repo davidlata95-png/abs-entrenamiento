@@ -555,7 +555,7 @@ function marcoCoach() {
       <nav>${TABS_C.map(([k, n], i) => `<button type="button" class="${i > 3 ? 'extra' : ''}" data-tab="${k}" aria-pressed="${S.tab === k}" title="${n}">${ico(k)}<span>${n}</span></button>`).join('')}
       <button type="button" class="mas" id="mas" aria-expanded="false" aria-pressed="${TABS_C.slice(4).some(t => t[0] === S.tab)}">${ico('mas')}<span>Más</span></button></nav>
       <button type="button" class="sout" id="out2" title="Salir">${ico('salir')}<span>Salir</span></button></aside>
-    <div class="content"><header class="topbar"><div class="logo m">ABS</div><div class="grow"><small>Entrenador</small><h1>${tit}</h1></div><span id="sync" class="small muted">${esc(S.ui.sync || '')}</span><button class="btn sm ghost out" id="out">Salir</button></header>
+    <div class="content"><header class="topbar"><div class="logo m">ABS</div><div class="grow"><small>Entrenador</small><h1>${tit}</h1></div><span id="sync" class="small muted">${esc(S.ui.sync || '')}</span><button class="btn sm ghost refr" id="refr" title="Actualizar la app" aria-label="Actualizar la app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="btn sm ghost out" id="out">Salir</button></header>
     <main id="main"></main></div></div>
     <div class="masmenu" id="masmenu" hidden>${TABS_C.slice(4).map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${ico(k)}${n}</button>`).join('')}</div>${dialogs()}`;
   $('#out').onclick = salir; $('#out2').onclick = salir;
@@ -2521,7 +2521,7 @@ function marcoDep() {
   S.tab = TABS_D.some(t => t[0] === S.tab) ? S.tab : 'hoy';
   S.ui.dia = S.ui.dia || key(today());
   const g = (S.yo.grupos || []).map(x => byId('grupo', x)?.nombre).filter(Boolean)[0];
-  document.body.innerHTML = `<header class="hero dep"><div class="top"><div class="logo">ABS</div><div class="who"><b>${esc(S.yo.nombre)}</b><span>${esc(g || 'ABS Entrenamiento')}</span></div><button class="out" id="out">Salir</button></div>
+  document.body.innerHTML = `<header class="hero dep"><div class="top"><div class="logo">ABS</div><div class="who"><b>${esc(S.yo.nombre)}</b><span>${esc(g || 'ABS Entrenamiento')}</span></div><button class="out refr" id="refr" title="Actualizar la app" aria-label="Actualizar la app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="out" id="out">Salir</button></div>
     <p class="tag">Cada repetición cuenta.</p>
     <nav class="seg">${TABS_D.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${n}</button>`).join('')}</nav></header><main id="main" class="narrow"></main>
     <nav class="bbar" aria-label="Secciones">${TABS_D.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>${dialogs()}`;
@@ -3273,6 +3273,15 @@ function setupDialogs() {
 }
 function abrirEd(titulo, html, ok, okTxt = 'Guardar') { $('#edT').textContent = titulo; $('#edBody').classList.remove('ancho'); $('#edBody').innerHTML = html; $('#edOk').textContent = okTxt; edOk = ok; const d = $('#ed'); if (!d.open) d.showModal(); $('#edBody').scrollTop = 0; }
 function cerrarEd() { const d = $('#ed'); if (d.open) d.close(); edOk = null; }
+// Botón ↻: trae la última versión de la app y los datos sin cerrarla. Lo pendiente de guardar está en el móvil (localStorage) y se envía al volver a abrir.
+async function actualizarApp() {
+  const b = $('#refr'); if (b) { b.disabled = true; b.classList.add('girando'); }
+  toast('Actualizando…');
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch (e) {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  setTimeout(() => location.reload(), 300);
+}
+document.addEventListener('click', e => { if (e.target.closest('#refr')) actualizarApp(); });
 function abrirVideo(v, n, s, e) {
   const d = $('#vd'), f = d.querySelector('iframe'); d.querySelector('p').textContent = n || ''; d.classList.toggle('h', !!abrirVideo.h); s = +s || 0; e = +e || 0;
   const base = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1`;

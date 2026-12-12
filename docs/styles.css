@@ -795,3 +795,6 @@ textarea.bin{resize:none;field-sizing:content;min-height:0;line-height:1.3;overf
 .bex .bin.bnota:placeholder-shown:not(:focus){display:none}.bex:hover .bin.bnota:placeholder-shown{display:block}
 .bhizo{font-size:11px;padding-left:4px}.bex .bubble{font-size:11px;padding:3px 7px;margin:1px 0}
 .badd{padding:2px;font-size:11px;border-radius:6px}.baddb{min-height:30px}
+.refr{display:inline-grid;place-items:center;padding:6px 8px;margin-right:6px}
+.hero .refr{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:6px 8px;cursor:pointer}
+.refr.girando svg{animation:gira 0.8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
