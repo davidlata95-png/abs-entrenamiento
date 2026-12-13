@@ -804,3 +804,19 @@ textarea.bin{resize:none;field-sizing:content;min-height:0;line-height:1.3;overf
 .bsug button svg{width:12px;height:12px;color:var(--hero1,#e8742b);flex:0 0 auto}.bsug button i{width:12px;flex:0 0 auto}
 .bsug button span{flex:1}.bsug small{color:var(--muted);font-size:11px}
 .bin.btexto{font-size:12px;line-height:1.35}
+/* Copiar y pegar sesiones */
+.tpc{position:relative}
+.tpcopy{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:13px;line-height:1;background:var(--card);border:1px solid var(--line);color:var(--muted);opacity:0;transition:opacity .12s;cursor:copy;z-index:2}
+.tpc:hover .tpcopy{opacity:1}.tpcopy:hover{color:var(--fg);border-color:var(--muted)}
+@media (hover:none){.tpcopy{opacity:.7}}
+.tppaste{display:block;width:100%;margin-top:3px;border:1px dashed var(--hero1,#e8742b);background:color-mix(in srgb,var(--hero1,#e8742b) 8%,transparent);color:var(--hero1,#e8742b);border-radius:6px;font-size:11px;font-weight:700;padding:3px;cursor:pointer}
+.tppaste:hover{background:color-mix(in srgb,var(--hero1,#e8742b) 18%,transparent)}
+.clipbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;background:var(--fg);color:var(--bg);padding:8px 10px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;max-width:calc(100vw - 24px)}
+.clipbar .btn{background:var(--bg);color:var(--fg)}
+/* Miniatura del vídeo en la sesión en columnas */
+.bvid{width:44px!important;height:44px!important;border-radius:6px!important;overflow:hidden;position:relative;background:#222!important}
+.bvid img{width:100%;height:100%;object-fit:cover;display:block}
+.bvid span{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.bvid span svg{width:14px!important;height:14px!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.tppaste{border-color:#e8742b;background:rgba(232,116,43,.08);color:#d9661f;opacity:0;transition:opacity .12s}
+.tpd0:hover .tppaste{opacity:1}@media (hover:none){.tppaste{opacity:1}}
+.clipbar{bottom:auto;top:14px}

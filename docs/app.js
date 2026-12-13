@@ -296,7 +296,7 @@ function leerT2G(txt, dep, r3s) {
 const S = {
   auth: LS.get('abs2-auth', null), // {modo:'coach', clave} | {modo:'dep', id, pin, nombre}
   datos: { deportista: [], grupo: [], ejercicio: [], sesion: [], plan: [], registro: [], referencia: [], actividad: [], mensaje: [], checkin: [], favorita: [], video: [] },
-  lista: null, tab: null, ui: {}, guardando: 0,
+  lista: null, tab: null, ui: { clip: LS.get('abs2-clip', []) }, guardando: 0,
 };
 const D = S.datos;
 const byId = (t, id) => (D[t] || []).find(x => x.id === id);
@@ -568,6 +568,7 @@ function marcoCoach() {
 function renderCoach() {
   LS.set('abs2-cache', { modo: 'coach', datos: D });
   const m = $('#main');
+  if (S.tab !== 'cal') $('#clipbar')?.remove();
   ({ inicio: vInicio, piscina: vPiscina, dep: vDeportistas, grupos: vGrupos, cal: vCalendario, planes: vPlanes, bib: vBiblioteca, bd: vBaseDatos, ia: vIA, carga: vCarga })[S.tab](m);
 }
 
@@ -1055,7 +1056,7 @@ function vCalendario(m) {
   S.ui.sel = S.ui.sel || new Set();
   m.querySelectorAll('[data-s]').forEach(b => {
     if (S.ui.sel.has(b.dataset.s)) b.classList.add('sel');
-    b.onclick = () => { if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
+    b.onclick = e => { if (e.target.closest('[data-cp]')) { e.stopPropagation(); return copiarSes([b.dataset.s]); } if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
     // Arrastrar una sesión a otro día la mueve; con Ctrl (o Alt) pulsado, la copia
     b.draggable = true;
     b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.s); e.dataTransfer.effectAllowed = 'copyMove'; b.classList.add('drag'); };
@@ -1074,9 +1075,47 @@ function vCalendario(m) {
       renderCoach();
     };
   });
+  m.querySelectorAll('[data-paste]').forEach(b => b.onclick = () => pegarSes(b.dataset.paste, b.dataset.q));
+  m.querySelectorAll('[data-s]').forEach(b => b.onmouseenter = () => { S.ui.hovS = b.dataset.s; });
+  m.querySelectorAll('[data-drop]').forEach(w => { w.onmouseenter = () => { S.ui.hovD = [w.dataset.drop, w.dataset.q]; }; w.onmouseleave = () => { S.ui.hovS = null; }; });
+  barraClip();
   $('#selB').onclick = () => { S.ui.selOn = !S.ui.selOn; if (!S.ui.selOn) S.ui.sel.clear(); renderCoach(); };
   barraSel();
 }
+/* ---------- Copiar y pegar sesiones (como en TrainingPeaks) ----------
+   ⧉ en la tarjeta (o Ctrl+C con el ratón encima) la copia; «📋 Pegar» en cualquier día (o Ctrl+V con el ratón encima) la pega,
+   también en otro cliente. Si se copian varias (con «Seleccionar»), se pegan respetando los días entre ellas. */
+const clipIds = () => (S.ui.clip || []).filter(id => byId('sesion', id));
+function copiarSes(ids) {
+  S.ui.clip = ids.filter(id => byId('sesion', id)); try { LS.set('abs2-clip', S.ui.clip); } catch (e) {}
+  toast(S.ui.clip.length === 1 ? 'Sesión copiada · elige el día y pulsa «Pegar»' : S.ui.clip.length + ' sesiones copiadas'); renderCoach();
+}
+function pegarSes(dia, qk) {
+  const l = clipIds().map(id => byId('sesion', id)).sort((a, b) => a.fecha.localeCompare(b.fecha)); if (!l.length) return;
+  const Qd = quien(qk || S.ui.dep), base = parseKey(l[0].fecha), docs = l.map(s0 => {
+    const n = clone(s0), off = Math.round((parseKey(s0.fecha) - base) / 864e5);
+    delete n.dep; delete n.grupo; delete n.origen; delete n.t2gh;
+    Object.assign(n, { id: uid(), fecha: key(addDays(parseKey(dia), off)), ...(Qd ? Qd.asig : { dep: s0.dep, grupo: s0.grupo }) });
+    (n.bloques || []).forEach(b => { b.id = uid(); (b.items || []).forEach(it => { it.id = uid(); }); });
+    return { tipo: 'sesion', doc: n };
+  });
+  guardar(docs); toast((docs.length === 1 ? 'Sesión pegada' : docs.length + ' sesiones pegadas') + ' el ' + fmtD(parseKey(dia)) + (Qd ? ' · ' + Qd.nombre : '')); renderCoach();
+}
+function barraClip() {
+  let bar = $('#clipbar'); const l = clipIds();
+  if (!l.length || S.tab !== 'cal') { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'clipbar'; bar.className = 'clipbar'; document.body.appendChild(bar); }
+  const s0 = byId('sesion', l[0]);
+  bar.innerHTML = `<span>📋 Copiada: <b>${esc(l.length === 1 ? (s0.titulo || DEP[s0.deporte]?.n || 'Sesión') : l.length + ' sesiones')}</b> · pulsa «Pegar» en el día que quieras</span><button class="btn sm" id="clipX">Terminar</button>`;
+  $('#clipX').onclick = () => { S.ui.clip = []; try { LS.set('abs2-clip', []); } catch (e) {} renderCoach(); };
+}
+document.addEventListener('keydown', e => {
+  if (S.auth?.modo !== 'coach' || S.tab !== 'cal' || !(e.ctrlKey || e.metaKey) || $('#ed')?.open) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || window.getSelection()?.toString()) return;
+  const k = e.key.toLowerCase();
+  if (k === 'c') { const ids = S.ui.selOn && S.ui.sel?.size ? [...S.ui.sel] : S.ui.hovS ? [S.ui.hovS] : []; if (ids.length) { e.preventDefault(); copiarSes(ids); } }
+  if (k === 'v' && S.ui.hovD && clipIds().length) { e.preventDefault(); pegarSes(S.ui.hovD[0], S.ui.hovD[1]); }
+});
 /* ---------- Calendario por semanas (estilo TrainingPeaks) ----------
    Varias semanas una debajo de otra, los 7 días en columnas y una columna de resumen. Cada sesión es una tarjeta con su
    icono, título, duración (h:mm:ss), distancia, carga, el texto del entreno y una barra de color según lo hecho:
@@ -1130,6 +1169,7 @@ function tpCard(s, Q, hoy) {
   const series = s.deporte === 'fuerza' ? (s.bloques || []).reduce((a, b) => a + (b.items || []).reduce((c, it) => c + (it.nombre ? nSeries(b, it) : 0), 0), 0) : 0;
   const pct = p === null ? '' : Math.round(p * 100) + ' %';
   return `<button type="button" class="tpc ${colorCump(p)}" style="--c:${DEP[s.deporte]?.c || 'var(--muted)'}" data-s="${s.id}" title="${esc(s.titulo || DEP[s.deporte]?.n || '')}${pct ? ' · hecho ' + pct : ''}">
+    <span class="tpcopy" data-cp="${s.id}" role="button" title="Copiar sesión (Ctrl+C)" aria-label="Copiar sesión">⧉</span>
     <span class="tph"><span class="tpi">${icoDep(s.deporte)}</span>${nc ? `<span class="tpb">💬 ${nc}</span>` : ''}${nv ? '<span class="tpb nuevo">🎥</span>' : ''}</span>
     <b class="tpt">${esc(s.titulo || DEP[s.deporte]?.n || 'Sesión')}</b>
     ${mp ? `<span class="tpd">${hmsTxt(mp)}</span>` : ''}
@@ -1168,10 +1208,10 @@ function tpSemanas(lun, ses, Q, o = {}) {
         return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${esc(o.q || Q.k)}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
           ${ob.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
           ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
-          <button type="button" class="tpadd" data-add="${k}" data-q="${esc(o.q || Q.k)}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
+          ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${esc(o.q || Q.k)}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${esc(o.q || Q.k)}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
       }).join('')}${o.sinRes ? '' : tpResumen(lista, Q, hoy)}</div>`;
     }).join('')}</div></div>
-    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Arrastra una sesión para moverla (con Ctrl, para copiarla)</p>`;
+    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Arrastra una sesión para moverla (con Ctrl, para copiarla) · ⧉ o Ctrl+C copia, «Pegar» o Ctrl+V pega</p>`;
 }
 // Barra de acciones para varias sesiones seleccionadas (mover, copiar o borrar de golpe)
 function barraSel() {
@@ -1651,7 +1691,7 @@ function bloquesEdit(s, r, sel) {
     ${(b.items || []).map((it, ii) => {
       const v = vidId(it.video), k = `${bi}|${ii}`, kgs = Array.from({ length: nSeries(b, it) }, (_, j) => r.sets?.[`${k}|${j}`]?.kg).filter(x => x !== undefined && x !== ''), com = r.coment?.[k];
       return `<div class="bex">
-        <div class="bexh">${v ? `<button type="button" class="bvid" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo">${PLAY}</button>` : ''}${area(`data-ei="${k}|nombre"`, it.nombre, 'Ejercicio', 'bexn')}<button type="button" class="bx" data-edel="${k}" aria-label="Quitar ejercicio">×</button></div>
+        <div class="bexh">${v ? `<button type="button" class="bvid" ${tramo(it.video)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo"><img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : ''}${area(`data-ei="${k}|nombre"`, it.nombre, 'Ejercicio', 'bexn')}<button type="button" class="bx" data-edel="${k}" aria-label="Quitar ejercicio">×</button></div>
         ${it.texto !== undefined && !it.reps ? area(`data-ei="${k}|texto"`, it.texto, 'Tarea', 'btexto') : `<div class="bexf">${inp(`data-ei="${k}|reps" title="Reps"`, it.reps, '—')}${inp(`data-ei="${k}|rpe" title="RPE / RIR"`, it.rpe, '—')}${inp(`data-ei="${k}|desc" title="Descanso"`, it.desc, '—')}${inp(`data-ei="${k}|carga" title="Carga"`, it.carga, '—')}</div>`}
         ${area(`data-ei="${k}|notas"`, it.notas, 'Indicaciones', 'bnota')}
         ${kgs.length ? `<div class="bhizo">✓ ${esc(String(sel?.nombre || '').split(' ')[0])}: <b>${kgs.map(esc).join(' · ')} kg</b></div>` : ''}${com ? `<p class="bubble">${esc(com)}</p>` : ''}${sel ? videosCoachHTML(s, bi, ii, sel.id) : ''}
