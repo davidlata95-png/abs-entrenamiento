@@ -824,3 +824,5 @@ dialog.preg{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(
 dialog.preg::backdrop{background:rgba(0,0,0,.35)}
 dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color:var(--muted);font-size:14px}
 .pregops{display:flex;flex-direction:column;gap:8px}.pregops .btn{width:100%;justify-content:center;white-space:normal;text-align:center}
+.pinf{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}
+.pinf input{font:700 20px var(--f-num,inherit);letter-spacing:.4em;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}

@@ -2383,6 +2383,30 @@ function reubicarGym() {
     l.forEach((s, i) => { s.fecha = hecho[i] ? r[i].fecha : (libres.shift() || s.fechaPlan); });
   });
 }
+// El deportista cambia su PIN: el actual y el nuevo dos veces (4 cifras)
+function cambiarPin() {
+  const d = document.createElement('dialog'); d.className = 'preg';
+  const f = (id, t) => `<label class="pinf"><span>${t}</span><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>`;
+  d.innerHTML = `<h3>Cambiar mi PIN</h3><p>Son 4 números. Lo usarás para entrar con tu nombre.</p>${f('pA', 'PIN actual')}${f('pN', 'PIN nuevo')}${f('pR', 'Repite el PIN nuevo')}<p class="small" id="pErr" style="color:var(--bad);margin:6px 0 0"></p>
+    <div class="pregops" style="margin-top:12px"><button type="button" class="btn pri" id="pOk">Guardar PIN nuevo</button><button type="button" class="btn ghost" id="pNo">Cancelar</button></div>`;
+  document.body.appendChild(d); d.onclose = () => d.remove(); d.showModal(); $('#pA').focus();
+  const err = t => { $('#pErr').textContent = t; };
+  $('#pNo').onclick = () => d.close();
+  $('#pOk').onclick = async () => {
+    const a = $('#pA').value.trim(), n = $('#pN').value.trim(), r = $('#pR').value.trim();
+    if (a !== String(S.auth.pin)) return err('El PIN actual no es correcto.');
+    if (!/^\d{4}$/.test(n)) return err('El PIN nuevo tiene que tener 4 números.');
+    if (n !== r) return err('Los dos PIN nuevos no coinciden.');
+    if (n === a) return err('Es el mismo PIN que ya tienes.');
+    $('#pOk').disabled = true; err('');
+    try {
+      const j = await api({ a: 'cambiarPin', id: S.auth.id, pin: a, nuevo: n });
+      if (!j.ok) throw new Error(j.error === 'pin' ? 'El PIN actual no es correcto.' : 'No se ha podido cambiar el PIN.');
+      S.auth.pin = n; LS.set('abs2-auth', S.auth); d.close(); toast('PIN cambiado ✓');
+    } catch (e) { $('#pOk').disabled = false; err(e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sin conexión: inténtalo de nuevo.'); }
+  };
+}
+document.addEventListener('click', e => { if (e.target.closest('#pinB')) cambiarPin(); });
 function diasGymHTML() {
   const d = S.yo?.disponibilidad || [];
   return `<div class="gymdias"><b>Mis días de gimnasio</b><div class="chips">${DIAS.map((n, i) => `<button type="button" class="chip" data-gdia="${i + 1}" aria-pressed="${d.includes(i + 1)}">${n}</button>`).join('')}</div><small class="muted">${d.length ? 'Tus sesiones de fuerza del grupo aparecen en estos días.' : 'Marca los días que puedes ir al gimnasio y tus sesiones de fuerza se colocarán en ellos.'}</small></div>`;
@@ -2617,7 +2641,7 @@ function marcoDep() {
   S.tab = TABS_D.some(t => t[0] === S.tab) ? S.tab : 'hoy';
   S.ui.dia = S.ui.dia || key(today());
   const g = (S.yo.grupos || []).map(x => byId('grupo', x)?.nombre).filter(Boolean)[0];
-  document.body.innerHTML = `<header class="hero dep"><div class="top"><div class="logo">ABS</div><div class="who"><b>${esc(S.yo.nombre)}</b><span>${esc(g || 'ABS Entrenamiento')}</span></div><button class="out refr" id="refr" title="Actualizar la app" aria-label="Actualizar la app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="out" id="out">Salir</button></div>
+  document.body.innerHTML = `<header class="hero dep"><div class="top"><div class="logo">ABS</div><div class="who"><b>${esc(S.yo.nombre)}</b><span>${esc(g || 'ABS Entrenamiento')}</span></div><button class="out refr" id="pinB" title="Cambiar mi PIN" aria-label="Cambiar mi PIN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13l8-8M15 8l3 3M17 6l2 2"/></svg></button><button class="out refr" id="refr" title="Actualizar la app" aria-label="Actualizar la app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="out" id="out">Salir</button></div>
     <p class="tag">Cada repetición cuenta.</p>
     <nav class="seg">${TABS_D.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${n}</button>`).join('')}</nav></header><main id="main" class="narrow"></main>
     <nav class="bbar" aria-label="Secciones">${TABS_D.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>${dialogs()}`;

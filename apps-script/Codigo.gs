@@ -341,6 +341,14 @@ function api_(q) {
     const planes = docs_(filas.filter(r => r.tipo === 'plan' && pids[r.id]), 'plan').map(p => ({ id: p.id, nombre: p.nombre, semanas: p.semanas }));
     return { ok: true, dep: pub, sesiones, registros, ejercicios, grupos, actividades, mensajes, checkins, videos, planes, strava: stravaEstadoDep_(dep.id), pushApp: props_().getProperty('PUSH_APP') || '' };
   }
+  // El deportista cambia su PIN cuando quiera (con el PIN actual)
+  if (a === 'cambiarPin') {
+    const dep = deportista_(q.id, q.pin, false);
+    if (!dep) return { ok: false, error: 'pin' };
+    if (!pinOk_(q.nuevo)) return { ok: false, error: 'formato' };
+    dep.pin = String(q.nuevo); guardarDocs_([{ tipo: 'deportista', doc: dep }]);
+    return { ok: true };
+  }
   // El deportista marca sus días de gimnasio (1 = lunes … 7 = domingo)
   if (a === 'depDias') {
     const dep = deportista_(q.id, q.pin, false);
