@@ -379,7 +379,7 @@ async function iniciar() {
   const qs = new URLSearchParams(location.search);
   if (qs.get('strava')) { setTimeout(() => toast(qs.get('strava') === 'ok' ? 'Strava conectado: tus entrenos llegarán solos' : 'No se ha conectado Strava', 3500), 900); history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : '')); }
   // Enlaces de los avisos al móvil (?dia=…, ?informe=…, ?video=…)
-  ['dia', 'informe', 'video', 'ses'].forEach(k => { if (qs.get(k)) S.deep = { k, v: qs.get(k), dep: qs.get('dep') || '' }; });
+  ['dia', 'informe', 'video', 'ses', 'pend'].forEach(k => { if (qs.get(k)) S.deep = { k, v: qs.get(k), dep: qs.get('dep') || '' }; });
   if (S.deep) history.replaceState(null, '', location.pathname + (qs.get('g') ? '?g=' + encodeURIComponent(qs.get('g')) : ''));
   if (S.auth?.modo === 'coach') return entrarCoach(S.auth.clave, true);
   if (S.auth?.modo === 'dep') return entrarDep(S.auth.id, S.auth.pin, true);
@@ -2372,8 +2372,10 @@ function aplicarDep(j) {
    Una sesión que ya tiene algo registrado se queda en el día en que se hizo. */
 function reubicarGym() {
   const dias = [...new Set(S.yo?.disponibilidad || [])].map(Number).filter(n => n >= 1 && n <= 7).sort((a, b) => a - b), sem = {};
+  const mov = S.yo?.mov || {};
   (D.sesion || []).forEach(s => {
     s.fechaPlan = s.fechaPlan || s.fecha; s.fecha = s.fechaPlan;
+    if (mov[s.id]) { s.fecha = mov[s.id]; return; } // la pasó él a otro día
     if (dias.length && s.deporte === 'fuerza' && s.grupo && s.fechaPlan) (sem[lunesDe(s.fechaPlan)] = sem[lunesDe(s.fechaPlan)] || []).push(s);
   });
   Object.entries(sem).forEach(([lun, l]) => {
@@ -2407,6 +2409,29 @@ function cambiarPin() {
   };
 }
 document.addEventListener('click', e => { if (e.target.closest('#pinB')) cambiarPin(); });
+// Aviso de la noche: «¿Has entrenado hoy?». Al abrirlo: la marca como hecha o la pasa a otro día.
+async function sesionPendiente(sid) {
+  const s = byId('sesion', sid); if (!s) return;
+  if (hechaPor(s, S.yo)) return toast('Esa sesión ya está marcada como hecha ✓');
+  const nom = '«' + (s.titulo || DEP[s.deporte]?.n || 'Sesión') + '»';
+  const r = await preguntar(`¿Has hecho ${nom}?`, 'Todavía no la has marcado como hecha.', ['Sí, la hice: marcarla como hecha', 'No: pasarla a otro día', 'Ahora no']);
+  if (r === 0) {
+    S.ui.dia = s.fecha; if (S.tab !== 'hoy') { S.tab = 'hoy'; marcoDep(); } else renderDep();
+    setTimeout(() => { const b = document.querySelector(`[data-hall="${sid}"]`); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); b?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200);
+  } else if (r === 1) pasarSesion(s);
+}
+async function pasarSesion(s) {
+  const hoy = today(), dias = Array.from({ length: 7 }, (_, i) => addDays(hoy, i + 1));
+  const ops = dias.map(f => f.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', ''));
+  const i = await preguntar('¿A qué día la pasas?', '«' + (s.titulo || DEP[s.deporte]?.n || 'Sesión') + '» se moverá solo para ti.', [...ops.map(o => o[0].toUpperCase() + o.slice(1)), 'Cancelar']);
+  if (i < 0 || i >= dias.length) return;
+  const f = key(dias[i]);
+  try {
+    const j = await api({ a: 'moverSesion', id: S.auth.id, pin: S.auth.pin, ses: s.id, fecha: f });
+    if (!j.ok) throw 0;
+    S.yo.mov = j.mov || { ...(S.yo.mov || {}), [s.id]: f }; reubicarGym(); cacheDep(); renderDep(); toast('Sesión pasada al ' + ops[i]);
+  } catch (e) { toast('Sin conexión: no se ha podido cambiar el día.'); }
+}
 function diasGymHTML() {
   const d = S.yo?.disponibilidad || [];
   return `<div class="gymdias"><b>Mis días de gimnasio</b><div class="chips">${DIAS.map((n, i) => `<button type="button" class="chip" data-gdia="${i + 1}" aria-pressed="${d.includes(i + 1)}">${n}</button>`).join('')}</div><small class="muted">${d.length ? 'Tus sesiones de fuerza del grupo aparecen en estos días.' : 'Marca los días que puedes ir al gimnasio y tus sesiones de fuerza se colocarán en ellos.'}</small></div>`;
@@ -2450,7 +2475,7 @@ async function enviarMensaje(sid, depId, txt, yo) {
   D.mensaje.push(doc); marcarVisto([doc.id]); cacheDep();
   try { const j = await api({ a: 'depGuardar', id: S.auth.id, pin: S.auth.pin, docs: [{ tipo: 'mensaje', doc }] }); if (!j.ok) throw 0; toast('Enviado'); } catch (e) { toast('Sin conexión: no se ha enviado. Inténtalo luego.'); D.mensaje = D.mensaje.filter(m => m.id !== doc.id); }
 }
-function cacheDep() { const c = LS.get('abs2-cache', null); if (c?.modo === 'dep' && c.r) { c.r.mensajes = D.mensaje; c.r.checkins = D.checkin; if (S.yo && c.r.dep) c.r.dep.disponibilidad = S.yo.disponibilidad || []; LS.set('abs2-cache', c); } }
+function cacheDep() { const c = LS.get('abs2-cache', null); if (c?.modo === 'dep' && c.r) { c.r.mensajes = D.mensaje; c.r.checkins = D.checkin; if (S.yo && c.r.dep) { c.r.dep.disponibilidad = S.yo.disponibilidad || []; c.r.dep.mov = S.yo.mov || {}; } LS.set('abs2-cache', c); } }
 // Lo hecho frente a lo previsto: en natación y carrera con Strava (distancia o tiempo); en fuerza, las series marcadas
 function realizado(s, d) {
   const r = s.grupo ? D.registro.find(x => x.ses === s.id && x.dep === d.id) : (S.auth?.modo === 'dep' ? regDe(s) : byId('registro', s.id));
@@ -3329,6 +3354,7 @@ function abrirDeep() {
   if (x.k === 'dia' && S.auth?.modo === 'dep') { S.ui.dia = x.v; if (S.tab !== 'hoy') { S.tab = 'hoy'; marcoDep(); } else renderDep(); }
   else if (x.k === 'informe' && S.auth?.modo === 'dep') { marcarVisto(['meso:' + x.v]); verProgreso(S.yo, x.v); }
   else if (x.k === 'video') verVideoTec(x.v);
+  else if (x.k === 'pend' && S.auth?.modo === 'dep') setTimeout(() => sesionPendiente(x.v), 300);
   // Comentario o mensaje de un deportista: el entrenador abre esa sesión con su conversación, lista para contestar
   else if (x.k === 'ses' && S.auth?.modo === 'coach') { const ss = byId('sesion', x.v); if (ss) verSesion(ss, x.dep); else toast('No encuentro esa sesión'); }
 }

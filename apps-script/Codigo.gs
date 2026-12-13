@@ -341,6 +341,16 @@ function api_(q) {
     const planes = docs_(filas.filter(r => r.tipo === 'plan' && pids[r.id]), 'plan').map(p => ({ id: p.id, nombre: p.nombre, semanas: p.semanas }));
     return { ok: true, dep: pub, sesiones, registros, ejercicios, grupos, actividades, mensajes, checkins, videos, planes, strava: stravaEstadoDep_(dep.id), pushApp: props_().getProperty('PUSH_APP') || '' };
   }
+  // El deportista pasa una de sus sesiones a otro día (solo para él; la del grupo no cambia para los demás)
+  if (a === 'moverSesion') {
+    const dep = deportista_(q.id, q.pin, false);
+    if (!dep) return { ok: false, error: 'pin' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(q.fecha || ''))) return { ok: false, error: 'fecha' };
+    const ses = docs_(leerDatos_(), 'sesion').find(x => x.id === q.ses);
+    if (!ses || !(ses.dep === dep.id || (ses.grupo && (dep.grupos || []).indexOf(ses.grupo) >= 0))) return { ok: false, error: 'sesion' };
+    dep.mov = dep.mov || {}; dep.mov[ses.id] = String(q.fecha); guardarDocs_([{ tipo: 'deportista', doc: dep }]);
+    return { ok: true, mov: dep.mov };
+  }
   // El deportista cambia su PIN cuando quiera (con el PIN actual)
   if (a === 'cambiarPin') {
     const dep = deportista_(q.id, q.pin, false);
@@ -615,9 +625,11 @@ function fichaAlta_(d, f) {
 // Sesiones de un deportista para un día. Las de fuerza del grupo van, en orden, a sus días de gimnasio (disponibilidad, 1 = lunes);
 // si hay más sesiones que días, las que sobran se quedan en su fecha (igual que en la app).
 function sesionesDelDia_(todas, d, dia) {
-  const mias = todas.filter(s => s.dep === d.id || (s.grupo && (d.grupos || []).indexOf(s.grupo) >= 0));
+  // d.mov: sesiones que el deportista ha pasado a otro día ({ idSesión: 'aaaa-mm-dd' })
+  const mov = d.mov || {};
+  const mias = todas.filter(s => s.dep === d.id || (s.grupo && (d.grupos || []).indexOf(s.grupo) >= 0)).map(s => mov[s.id] ? Object.assign({}, s, { fecha: mov[s.id], movida: true }) : s);
   const dias = (d.disponibilidad || []).map(Number).filter((n, i, l) => n >= 1 && n <= 7 && l.indexOf(n) === i).sort((a, b) => a - b);
-  const gymG = s => s.grupo && s.deporte === 'fuerza';
+  const gymG = s => s.grupo && s.deporte === 'fuerza' && !s.movida;
   if (!dias.length) return mias.filter(s => s.fecha === dia);
   const h = new Date(dia + 'T12:00:00'), dw = (h.getDay() + 6) % 7, lun = new Date(h.getTime() - dw * 864e5);
   const f = x => Utilities.formatDate(x, 'Europe/Madrid', 'yyyy-MM-dd'), lunK = f(lun), domK = f(new Date(lun.getTime() + 6 * 864e5));
@@ -668,6 +680,25 @@ function avisosDiarios() {
     });
   });
 }
+// Aviso de la noche (21:00): si hoy tenía sesión y no la ha marcado como hecha, se le pregunta si la hizo o si la pasa a otro día.
+// Al tocar el aviso, la app le da las dos opciones (…/?pend=idSesión).
+const STRAVA_DEP_ = { Swim: 'natacion', Run: 'carrera', TrailRun: 'carrera', VirtualRun: 'carrera', Ride: 'ciclismo', VirtualRide: 'ciclismo', GravelRide: 'ciclismo', MountainBikeRide: 'ciclismo', WeightTraining: 'fuerza' };
+function avisosNoche() {
+  const filas = leerDatos_(), hoy = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
+  const ses = docs_(filas, 'sesion'), regs = docs_(filas, 'registro'), acts = docs_(filas, 'actividad').filter(x => x.fecha === hoy);
+  const algo = o => Object.keys(o || {}).some(k => { const v = o[k]; return v === true || (v && (v.ok || (v.kg !== undefined && v.kg !== ''))); });
+  const hecha = (s, d) => {
+    const r = regs.find(x => s.grupo ? (x.ses === s.id && x.dep === d.id) : (x.id === s.id || (x.ses === s.id && x.dep === d.id)));
+    if (r && ((r.rpe !== undefined && r.rpe !== '') || r.minutos || algo(r.sets) || algo(r.hecho))) return true;
+    return acts.some(x => x.dep === d.id && STRAVA_DEP_[x.tipo] === s.deporte);
+  };
+  docs_(filas, 'deportista').filter(d => !d.archivado).forEach(d => {
+    const pend = sesionesDelDia_(ses, d, hoy).filter(s => !hecha(s, d));
+    if (!pend.length) return;
+    const nom = s => '«' + (s.titulo || DEP_N_[s.deporte] || 'Sesión') + '»';
+    push_([d.id], '¿Has entrenado hoy?', (pend.length > 1 ? 'No has marcado ' + pend.length + ' sesiones de hoy como hechas' : 'No has marcado ' + nom(pend[0]) + ' como hecha') + '. ¿La hiciste o la pasamos a otro día?', URL_APP_ + '?pend=' + encodeURIComponent(pend[0].id));
+  });
+}
 // Carpeta privada para los vídeos de técnica (se crea la primera vez y su ID queda en las propiedades)
 function carpetaVideos_() {
   const id = props_().getProperty('VIDEOS_DIR');
@@ -681,6 +712,8 @@ function autorizarDrive() { carpetaVideos_(); }
 function instalarAvisos() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisosDiarios').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('avisosDiarios').timeBased().everyDays(1).atHour(8).inTimezone('Europe/Madrid').create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisosNoche').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('avisosNoche').timeBased().everyDays(1).atHour(21).inTimezone('Europe/Madrid').create();
 }
 
 // Enlace personal de alta (…/?alta=CÓDIGO). El código se guarda en las propiedades del script y se puede cambiar.
