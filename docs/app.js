@@ -1065,9 +1065,20 @@ function vCalendario(m) {
   m.querySelectorAll('[data-drop]').forEach(w => {
     w.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move'; w.classList.add('over'); };
     w.ondragleave = () => w.classList.remove('over');
-    w.ondrop = e => {
+    w.ondrop = async e => {
       e.preventDefault(); w.classList.remove('over');
-      const s0 = byId('sesion', e.dataTransfer.getData('text/plain')); if (!s0 || s0.fecha === w.dataset.drop && !(e.ctrlKey || e.altKey)) return;
+      const copia = e.ctrlKey || e.altKey, s0 = byId('sesion', e.dataTransfer.getData('text/plain')); if (!s0) return;
+      // Soltada encima de otra sesión: preguntar si se añade (quedan las dos) o si sustituye a la que había
+      const tc = e.target.closest('[data-s]'), sT = tc && tc.dataset.s !== s0.id ? byId('sesion', tc.dataset.s) : null;
+      if (sT) {
+        const nom = x => '«' + (x.titulo || DEP[x.deporte]?.n || 'Sesión') + '»', conReg = D.registro.some(r => r.ses === sT.id);
+        const r = await preguntar(`Has soltado ${nom(s0)} encima de ${nom(sT)}`, '¿Qué quieres hacer?',
+          [copia ? 'Añadir la copia (quedan las dos)' : 'Moverla aquí (quedan las dos)', `Sustituir ${nom(sT)}` + (conReg ? ' (se borra también lo que registró el cliente en ella)' : ''), 'Cancelar']);
+        if (r !== 0 && r !== 1) return;
+        if (r === 1) borrar([{ tipo: 'sesion', id: sT.id }, ...D.registro.filter(x => x.ses === sT.id).map(x => ({ tipo: 'registro', id: x.id }))]);
+        if (r === 1 && s0.fecha === w.dataset.drop && !copia) { toast('Sesión sustituida'); return renderCoach(); }
+      }
+      if (s0.fecha === w.dataset.drop && !copia && !sT) return;
       const Qd = w.dataset.q && quien(w.dataset.q);
       if (Qd && !Qd.filtro(s0)) { const n = clone(s0); delete n.dep; delete n.grupo; Object.assign(n, { id: uid(), ...Qd.asig, fecha: w.dataset.drop }); guardar([{ tipo: 'sesion', doc: n }]); toast('Sesión copiada a ' + Qd.nombre + ' el ' + fmtD(parseKey(n.fecha))); return renderCoach(); }
       if (e.ctrlKey || e.altKey) { const n = clone(s0); n.id = uid(); n.fecha = w.dataset.drop; guardar([{ tipo: 'sesion', doc: n }]); toast('Sesión copiada al ' + fmtD(parseKey(n.fecha))); }
@@ -1081,6 +1092,17 @@ function vCalendario(m) {
   barraClip();
   $('#selB').onclick = () => { S.ui.selOn = !S.ui.selOn; if (!S.ui.selOn) S.ui.sel.clear(); renderCoach(); };
   barraSel();
+}
+// Pregunta con varias opciones (botones); devuelve el número de la elegida, o -1 si se cierra
+function preguntar(titulo, texto, ops) {
+  return new Promise(res => {
+    const d = document.createElement('dialog'); d.className = 'preg';
+    d.innerHTML = `<h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}<div class="pregops">${ops.map((o, i) => `<button type="button" class="btn ${i === 0 ? 'pri' : i === ops.length - 1 ? 'ghost' : ''}" data-op="${i}">${esc(o)}</button>`).join('')}</div>`;
+    document.body.appendChild(d); let v = -1;
+    d.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { v = +b.dataset.op; d.close(); });
+    d.onclose = () => { d.remove(); res(v); };
+    d.showModal(); d.querySelector('[data-op]')?.focus();
+  });
 }
 /* ---------- Copiar y pegar sesiones (como en TrainingPeaks) ----------
    ⧉ en la tarjeta (o Ctrl+C con el ratón encima) la copia; «📋 Pegar» en cualquier día (o Ctrl+V con el ratón encima) la pega,
