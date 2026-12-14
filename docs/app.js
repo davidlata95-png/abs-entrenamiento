@@ -521,7 +521,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo(); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -619,6 +619,23 @@ async function importarHyroxDavid() {
     const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
     if (nuevos.length || faltan.length) { guardar([...nuevos, ...faltan]); renderCoach(); toast('Hyrox cargado en el perfil de David Lata (2/11–13/12)', 3500); }
     LS.set('abs2-mig-hyrox-dl', true);
+  } catch (e) {}
+}
+
+// Paso único: carga en el perfil de David Lata el plan de Hyrox dobles de mayo 2027 (21/12–29/5, 6 días por semana, en pareja),
+// aunque coincida con las sesiones de sus grupos. Solo añade las que faltan.
+async function importarHyroxMayo() {
+  if (LS.get('abs2-mig-hyrox-mayo', false)) return;
+  try {
+    const docs = await (await fetch('migracion-hyrox-david-mayo.json', { cache: 'no-store' })).json();
+    const n = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const todos = D.deportista.filter(x => n(x.nombre) === 'david lata');
+    let d = todos.find(x => !x.archivado) || todos[0];
+    const nuevos = [];
+    if (!d) { d = { id: 'd' + uid(), nombre: 'David Lata', pin: '', deportes: ['fuerza', 'carrera', 'otro'], grupos: [], notas: 'Hyrox dobles mayo 2027 (en pareja).' }; nuevos.push({ tipo: 'deportista', doc: d }); }
+    const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
+    if (nuevos.length || faltan.length) { guardar([...nuevos, ...faltan]); renderCoach(); toast('Hyrox de mayo cargado en el perfil de David Lata (21/12–29/5)', 3500); }
+    LS.set('abs2-mig-hyrox-mayo', true);
   } catch (e) {}
 }
 
