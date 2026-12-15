@@ -1,0 +1,835 @@
+[
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-15",
+   "fecha": "2026-12-15",
+   "titulo": "Hyrox mayo · Fuerza suave de recuperación",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · en pareja",
+   "deporte": "fuerza",
+   "duracion": "40",
+   "rpeObj": "",
+   "notas": "En pareja: series alternas; la serie de tu pareja es tu descanso y cada uno con su carga. Semana de transición: lejos del fallo (RPE 5-6). Si algo molesta, quítalo y alarga la bici. Todavía con agujetas del Hybrid Day: tempo lento.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 1
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bici o remo muy suave",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Movilidad de cadera 90/90",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      },
+      {
+       "nombre": "Apertura torácica",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Con banda",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Bird dog",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Bloque A (3 vueltas, tempo lento)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla goblet",
+       "reps": "10",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Peso cómodo",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Press militar con mancuernas",
+       "reps": "10",
+       "series": 3,
+       "rpe": "5",
+       "desc": "1'",
+       "notas": "",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Bloque B (3 vueltas)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Remo con mancuerna",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Paseo del granjero",
+       "reps": "30 m",
+       "series": 3,
+       "rpe": "5",
+       "desc": "1'",
+       "notas": "",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Vuelta a la calma",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bici suave",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Estiramientos de cuádriceps e isquios",
+       "reps": "30 s/lado",
+       "series": 2,
+       "rpe": "2",
+       "desc": "",
+       "notas": "",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-16",
+   "fecha": "2026-12-16",
+   "titulo": "Hyrox mayo · Fuerza A técnica · rodilla y empuje",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · en pareja",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "",
+   "notas": "En pareja: series alternas; la serie de tu pareja es tu descanso y cada uno con su carga. Semana de transición: lejos del fallo (RPE 5-6). Si algo molesta, quítalo y alarga la bici.",
+   "diaTxt": "Miércoles",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de cadera 90/90",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Movilidad de tobillo a pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación (Prep)",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo isométrico",
+       "reps": "30 s",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Dead bug",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Pogos",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Si las piernas no responden, quítalos",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Jump & Throw",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Salto al cajón bajo",
+       "reps": "3",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Técnica de aterrizaje",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Pase de pecho con balón medicinal a la pareja",
+       "reps": "5",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Lift",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla trasera",
+       "reps": "5",
+       "series": 3,
+       "rpe": "5",
+       "desc": "2'",
+       "notas": "60 % · máxima velocidad, sin acercarte al fallo",
+       "id": "i3_0",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Superserie",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press banca",
+       "reps": "8",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Remo con mancuerna",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "1'30",
+       "notas": "",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Vuelta a la calma",
+     "series": 1,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bici suave + respiración",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i5_0",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-17",
+   "fecha": "2026-12-17",
+   "titulo": "Hyrox mayo · Rodaje suave",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · en pareja",
+   "deporte": "carrera",
+   "duracion": "45",
+   "rpeObj": "",
+   "notas": "En pareja: corréis juntos a ritmo de conversación.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 3
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Balanceos de pierna",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Movilidad de tobillo a pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Skipping",
+       "reps": "20 m",
+       "series": 2,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Puente de glúteo a una pierna",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Carrera",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Rodaje Z2",
+       "reps": "30 min",
+       "series": 1,
+       "rpe": "4",
+       "desc": "",
+       "notas": "5:30-5:50/km",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Progresivos",
+       "reps": "15 s",
+       "series": 4,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Solo si las piernas van sueltas",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Vuelta a la calma",
+     "series": 1,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Caminar + estiramientos",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "2",
+       "desc": "",
+       "notas": "",
+       "id": "i3_0",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-18",
+   "fecha": "2026-12-18",
+   "titulo": "Hyrox mayo · Ergos Z2 + técnica de estaciones",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · en pareja",
+   "deporte": "otro",
+   "duracion": "45",
+   "rpeObj": "",
+   "notas": "En pareja: uno en la máquina y otro en el trineo, y cambiáis. Todo técnico, sin fatiga.",
+   "diaTxt": "Viernes",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de cadera 90/90",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Rotaciones torácicas en cuadrupedia",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dead bug",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull",
+       "reps": "15",
+       "series": 2,
+       "rpe": "4",
+       "desc": "",
+       "notas": "Con banda",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Remo o SkiErg suave",
+       "reps": "3 min",
+       "series": 1,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Ergos Z2",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Remo",
+       "reps": "500 m",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "2:10/500",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "SkiErg",
+       "reps": "500 m",
+       "series": 3,
+       "rpe": "5",
+       "desc": "1'",
+       "notas": "2:15/500",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Técnica de estaciones",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sled pull",
+       "reps": "12,5 m",
+       "series": 4,
+       "rpe": "5",
+       "desc": "1'",
+       "notas": "103 kg · mano sobre mano, cadera baja, pasos atrás",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Wall balls",
+       "reps": "10",
+       "series": 3,
+       "rpe": "5",
+       "desc": "1'",
+       "notas": "6 kg · respiración y ritmo",
+       "id": "i3_1",
+       "video": ""
+      },
+      {
+       "nombre": "Entrada y salida de estación",
+       "reps": "4 veces",
+       "series": 4,
+       "rpe": "4",
+       "desc": "",
+       "notas": "Entra andando rápido, sal trotando en menos de 10 s",
+       "id": "i3_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Vuelta a la calma",
+     "series": 1,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Trote o bici suave",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i4_0",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-19",
+   "fecha": "2026-12-19",
+   "titulo": "Hyrox mayo · Fuerza B técnica · cadera y tirón",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · en pareja",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "",
+   "notas": "En pareja: series alternas; la serie de tu pareja es tu descanso y cada uno con su carga. Semana de transición: lejos del fallo (RPE 5-6). Si algo molesta, quítalo y alarga la bici.",
+   "diaTxt": "Sábado",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 5
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de cadera 90/90",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Movilidad de tobillo a pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación (Prep)",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo isométrico",
+       "reps": "30 s",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Dead bug",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Pogos",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Jump & Throw",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Salto lateral de patinador",
+       "reps": "4/lado",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Lanzamiento rotacional a pared o a la pareja",
+       "reps": "5/lado",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Lift",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Peso muerto",
+       "reps": "5",
+       "series": 3,
+       "rpe": "5",
+       "desc": "2'",
+       "notas": "60 % · máxima velocidad",
+       "id": "i3_0",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Superserie",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dominadas",
+       "reps": "5",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "RIR 3",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Zancada búlgara con mancuernas",
+       "reps": "8/pierna",
+       "series": 2,
+       "rpe": "5",
+       "desc": "1'30",
+       "notas": "",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Vuelta a la calma",
+     "series": 1,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bici suave + respiración",
+       "reps": "5 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i5_0",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -521,7 +521,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo(); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -636,6 +636,21 @@ async function importarHyroxMayo() {
     const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
     if (nuevos.length || faltan.length) { guardar([...nuevos, ...faltan]); renderCoach(); toast('Hyrox de mayo cargado en el perfil de David Lata (21/12–29/5)', 3500); }
     LS.set('abs2-mig-hyrox-mayo', true);
+  } catch (e) {}
+}
+
+// Paso único: semana de transición 15–20/12 en el perfil de David Lata, antes del Hyrox de mayo. Solo añade las que faltan.
+async function importarHyroxTransicion() {
+  if (LS.get('abs2-mig-hyrox-trans', false)) return;
+  try {
+    const docs = await (await fetch('migracion-hyrox-david-transicion.json', { cache: 'no-store' })).json();
+    const n = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const todos = D.deportista.filter(x => n(x.nombre) === 'david lata');
+    const d = todos.find(x => !x.archivado) || todos[0];
+    if (!d) return; // el perfil lo crea importarHyroxMayo; se reintenta en la próxima apertura
+    const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
+    if (faltan.length) { guardar(faltan); renderCoach(); toast('Semana de transición (15–20/12) cargada en el perfil de David Lata', 3500); }
+    LS.set('abs2-mig-hyrox-trans', true);
   } catch (e) {}
 }
 
