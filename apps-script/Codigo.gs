@@ -668,7 +668,9 @@ function avisosDiarios() {
   const ses = docs_(filas, 'sesion'), planes = docs_(filas, 'plan');
   docs_(filas, 'deportista').filter(d => !d.archivado).forEach(d => {
     const mias = sesionesDelDia_(ses, d, hoy);
-    if (mias.length) push_([d.id], mias.length > 1 ? 'Hoy tienes ' + mias.length + ' entrenamientos 💪' : 'Hoy tienes entrenamiento 💪', mias.map(resumenSesion_).join('\n').slice(0, 300) + (lunes ? '\nRellena tu check-in semanal' : ''), URL_APP_ + '?dia=' + hoy);
+    // Texto elegido por el entrenador (13 dic 2026): «Hoy hay entreno, Nacho» · «Hoy toca esto. Cuando acabes, márcalo y cuéntame qué tal.» + resumen
+    const pila = String(d.nombre || '').trim().split(/\s+/)[0];
+    if (mias.length) push_([d.id], 'Hoy hay entreno' + (pila ? ', ' + pila : ''), ('Hoy toca esto. Cuando acabes, márcalo y cuéntame qué tal.\n' + mias.map(resumenSesion_).join('\n')).slice(0, 300) + (lunes ? '\nRellena tu check-in semanal' : ''), URL_APP_ + '?dia=' + hoy);
     else if (lunes) push_([d.id], 'Check-in semanal', 'Cuéntale a tu entrenador cómo llegas a la semana (1 minuto).');
     // Fin de mesociclo: la última sesión de un plan con fuerza fue ayer
     const fin = {};
