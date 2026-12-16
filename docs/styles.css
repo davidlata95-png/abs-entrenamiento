@@ -826,3 +826,29 @@ dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color
 .pregops{display:flex;flex-direction:column;gap:8px}.pregops .btn{width:100%;justify-content:center;white-space:normal;text-align:center}
 .pinf{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}
 .pinf input{font:700 20px var(--f-num,inherit);letter-spacing:.4em;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+/* Calendario: «Semana completa» (como TrueCoach): una semana, cada sesión con todos sus ejercicios */
+.segv{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card2)}
+.segv button{border:0;background:transparent;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.segv button.on{background:var(--card);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+.tdgrid{display:grid;grid-template-columns:repeat(7,minmax(168px,1fr));min-width:1176px}
+@media (min-width:1300px){.tdgrid{min-width:0}}
+.tdd{min-height:420px;padding:8px 7px 34px;gap:8px}
+.tdd:last-child{border-right:0}
+.tdh{display:flex;align-items:baseline;gap:6px;padding:0 2px 4px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.tdh span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tdh b{font-size:15px}.tdh small{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--faint)}
+.tdd.hoy .tdh b{background:var(--accent);color:#fff;border-radius:6px;padding:0 6px}
+.tpc.tpdet{padding:8px 8px 11px;gap:3px;font-size:12px;border-top:3px solid var(--c)}
+.tpdet .tph{gap:6px;align-items:flex-start}.tpdet .tpt{margin-top:0;color:var(--fg);font-size:12.5px}
+.tdcuerpo{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.tdb{display:flex;flex-direction:column;gap:4px}
+.tdbh{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.tde{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;background:var(--card2);padding:4px 6px}
+.tdl{flex:none;min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--fg);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.tdv{flex:none;width:34px;height:26px;object-fit:cover;border-radius:4px}
+.tden{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.tden b{font-size:11.5px;font-weight:700;overflow-wrap:anywhere}.tden small{font-size:10.5px;color:var(--muted);font-family:var(--f-num)}
+.tdn{margin:2px 0 0;font-size:11px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.tdtx{font-size:11.5px}.tdtx p{margin:0 0 3px}.tdtx ul{margin:0 0 3px;padding-left:16px}
+.tpdet .swdoc.mini{font-size:11.5px}
+.tps.tdres{flex-direction:row;flex-wrap:wrap;gap:8px 22px;border:1px solid var(--line);border-radius:12px;margin-top:10px}

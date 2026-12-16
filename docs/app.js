@@ -1078,6 +1078,7 @@ function vCalendario(m) {
   if (!ds.length) { m.innerHTML = '<div class="empty">Primero crea un grupo o un deportista.</div>'; return; }
   if (!quien(S.ui.dep)) S.ui.dep = ds[0].k;
   S.ui.semana = S.ui.semana || key(monday(new Date()));
+  if (S.ui.calVista === undefined) { try { S.ui.calVista = LS.get('abs2-calvista') || 'sem'; } catch (e) { S.ui.calVista = 'sem'; } }
   const lun = parseKey(S.ui.semana), Q = quien(S.ui.dep);
   const ses = D.sesion.filter(Q.filtro);
   const fin = addDays(lun, 6), deSemana = ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(fin));
@@ -1091,12 +1092,13 @@ function vCalendario(m) {
     const qk = n === 1 ? S.ui.dep : S.ui.dep2, Qn = quien(qk), l0 = parseKey(n === 1 ? S.ui.semana : S.ui.sem2), sesn = D.sesion.filter(Qn.filtro), sx = n === 1 ? '' : '2';
     const esHoy = key(l0) === key(monday(today()));
     return `<div class="calp"><div class="tpbarra">${selDep('cd' + sx, qk)}<button class="btn sm" id="hoyW${sx}" ${esHoy ? 'disabled' : ''}>Hoy</button><button class="icon" id="pw${sx}" aria-label="Semana anterior">‹</button><button class="icon" id="nw${sx}" aria-label="Semana siguiente">›</button>
-      <span class="tprango"><b>${fmtD(l0)} – ${fmtD(addDays(l0, 6))}</b>${n === 1 ? `<small>${resumen}</small>` : ''}</span></div>
+      <span class="tprango"><b>${fmtD(l0)} – ${fmtD(addDays(l0, 6))}</b>${n === 1 ? `<small>${resumen}</small>` : ''}</span>${n === 1 && !doble ? `<span class="segv" role="group" aria-label="Vista"><button type="button" class="${S.ui.calVista !== 'det' ? 'on' : ''}" data-cv="sem" aria-pressed="${S.ui.calVista !== 'det'}">Semanas</button><button type="button" class="${S.ui.calVista === 'det' ? 'on' : ''}" data-cv="det" aria-pressed="${S.ui.calVista === 'det'}">Semana completa</button></span>` : ''}</div>
       ${n === 1 && !doble ? fichaAviso(Q) + barraTemporada(lun, ses, objetivosDe(Q)) : ''}
-      ${tpSemanas(l0, sesn, Qn, { q: qk, n, sinRes: doble })}</div>`;
+      ${S.ui.calVista === 'det' && !doble ? tpSemanaDet(l0, sesn, Qn, { q: qk, n }) : tpSemanas(l0, sesn, Qn, { q: qk, n, sinRes: doble })}</div>`;
   };
   m.innerHTML = `<div class="row calbar"><div class="row grow" style="justify-content:flex-end">${ancho ? `<button class="btn sm ${doble ? 'pri' : ''}" id="cal2">${doble ? 'Ver un cliente' : '👥 Ver dos clientes'}</button>` : ''}${Q.grupo ? '<button class="btn sm" id="ce">Copiar enlace</button>' : ''}<button class="btn sm" id="ipl">📋 De la planificación</button><button class="btn sm" id="inat">🏊 Pegar natación</button><button class="btn sm" id="ap">Asignar plan</button><button class="btn sm" id="cs">Copiar semana a…</button><button class="btn sm ${S.ui.selOn ? 'pri' : ''}" id="selB">${S.ui.selOn ? 'Terminar selección' : 'Seleccionar'}</button></div></div>
     <div class="${doble ? 'caldos' : ''}">${panel(1)}${doble ? panel(2) : ''}</div>`;
+  m.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { S.ui.calVista = b.dataset.cv; try { LS.set('abs2-calvista', S.ui.calVista); } catch (e) {} renderCoach(); });
   const c2 = $('#cal2'); if (c2) c2.onclick = () => { S.ui.calDoble = !S.ui.calDoble; renderCoach(); };
   if (doble) {
     $('#cd2').onchange = e => { S.ui.dep2 = e.target.value; renderCoach(); };
@@ -1297,6 +1299,54 @@ function tpSemanas(lun, ses, Q, o = {}) {
       }).join('')}${o.sinRes ? '' : tpResumen(lista, Q, hoy)}</div>`;
     }).join('')}</div></div>
     <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Arrastra una sesión para moverla (con Ctrl, para copiarla) · ⧉ o Ctrl+C copia, «Pegar» o Ctrl+V pega</p>`;
+}
+/* ---------- Semana completa (como TrueCoach) ----------
+   Una sola semana, los 7 días en columnas anchas y cada sesión entera: sus bloques y, en cada bloque, cada ejercicio con su
+   letra (A, B1, B2…), su vídeo, series × reps y RPE. La natación escrita sale como hoja. Se arrastra, copia y pega igual. */
+function tpCardDet(s, Q, hoy) {
+  const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), mp = minPrev(s);
+  let p = cumplido(s, d, hoy), hecho = '';
+  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
+  else { const r = regDeEn(s, d); if (r && (r.minutos || r.rpe !== undefined && r.rpe !== '')) hecho = ['✓', r.minutos && hm(r.minutos), r.rpe !== undefined && r.rpe !== '' && 'RPE ' + r.rpe].filter(Boolean).join(' · '); }
+  const pct = p === null ? '' : Math.round(p * 100) + ' %';
+  const meta = [mp && hm(mp), e?.metros && fmtDist(e.metros), e?.ecos && e.ecos + ' ECOs'].filter(Boolean).join(' · ');
+  let cuerpo = '';
+  if (esNatDoc(s)) cuerpo = natDoc(s, true);
+  else {
+    let letra = 0;
+    cuerpo = (s.bloques || []).filter(b => (b.items || []).length).map(b => {
+      const L = String.fromCharCode(65 + Math.min(letra++, 25)), varios = b.items.length > 1;
+      const cab = [b.nombre, s.deporte === 'fuerza' && b.circuito ? '↻ ' + (b.series ? b.series + ' vueltas' : 'circuito') : ''].filter(Boolean).join(' · ');
+      return `<div class="tdb">${cab ? `<div class="tdbh">${esc(cab)}</div>` : ''}${b.items.map((it, ii) => {
+        if (s.deporte !== 'fuerza' && it.texto) return `<div class="tdtx">${txtHTML(String(it.texto), s.deporte)}</div>`;
+        const v = vidId(it.video), n = nSeries(b, it);
+        const x = s.deporte === 'fuerza' ? [b.circuito ? (it.reps ? it.reps + ' reps' : '') : n + (it.reps ? ' × ' + it.reps : n === 1 ? ' serie' : ' series'), it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe)].filter(Boolean).join(' · ') : [it.dist && it.dist + ' m', it.carga].filter(Boolean).join(' · ');
+        return `<div class="tde"><span class="tdl">${L}${varios ? ii + 1 : ''}</span>${v ? `<img class="tdv" src="https://i.ytimg.com/vi/${v}/default.jpg" alt="" loading="lazy">` : ''}<span class="tden"><b>${esc(it.nombre || '')}</b>${x ? `<small>${esc(x)}</small>` : ''}</span></div>`;
+      }).join('')}</div>`;
+    }).join('');
+  }
+  const nota = String(s.notas || '').trim();
+  return `<div role="button" tabindex="0" class="tpc tpdet ${colorCump(p)}" style="--c:${DEP[s.deporte]?.c || 'var(--muted)'}" data-s="${s.id}" title="${esc(s.titulo || DEP[s.deporte]?.n || '')}${pct ? ' · hecho ' + pct : ''}">
+    <span class="tpcopy" data-cp="${s.id}" role="button" title="Copiar sesión (Ctrl+C)" aria-label="Copiar sesión">⧉</span>
+    <span class="tph"><span class="tpi">${icoDep(s.deporte)}</span><b class="tpt">${esc(s.titulo || DEP[s.deporte]?.n || 'Sesión')}</b></span>
+    ${meta ? `<span class="tpm">${esc(meta)}</span>` : ''}${hecho ? `<span class="tpok">${esc(hecho)}</span>` : ''}
+    ${nota && s.deporte === 'fuerza' ? `<p class="tdn">${esc(nota)}</p>` : ''}
+    <div class="tdcuerpo">${cuerpo}</div>
+    ${nota && s.deporte !== 'fuerza' ? `<p class="tdn">${esc(nota)}</p>` : ''}
+    <i class="tpbar" aria-label="${pct ? 'Hecho ' + pct : 'Sin hacer todavía'}"></i></div>`;
+}
+function tpSemanaDet(lun, ses, Q, o = {}) {
+  const hoy = key(today()), objs = objetivosDe(Q), qk = esc(o.q || Q.k);
+  return `<div class="tpcal tpdetcal"><div class="tdgrid">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+    const f = addDays(lun, i), k = key(f), del = ses.filter(s => s.fecha === k), ob = objs.filter(x => x.fecha === k);
+    const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1);
+    return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}</div>
+      ${ob.map(x => `<div class="objd">🏁 ${esc(x.titulo || 'Objetivo')}</div>`).join('')}
+      ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+      ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${qk}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${qk}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
+  }).join('')}</div></div>
+    ${tpResumen(ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(addDays(lun, 6))), Q, hoy).replace('class="tps', 'class="tps tdres')}
+    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Toca una sesión para verla o editarla · Arrastra para moverla (con Ctrl, para copiarla)</p>`;
 }
 // Barra de acciones para varias sesiones seleccionadas (mover, copiar o borrar de golpe)
 function barraSel() {

@@ -17,11 +17,12 @@ post({ a: 'coach', op: 'guardar', clave: 'abcd1', docs: [
 pushes.length = 0; ctx.avisosDiarios();
 const p1 = pushes.find(p => p.include_aliases.external_id[0] === 'd1' && /Hoy/.test(p.headings.es));
 console.log(p1.headings.es, '|', p1.contents.es.replace(/\n/g, ' / '));
-assert(/Hoy tienes 2 entrenamientos/.test(p1.headings.es));
+assert.strictEqual(p1.headings.es, 'Hoy hay entreno, Lucía');
+assert(p1.contents.es.startsWith('Hoy toca esto. Cuando acabes, márcalo y cuéntame qué tal.\n'));
 assert(p1.contents.es.includes('Fuerza · Torso A: Press banca 3×8, Remo 3×10-10-8, Dominadas 4×5 y 1 más'));
 assert(p1.contents.es.includes('Natación · Aeróbico: 1.400 m') || p1.contents.es.includes('Natación · Aeróbico: 1400 m'));
 const fin = pushes.find(p => /Mesociclo/.test(p.headings.es)); assert(fin && /High Force/.test(fin.contents.es) && /informe=p1/.test(fin.url), 'aviso fin de mesociclo');
-assert(!pushes.some(p => p.include_aliases.external_id[0] === 'd2'), 'sin sesiones no hay aviso');
+assert(!pushes.some(p => p.include_aliases.external_id[0] === 'd2' && /entreno/.test(p.headings.es)), 'sin sesiones no hay aviso (los lunes sí le llega el del check-in)');
 // --- vídeos
 const b64 = Buffer.from('VIDEO-DE-PRUEBA').toString('base64');
 assert.strictEqual(post({ a: 'video', op: 'subir', id: 'd1', pin: '0000', b64 }).error, 'pin');
