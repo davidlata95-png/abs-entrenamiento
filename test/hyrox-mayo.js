@@ -10,7 +10,7 @@ await p.click('#vc');await p.fill('#cl','clave123');await p.fill('#cl2','clave12
 const dat=B.post({a:'coach',op:'todo',clave:'clave123'}).datos;
 const dl=dat.deportista.find(x=>x.nombre==='David Lata');
 const s=dat.sesion.filter(x=>x.plan&&x.plan.id==='hyrox-mayo-27');
-const tr=dat.sesion.filter(x=>x.id&&x.id.startsWith('hyx-my-c23-'));console.log('transición',tr.length,tr.every(x=>x.dep===dl.id));const x16=dat.sesion.find(x=>x.id==='hyx-my-c23-16');console.log('miércoles 16:',x16&&x16.titulo,x16&&x16.dep===dl.id);console.log('perfil',!!dl,'sesiones mayo',s.length,'todas en su perfil',s.every(x=>x.dep===dl.id),'de',s[0]&&s[0].fecha,'a',s[s.length-1]&&s[s.length-1].fecha);
+const tr=dat.sesion.filter(x=>x.id&&x.id.startsWith('hyx-my-c23-'));console.log('transición',tr.length,tr.every(x=>x.dep===dl.id));const x16=dat.sesion.find(x=>x.id==='hyx-my-c23-16');const fz=dat.sesion.filter(x=>x.plan&&x.plan.id==='hyrox-mayo-27'&&x.deporte==='fuerza'&&x.bloques.some(b=>b.nombre.startsWith('Prevención')));console.log('fuerza con prevención',fz.length,'explosiva',fz.filter(x=>x.bloques.some(b=>b.nombre==='Fuerza explosiva')).length);console.log('miércoles 16:',x16&&x16.titulo,x16&&x16.dep===dl.id);console.log('perfil',!!dl,'sesiones mayo',s.length,'todas en su perfil',s.every(x=>x.dep===dl.id),'de',s[0]&&s[0].fecha,'a',s[s.length-1]&&s[s.length-1].fecha);
 // segunda carga no duplica
 await p.reload();await p.waitForTimeout(1500);
 console.log('tras recargar (137+5)',B.post({a:'coach',op:'todo',clave:'clave123'}).datos.sesion.filter(x=>x.plan&&x.plan.id==='hyrox-mayo-27').length);
