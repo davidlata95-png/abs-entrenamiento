@@ -1,0 +1,161 @@
+[
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-16",
+   "fecha": "2026-12-16",
+   "titulo": "Hyrox mayo · Fuerza + ergos en grupo (lo que hicimos)",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · grupo de 5",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "",
+   "notas": "Sesión real del 16/12, tal como se hizo. Pon tu RPE y tus repeticiones al marcarla.",
+   "diaTxt": "Miércoles",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Derivado olímpico con barra",
+     "series": "",
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Derivado olímpico con barra",
+       "reps": "",
+       "series": 1,
+       "rpe": "",
+       "desc": "",
+       "notas": "Apunta aquí el ejercicio, las series y la carga",
+       "id": "i0_0",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Circuito 1",
+     "series": 3,
+     "tiempo": "12'",
+     "circuito": true,
+     "descV": "",
+     "items": [
+      {
+       "nombre": "Zercher squat",
+       "reps": "1 min máx. reps",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Remo en anillas a una mano",
+       "reps": "1 min máx. reps",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Airbike",
+       "reps": "2 min",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Circuito 2",
+     "series": 3,
+     "tiempo": "",
+     "circuito": true,
+     "descV": "",
+     "items": [
+      {
+       "nombre": "Peso muerto con barra",
+       "reps": "1 min máx. reps",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Push press con mancuernas",
+       "reps": "1 min máx. reps",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i2_1",
+       "video": ""
+      },
+      {
+       "nombre": "Remo ergómetro",
+       "reps": "2 min",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "Duración supuesta, igual que el airbike del circuito 1",
+       "id": "i2_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Accesorios",
+     "series": 3,
+     "tiempo": "",
+     "circuito": true,
+     "descV": "",
+     "items": [
+      {
+       "nombre": "Curl de bíceps con barra",
+       "reps": "12",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Elevación de gemelo a una pierna",
+       "reps": "12/pierna",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i3_1",
+       "video": ""
+      },
+      {
+       "nombre": "Rueda abdominal",
+       "reps": "12",
+       "series": 3,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i3_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
