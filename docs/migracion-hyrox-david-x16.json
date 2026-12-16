@@ -1,0 +1,265 @@
+[
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "hyx-my-c23-16",
+   "fecha": "2026-12-16",
+   "titulo": "Hyrox mayo · Fuerza + ergos en pareja",
+   "subtitulo": "Hyrox mayo · Semana 0 · Transición · 2 parejas",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "7",
+   "notas": "Solo 3 días después de la competición: RPE 7 y nada de ir al fallo.\nBloque A: uno hace la fuerza y su pareja el ergómetro; en la ronda siguiente se cambian. Las dos parejas empiezan al revés (una con la sentadilla y otra con el peso muerto) para no coincidir en la barra.\nBloque B: uno trabaja y el otro descansa, relevos libres. Las parejas empiezan en ergómetros distintos (una en remo y otra en bici). Gana la pareja que haga más rondas.",
+   "diaTxt": "Miércoles",
+   "plan": {
+    "id": "hyrox-mayo-27",
+    "semana": 0,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 1,
+     "tiempo": "3'",
+     "items": [
+      {
+       "nombre": "Movilidad de cadera 90/90",
+       "reps": "6/lado",
+       "series": 1,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Inchworm con rotación torácica",
+       "reps": "5",
+       "series": 1,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación (Prep)",
+     "series": 2,
+     "tiempo": "5'",
+     "circuito": true,
+     "descV": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla goblet",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Ligera, buscando profundidad",
+       "id": "i1_1",
+       "video": ""
+      },
+      {
+       "nombre": "Swing con kettlebell ligero",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i1_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Entrada en ergo",
+     "series": 1,
+     "tiempo": "4'",
+     "items": [
+      {
+       "nombre": "Remo suave",
+       "reps": "2 min",
+       "series": 1,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Bici suave",
+       "reps": "2 min",
+       "series": 1,
+       "rpe": "4",
+       "desc": "",
+       "notas": "",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Bloque A · Fuerza en pareja · cada 3' × 6",
+     "series": 6,
+     "tiempo": "18'",
+     "items": [
+      {
+       "nombre": "Sentadilla frontal",
+       "reps": "5",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "Rondas 1, 3 y 5 · 70-75 % · mientras tu pareja hace 200 m de remo",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Remo ergómetro",
+       "reps": "200 m",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "Lo haces mientras tu pareja hace la sentadilla",
+       "id": "i3_1",
+       "video": ""
+      },
+      {
+       "nombre": "Peso muerto rumano",
+       "reps": "5",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "Rondas 2, 4 y 6 · 70 % · mientras tu pareja hace 200 m de SkiErg",
+       "id": "i3_2",
+       "video": ""
+      },
+      {
+       "nombre": "SkiErg",
+       "reps": "200 m",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "Lo haces mientras tu pareja hace el peso muerto rumano",
+       "id": "i3_3",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Bloque B · Team Engine · AMRAP 24' por pareja",
+     "series": 1,
+     "tiempo": "24'",
+     "circuito": true,
+     "descV": "",
+     "items": [
+      {
+       "nombre": "Remo ergómetro",
+       "reps": "500 m",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Thruster con mancuernas",
+       "reps": "12",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "2 × 15 kg",
+       "id": "i4_1",
+       "video": ""
+      },
+      {
+       "nombre": "SkiErg",
+       "reps": "500 m",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_2",
+       "video": ""
+      },
+      {
+       "nombre": "Remo con barra",
+       "reps": "12",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_3",
+       "video": ""
+      },
+      {
+       "nombre": "Bici",
+       "reps": "1 km",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_4",
+       "video": ""
+      },
+      {
+       "nombre": "Zancadas con mancuernas",
+       "reps": "20 m",
+       "series": 1,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_5",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Vuelta a la calma",
+     "series": 1,
+     "tiempo": "6'",
+     "items": [
+      {
+       "nombre": "Bici muy suave",
+       "reps": "3 min",
+       "series": 1,
+       "rpe": "3",
+       "desc": "",
+       "notas": "",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Estiramientos de cadera, isquios y dorsal",
+       "reps": "3 min",
+       "series": 1,
+       "rpe": "",
+       "desc": "",
+       "notas": "",
+       "id": "i5_1",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
