@@ -896,3 +896,17 @@ dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color
 .tpdet [data-ed]:hover{outline:2px solid color-mix(in srgb,var(--c) 55%,transparent);outline-offset:1px}
 dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:wrap}dialog.edt textarea{width:100%;font-size:14px}
 .domav{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:7px;padding:4px 6px}.domav .lnk{font-size:11px;padding:0}
+/* Sesión como hoja (opción C): línea de tiempo vertical */
+.hoja{padding:6px 16px 10px}
+.hst{position:relative;padding:10px 0 12px 26px;border-left:2px solid var(--line);margin-left:8px}
+.hst:last-of-type{border-color:transparent}
+.hst:before{content:"";position:absolute;left:-9px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
+.hst h3{margin:0 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.hst h3 em{font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;margin-left:7px;color:var(--faint,#8a9592)}
+.hln{display:flex;align-items:baseline;gap:10px;padding:5px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;font-size:15px}
+.hln:hover{background:var(--card2)}
+.hln .q{font-weight:800;min-width:64px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hln .t{flex:1;min-width:0;overflow-wrap:anywhere}.hln .t small{display:block;font-size:12.5px;color:var(--muted)}.hln .t small.ok{color:var(--ok)}.hln .t small.cm{color:var(--fg)}
+.hln .x{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hpie{margin:4px 0 0}
+@media (max-width:500px){.hln{font-size:14px;gap:8px}.hln .q{min-width:54px}.hln .x{white-space:normal;text-align:right;max-width:34%}}
