@@ -910,3 +910,17 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .hln .x{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .hpie{margin:4px 0 0}
 @media (max-width:500px){.hln{font-size:14px;gap:8px}.hln .q{min-width:54px}.hln .x{white-space:normal;text-align:right;max-width:34%}}
+/* RPE cerca del ejercicio, en una etiqueta de color (como la opción B) */
+.rpe{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--card2);color:var(--fg);white-space:nowrap;vertical-align:1px}
+.rpe[data-n="bajo"]{background:#d9f2e3;color:#16613a}.rpe[data-n="medio"]{background:#ffe6c7;color:#7a3e00}.rpe[data-n="alto"]{background:#ffd3d3;color:#8b1a1a}
+.hln .hx{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hln.dep{align-items:center;cursor:default}.hln.dep .q{align-self:baseline}
+.hln.dep .chk{flex:none}.hln.dep.hecha .t{opacity:.6}
+.hcm{flex:none;border:0;background:none;font-size:16px;opacity:.55;cursor:pointer;padding:4px}.hcm:hover{opacity:1}
+.hln .com{display:block;width:100%;margin-top:6px}
+.hvid{display:block;font-size:12.5px;padding:0;margin-top:2px}
+/* Fuerza del deportista con la misma línea de tiempo: cada bloque es un punto y su nombre en mayúsculas */
+.tgym .tb{position:relative;margin:0;padding:12px 0 10px 26px;border-left:2px solid var(--line);margin-left:8px}
+.tgym .tb:last-child{border-color:transparent}
+.tgym .tb:before{content:"";position:absolute;left:-9px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--amb)}
+.tgym .tbn{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}

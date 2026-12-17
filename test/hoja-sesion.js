@@ -24,5 +24,16 @@ const fs = require('fs'), all = JSON.parse(fs.readFileSync(__dirname + '/../docs
       console.log('carrera: campos', await p.$$eval('dialog.edt [data-tk]', l => l.map(x => x.dataset.tk).join(',')));
     }
   }
+  // Vista del deportista: misma hoja con check y comentario por línea
+  for (const [f, n] of [['2026-12-21', 'hoja-dep-carrera'], ['2026-12-23', 'hoja-dep-fuerza']]) {
+    const p = await b.newPage({ viewport: { width: 400, height: 860 } }); p.on('pageerror', e => errs.push(e.message)); await p.route('https://**', r => r.abort());
+    await p.clock.install({ time: new Date(f + 'T10:00:00') });
+    await p.addInitScript(() => { localStorage.setItem('abs2-auth', JSON.stringify({ modo: 'dep', id: 'd1', pin: '1234' })); localStorage.setItem('abs2-noinst', 'true'); });
+    await p.goto('http://localhost:8791/'); await p.waitForTimeout(1500);
+    const sec = p.locator('.hoja, .tgym').first();
+    console.log(n, 'hoja', await p.locator('.hoja').count(), 'tgym', await p.locator('.tgym').count(), 'líneas', await p.locator('.hln.dep').count(), 'rpe', await p.locator('.rpe').count());
+    if (f === '2026-12-21') { await p.locator('.hln.dep .chk').first().click(); await p.waitForTimeout(300); console.log('marcada:', await p.locator('.hln.dep.hecha').count()); }
+    await sec.screenshot({ path: `${OUT}/${n}.png` });
+  }
   console.log('errores', errs); await b.close(); srv.close(); process.exit(0);
 })();

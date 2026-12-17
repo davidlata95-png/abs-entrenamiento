@@ -1892,6 +1892,22 @@ function editSesion(s, nueva, enPlan) {
    Un bloque por columna con sus ejercicios; todo se cambia ahí mismo y se guarda solo, sin pasar por «Editar». */
 /* Sesión como hoja (opción C, 17 dic 2026): línea de tiempo vertical; cada bloque es un punto con su nombre y series,
    y debajo cada ejercicio en una línea «series×reps  ejercicio  RPE · descanso». Tocar una línea la edita ahí mismo. */
+const rpePill = v => { if (!v) return ''; const t = String(v).trim(), n = parseFloat(t.replace(/^\D+/, '')); return ` <span class="rpe" data-n="${isNaN(n) ? '' : n >= 8 ? 'alto' : n >= 6 ? 'medio' : 'bajo'}">${/^\d/.test(t) ? 'RPE ' : ''}${esc(t)}</span>`; };
+// Lo mismo para el deportista (carrera, Hyrox, ergos…): cada línea con su check y, al tocar 💬, su comentario
+function hojaDep(s, r) {
+  const c = DEP[s.deporte]?.c || 'var(--accent)';
+  return `<div class="card hoja" style="--c:${c}">${(s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
+    const nS = +b.series || 0;
+    return `<div class="hst"><h3>${esc(b.nombre || 'Bloque ' + (bi + 1))}${nS ? `<em>${nS} ${b.circuito ? (nS === 1 ? 'vuelta' : 'vueltas') : (nS === 1 ? 'serie' : 'series')}${b.circuito ? ' · seguidos' : ''}</em>` : ''}</h3>
+      ${b.items.map((it, ii) => {
+        const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
+        const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · '), k = `${s.id}|${bi}|${ii}`, com = r.coment?.[`${bi}|${ii}`] || '', ab = S.ui.hCom?.has(k);
+        const vurl = vidDe(it), v = vidId(vurl), tx = it.texto && !it.nombre ? String(it.texto) : '';
+        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : ''}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
+          <button type="button" class="hcm" data-hx="hCom|${k}" aria-label="Comentar">💬</button><button type="button" class="chk" data-hecho="${k}" aria-pressed="${!!r.hecho?.[`${bi}|${ii}`]}" aria-label="Marcar hecho">${CHECK}</button></div>`;
+      }).join('')}</div>`;
+  }).join('')}</div>`;
+}
 function hojaSesion(s, r = {}) {
   const c = DEP[s.deporte]?.c || 'var(--accent)';
   const bs = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length);
@@ -1901,11 +1917,11 @@ function hojaSesion(s, r = {}) {
     return `<div class="hst"><h3>${esc(b.nombre || 'Bloque ' + (bi + 1))}${nS ? `<em>${nS} ${b.circuito ? (nS === 1 ? 'vuelta' : 'vueltas') : (nS === 1 ? 'serie' : 'series')}${b.circuito ? ' · seguidos' : ''}${b.descV ? ' · desc. ' + esc(b.descV) + ' al acabar' : ''}</em>` : ''}</h3>
       ${b.items.map((it, ii) => {
         const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
-        const x = [it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe), it.desc].filter(Boolean).map(esc).join(' · ');
+        const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · ');
         const kg = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.kg).map(([, v]) => +String(v.kg).replace(',', '.')).filter(v => !isNaN(v));
         const hechas = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.ok).length, com = r.coment?.[bi + '|' + ii];
         const tx = it.texto && !it.nombre ? String(it.texto) : '';
-        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span><span class="x">${x}</span></div>`;
+        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span></div>`;
       }).join('')}</div>`;
   }).join('')}<p class="small muted hpie">Toca un ejercicio para cambiarlo · «Editar» para añadir o quitar bloques</p></div>`;
 }
@@ -3072,7 +3088,7 @@ function sesionDep(s) {
   (s.bloques || []).forEach((b, bi) => (b.items || []).forEach((it, ii) => { if (s.deporte === 'fuerza') { const n = nSeries(b, it); for (let k = 0; k < n; k++) { tot++; if (r.sets?.[`${bi}|${ii}|${k}`]?.ok) hech++; } } else { tot++; if (r.hecho?.[`${bi}|${ii}`]) hech++; } }));
   return `<section class="ses" style="--c:${c}" data-ses="${s.id}"><span class="meta">${g ? esc(g.nombre) + ' · ' : ''}${s.subtitulo ? esc(s.subtitulo) + ' · ' : ''}${DEP[s.deporte]?.n || ''}${s.duracion ? ` · ${s.duracion} min` : ''}${conEcos(s.deporte) && ecoDe(s) ? ' · ' + ecoTxt(ecoDe(s)) : ''}${s.rpeObj ? ` · RPE objetivo ${esc(s.rpeObj)}` : ''}</span><h2>${esc(s.titulo || DEP[s.deporte]?.n)}</h2>${s.notas ? `<p>${esc(s.notas)}</p>` : ''}
     ${tot && !esNatDoc(s) ? `<small class="muted">${hech} de ${tot} hechos</small><div class="progress"><i style="width:${tot ? hech / tot * 100 : 0}%"></i></div>` : ''}</section>
-    ${esNatDoc(s) ? natDoc(s) : s.deporte === 'fuerza' ? gymDoc(s, r, tot, hech) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''} · ${(b.items || []).length} ${(b.items || []).length === 1 ? 'ejercicio' : 'ejercicios'}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>
+    ${esNatDoc(s) ? natDoc(s) : s.deporte === 'fuerza' ? gymDoc(s, r, tot, hech) : (s.bloques || []).some(b => (b.items || []).some(it => it.nombre)) ? hojaDep(s, r) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''} · ${(b.items || []).length} ${(b.items || []).length === 1 ? 'ejercicio' : 'ejercicios'}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>
       ${b.circuito ? `<p class="circ">↻ Circuito: haz los ejercicios seguidos${b.descV ? ` y descansa ${esc(b.descV)} al acabar cada vuelta` : ''}.</p>` : ''}
       ${(b.items || []).map((it, ii) => s.deporte === 'fuerza' ? itemHarbiz(s, b, bi, ii, it, r) : itemDep(s, b, bi, ii, it, r)).join('')}</section>`).join('')}
     <section class="card list" data-fin="${s.id}"><h3>${r.rpe ? 'Sesión registrada' : 'Al terminar la sesión'}</h3>
