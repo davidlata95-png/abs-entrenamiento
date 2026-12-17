@@ -4,12 +4,12 @@
   "doc": {
    "id": "hyx-my-c23-18",
    "fecha": "2026-12-18",
-   "titulo": "Hyrox mayo · Ergos 4 On / 1 Off + farmer + workout técnico",
+   "titulo": "Hyrox mayo · Específico con fuerza",
    "subtitulo": "Hyrox mayo · Semana 0 · Transición · en grupo",
-   "deporte": "otro",
-   "duracion": "50",
+   "deporte": "fuerza",
+   "duracion": "60",
    "rpeObj": "",
-   "notas": "Semana de transición: nada al fallo. En grupo de 5 (una pareja y un trío). Ergos por turnos (2 remos, 2 SkiErg, 2 airbikes): mientras unos trabajan, los otros descansan o hacen la otra estación.",
+   "notas": "Ayer ya corriste: hoy específico con fuerza. Semana de transición: nada al fallo. En grupo de 5 (una pareja y un trío). FUERZA y FUERZA ESPECÍFICA en series alternas: la serie del compañero es tu descanso, cada uno con su carga. WORKOUT en relevo. Semáforo antes de la FUERZA: amarillo = una ronda menos y -5-10 % de carga; rojo = solo movilidad + 30 min Z2.",
    "diaTxt": "Viernes",
    "plan": {
     "id": "hyrox-mayo-27",
@@ -34,8 +34,8 @@
        "video": ""
       },
       {
-       "nombre": "Rotaciones torácicas en cuadrupedia",
-       "reps": "8/lado",
+       "nombre": "Movilidad de tobillo a pared",
+       "reps": "10/lado",
        "series": 2,
        "rpe": "",
        "desc": "",
@@ -52,8 +52,8 @@
      "tiempo": "",
      "items": [
       {
-       "nombre": "Dead bug",
-       "reps": "8/lado",
+       "nombre": "Puente de glúteo isométrico",
+       "reps": "30 s",
        "series": 2,
        "rpe": "5",
        "desc": "",
@@ -62,8 +62,8 @@
        "video": ""
       },
       {
-       "nombre": "Face pull con goma",
-       "reps": "15",
+       "nombre": "Dead bug",
+       "reps": "8/lado",
        "series": 2,
        "rpe": "5",
        "desc": "",
@@ -72,10 +72,10 @@
        "video": ""
       },
       {
-       "nombre": "Remo o SkiErg progresivo",
-       "reps": "3 min",
-       "series": 1,
-       "rpe": "5",
+       "nombre": "Pogos",
+       "reps": "10",
+       "series": 2,
+       "rpe": "6",
        "desc": "",
        "notas": "",
        "id": "i1_2",
@@ -85,65 +85,55 @@
     },
     {
      "id": "b2",
-     "nombre": "3 rondas · 3' On / 1' Off (ritmo medio, RPE 6)",
-     "series": 3,
+     "nombre": "Fuerza (4 rondas, biserie)",
+     "series": 4,
      "tiempo": "",
      "items": [
       {
-       "nombre": "SkiErg",
-       "reps": "3'",
-       "series": 3,
-       "rpe": "6",
+       "nombre": "Sentadilla frontal",
+       "reps": "5",
+       "series": 4,
+       "rpe": "7",
        "desc": "",
-       "notas": "",
+       "notas": "RIR 3, máxima velocidad al subir",
        "id": "i2_0",
        "video": ""
       },
       {
-       "nombre": "Carrera suave",
-       "reps": "3'",
-       "series": 3,
-       "rpe": "5",
-       "desc": "",
+       "nombre": "Broad jump",
+       "reps": "3",
+       "series": 4,
+       "rpe": "7",
+       "desc": "2'",
        "notas": "",
        "id": "i2_1",
-       "video": ""
-      },
-      {
-       "nombre": "Remo",
-       "reps": "3'",
-       "series": 3,
-       "rpe": "6",
-       "desc": "1'",
-       "notas": "",
-       "id": "i2_2",
        "video": ""
       }
      ]
     },
     {
      "id": "b3",
-     "nombre": "Fuerza específica (3 rondas, biserie)",
+     "nombre": "Fuerza 2 (3 rondas, biserie)",
      "series": 3,
      "tiempo": "",
      "items": [
       {
-       "nombre": "Farmer hold + farmer walk",
-       "reps": "30'' + 50 m",
+       "nombre": "Floor press con barra",
+       "reps": "6",
        "series": 3,
-       "rpe": "6",
+       "rpe": "7",
        "desc": "",
-       "notas": "2 × 24 kg, sin soltar",
+       "notas": "RIR 2",
        "id": "i3_0",
        "video": ""
       },
       {
-       "nombre": "Remo con barra (sustituye al sled pull)",
+       "nombre": "Flexión con despegue de manos",
        "reps": "8",
        "series": 3,
-       "rpe": "6",
+       "rpe": "7",
        "desc": "1'30",
-       "notas": "Técnica, peso moderado",
+       "notas": "",
        "id": "i3_1",
        "video": ""
       }
@@ -151,6 +141,44 @@
     },
     {
      "id": "b4",
+     "nombre": "Fuerza específica (3 rondas, tri-serie)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Farmer hold + farmer walk",
+       "reps": "30'' + 50 m",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "2 × 24 kg, sin soltar",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Remo con barra pesado (sustituye al sled pull)",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "",
+       "notas": "",
+       "id": "i4_1",
+       "video": ""
+      },
+      {
+       "nombre": "SkiErg máx. calorías",
+       "reps": "1'",
+       "series": 3,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "",
+       "id": "i4_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
      "nombre": "Workout · AMRAP 10' en relevo (RPE 7)",
      "series": 1,
      "tiempo": "",
@@ -162,27 +190,65 @@
        "rpe": "7",
        "desc": "",
        "notas": "",
-       "id": "i4_0",
+       "id": "i5_0",
        "video": ""
       },
       {
        "nombre": "Wall balls",
-       "reps": "10",
+       "reps": "15",
        "series": 1,
        "rpe": "7",
        "desc": "",
        "notas": "",
-       "id": "i4_1",
+       "id": "i5_1",
        "video": ""
       },
       {
-       "nombre": "Burpee broad jump",
-       "reps": "10 m",
+       "nombre": "Sandbag lunges",
+       "reps": "20 m",
        "series": 1,
        "rpe": "7",
        "desc": "",
        "notas": "Trabaja las transiciones",
-       "id": "i4_2",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b6",
+     "nombre": "Prevención · glúteo medio, hombro y gemelo",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Monster walk lateral con goma",
+       "reps": "12 pasos/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i6_0",
+       "video": ""
+      },
+      {
+       "nombre": "Rotación externa de hombro con goma",
+       "reps": "12/brazo",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "",
+       "id": "i6_1",
+       "video": ""
+      },
+      {
+       "nombre": "Elevación de gemelo a una pierna",
+       "reps": "12/pierna",
+       "series": 2,
+       "rpe": "6",
+       "desc": "",
+       "notas": "",
+       "id": "i6_2",
        "video": ""
       }
      ]
