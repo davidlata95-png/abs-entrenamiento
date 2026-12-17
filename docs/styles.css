@@ -852,3 +852,46 @@ dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color
 .tdtx{font-size:11.5px}.tdtx p{margin:0 0 3px}.tdtx ul{margin:0 0 3px;padding-left:16px}
 .tpdet .swdoc.mini{font-size:11.5px}
 .tps.tdres{flex-direction:row;flex-wrap:wrap;gap:8px 22px;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+/* Natación como gorg: tarjeta por parte, filas con etiqueta de intensidad, vueltas agrupadas y perfil de la sesión */
+.swdoc.gz{padding:0;display:flex;flex-direction:column;gap:12px;background:none}
+.gzc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#3d8bf0);border-radius:14px;padding:8px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.gzch{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:var(--card2);border-radius:10px;padding:8px 10px}
+.gzch>b{font-size:16px;font-weight:800}
+.gzn{width:24px;height:24px;border-radius:7px;background:var(--fg);color:var(--card);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.gzcm{font-size:12.5px;color:var(--muted);margin-left:auto}.gzcm>b{color:var(--hero1,#1b6f6a);font-weight:800}
+.gzt{white-space:nowrap}
+.gzr{display:grid;grid-template-columns:minmax(78px,auto) 1fr auto;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:15px}
+.gzr-r{font-weight:700;white-space:nowrap}
+.gzr-d{min-width:0;overflow-wrap:anywhere}.gzr-d small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.gzp{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid transparent}
+.gzg{border-left:3px solid var(--c,#3d8bf0);margin-left:6px;padding-left:8px;display:flex;flex-direction:column;gap:5px}
+.gzgh{display:flex;justify-content:space-between;gap:8px;background:color-mix(in srgb,var(--c,#3d8bf0) 10%,var(--card));border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:700}
+.gzp[data-z="r0"],.gzd[data-z="r0"],.gzp0 i[data-z="r0"]{background:var(--b0);color:#4b5258}
+.gzp[data-z="r1"],.gzd[data-z="r1"],.gzp0 i[data-z="r1"]{background:#fff;color:#1f2328;border-color:#c9ced3}
+.gzp[data-z="r1p"],.gzd[data-z="r1p"],.gzp0 i[data-z="r1p"]{background:var(--b1p);color:#5c1037}
+.gzp[data-z="r2"],.gzd[data-z="r2"],.gzp0 i[data-z="r2"]{background:var(--b2);color:#fff}
+.gzp[data-z="r3"],.gzd[data-z="r3"],.gzp0 i[data-z="r3"]{background:var(--b3);color:#3d1f00}
+.gzp[data-z="r3p"],.gzd[data-z="r3p"],.gzp0 i[data-z="r3p"]{background:var(--b3p);color:#fff}
+.gzp[data-z="r4"],.gzd[data-z="r4"],.gzp0 i[data-z="r4"]{background:var(--b4);color:#fff}
+.gzp[data-z="r5"],.gzd[data-z="r5"],.gzp0 i[data-z="r5"]{background:var(--b5);color:#06300f}
+.gzp[data-z="r6"],.gzd[data-z="r6"],.gzp0 i[data-z="r6"]{background:var(--b6);color:#3a2c00}
+.gzp[data-z="tec"],.gzd[data-z="tec"],.gzp0 i[data-z="tec"]{background:#8fd0c9;color:#0f3b37}
+.gzd[data-z=""],.gzp0 i[data-z=""]{background:var(--line)}
+.gzp0{display:flex;align-items:flex-end;gap:2px;height:46px;padding:4px 6px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.gzp0 i{display:block;border-radius:3px 3px 1px 1px;min-width:3px;border:0!important}
+.gzp0 i[data-z="r1"]{box-shadow:inset 0 0 0 1px #c9ced3}
+/* mini (calendario y semana) */
+.swdoc.mini.gz{gap:3px;font-size:11.5px;line-height:1.35}
+.swdoc.mini .gzp0{height:30px;padding:3px 4px;border-radius:6px;margin-bottom:2px}
+.gzh{margin:6px 0 1px;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.gzm{margin:0;display:flex;gap:5px;align-items:baseline}
+.gzd{flex:none;width:8px;height:8px;border-radius:50%;display:inline-block;transform:translateY(-1px);border:1px solid transparent}
+.gzv{padding-left:0}.gzin{padding-left:9px;display:flex;flex-direction:column;gap:2px}
+.swdoc.mini .swkm{margin:4px 0 0;font-weight:700}
+@media (max-width:500px){.gzr{font-size:14px;grid-template-columns:minmax(64px,auto) 1fr auto;gap:7px;padding:6px 8px}.gzcm{margin-left:0;width:100%}}
+.tdh .tdm{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--fg)}
+.tdgrid.sindom{grid-template-columns:repeat(6,minmax(180px,1fr));min-width:1080px}
+@media (min-width:1300px){.tdgrid.sindom{min-width:0}}
+.tpdet [data-ed]{cursor:pointer;border-radius:6px}
+.tpdet [data-ed]:hover{outline:2px solid color-mix(in srgb,var(--c) 55%,transparent);outline-offset:1px}
+dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:wrap}dialog.edt textarea{width:100%;font-size:14px}
