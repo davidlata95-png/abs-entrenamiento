@@ -30,7 +30,18 @@ const { chromium } = require('playwright'); const srv = require('./server.js')(8
     console.log(n, 'columnas', await p.locator('.tdd').count(), 'ejercicios', await p.locator('.tde').count(), 'letras', (await p.$$eval('.tdl', l => l.map(x => x.textContent))).slice(0, 6).join(','));
     
     await p.screenshot({ path: `${OUT}/${n}.png`, fullPage: true });
-    if (w > 1000) { await p.evaluate(() => verSesion(byId('sesion', 'f'))); await p.waitForTimeout(400); await p.locator('#ed .swdoc.gz').first().screenshot({ path: `${OUT}/nat-sesion.png` }); console.log('partes', await p.locator('#ed .gzc').count(), 'filas', await p.locator('#ed .gzr').count(), 'etiquetas', (await p.$$eval('#ed .gzp', l => l.map(x => x.textContent))).join(',')); }
+    if (w > 1000) {
+      // Editar una tarea desde el calendario, sin abrir la sesión
+      await p.locator('.tde[data-ed^="e|"]').nth(2).click(); await p.waitForTimeout(200);
+      await p.locator('dialog.edt [data-tk="reps"]').fill('3'); await p.locator('dialog.edt [value="ok"]').click(); await p.waitForTimeout(300);
+      console.log('fuerza editada:', await p.evaluate(() => { const it = byId('sesion', 'e').bloques[1].items[0]; return it.nombre + ' ' + it.reps; }), 'diálogo abierto de la sesión:', await p.locator('#ed[open]').count());
+      await p.locator('.gzm[data-ed^="f|"]').first().click(); await p.waitForTimeout(200);
+      await p.locator('dialog.edt [data-tk="texto"]').fill('8x200 1n 1ps al 1pul/pal A2'); await p.locator('dialog.edt [value="ok"]').click(); await p.waitForTimeout(300);
+      console.log('natación editada:', await p.evaluate(() => byId('sesion', 'f').bloques[0].items[0].texto), '| filas 8 × 200:', await p.locator('.gzm:has-text("8 × 200")').count());
+      await p.evaluate(() => { S.ui.semana = key(addDays(parseKey(S.ui.semana), 7)); renderCoach(); }); await p.waitForTimeout(300);
+      console.log('semana sin domingo: columnas', await p.locator('.tdd').count()); await p.screenshot({ path: `${OUT}/nat-sindom.png` });
+      await p.evaluate(() => { S.ui.semana = key(addDays(parseKey(S.ui.semana), -7)); renderCoach(); }); await p.waitForTimeout(300);
+      await p.evaluate(() => verSesion(byId('sesion', 'f'))); await p.waitForTimeout(400); await p.locator('#ed .swdoc.gz').first().screenshot({ path: `${OUT}/nat-sesion.png` }); console.log('partes', await p.locator('#ed .gzc').count(), 'filas', await p.locator('#ed .gzr').count(), 'etiquetas', (await p.$$eval('#ed .gzp', l => l.map(x => x.textContent))).join(',')); }
     else { await p.evaluate(() => verSesion(byId('sesion', 'f'))); await p.waitForTimeout(400); await p.locator('#ed .swdoc.gz').first().screenshot({ path: `${OUT}/nat-sesion-movil.png` }); }
   }
   console.log('resumen:', B && 'ok', 'errores', errs); await b.close(); srv.close(); process.exit(0);

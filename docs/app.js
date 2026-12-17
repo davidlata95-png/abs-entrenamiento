@@ -1166,7 +1166,8 @@ function vCalendario(m) {
   S.ui.sel = S.ui.sel || new Set();
   m.querySelectorAll('[data-s]').forEach(b => {
     if (S.ui.sel.has(b.dataset.s)) b.classList.add('sel');
-    b.onclick = e => { if (e.target.closest('[data-cp]')) { e.stopPropagation(); return copiarSes([b.dataset.s]); } if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
+    b.onclick = e => { if (e.target.closest('[data-cp]')) { e.stopPropagation(); return copiarSes([b.dataset.s]); }
+      const ed = !S.ui.selOn && e.target.closest('[data-ed]'); if (ed) { e.stopPropagation(); return editarTarea(...ed.dataset.ed.split('|')); } if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
     // Arrastrar una sesión a otro día la mueve; con Ctrl (o Alt) pulsado, la copia
     b.draggable = true;
     b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.s); e.dataTransfer.effectAllowed = 'copyMove'; b.classList.add('drag'); };
@@ -1213,6 +1214,31 @@ function preguntar(titulo, texto, ops) {
     d.onclose = () => { d.remove(); res(v); };
     d.showModal(); d.querySelector('[data-op]')?.focus();
   });
+}
+// Editar una tarea desde el calendario (sin abrir la sesión): ejercicio de fuerza o tarea escrita de natación/carrera
+function editarTarea(sid, bi, ii) {
+  const s0 = byId('sesion', sid), it0 = s0?.bloques?.[+bi]?.items?.[+ii]; if (!it0) return;
+  const b0 = s0.bloques[+bi], fz = s0.deporte === 'fuerza', txt = !fz && it0.texto !== undefined;
+  const d = document.createElement('dialog'); d.className = 'preg edt';
+  const f = (k, n, v, w, ph) => `<label class="l" style="${w ? 'flex:0 0 ' + w : 'flex:1'}">${n}<input class="f" data-tk="${k}" value="${esc(v ?? '')}" ${ph ? `placeholder="${esc(ph)}"` : ''}></label>`;
+  d.innerHTML = `<h3>${esc(s0.titulo || DEP[s0.deporte]?.n || 'Sesión')} · ${esc(b0.nombre || 'Bloque ' + (+bi + 1))}</h3>
+    <form method="dialog" class="list">${fz ? `${f('nombre', 'Ejercicio', it0.nombre)}<div class="row">${f('series', b0.circuito ? 'Vueltas' : 'Series', it0.series || b0.series, '80px')}${f('reps', 'Reps', it0.reps, '100px')}${f('carga', 'Carga', it0.carga, '100px', 'p. ej. 70 %')}${f('rpe', 'RPE', it0.rpe, '70px')}${f('desc', 'Descanso', it0.desc, '100px')}</div>${f('notas', 'Indicaciones', it0.notas)}`
+      : txt ? `<label class="l">Tarea<textarea class="f mono" data-tk="texto" rows="${Math.min(10, String(it0.texto).split('\n').length + 1)}">${esc(it0.texto)}</textarea></label>${f('dist', 'Metros', it0.dist, '120px')}`
+      : `${f('nombre', 'Tarea', it0.nombre)}${f('dist', 'Metros', it0.dist, '120px')}`}
+      <div class="pregops"><button type="submit" class="btn pri" value="ok">Guardar</button><button type="button" class="btn danger" data-tq>Quitar tarea</button><button type="submit" class="btn ghost" value="">Cancelar</button></div></form>`;
+  document.body.appendChild(d);
+  const fin = docN => { guardar([{ tipo: 'sesion', doc: docN }]); renderCoach(); };
+  d.querySelector('[data-tq]').onclick = () => { if (!confirm('¿Quitar esta tarea de la sesión?')) return; const n = clone(s0); n.bloques[+bi].items.splice(+ii, 1); d.close(); fin(n); toast('Tarea quitada'); };
+  d.onclose = () => {
+    if (d.returnValue === 'ok') {
+      const n = clone(s0), it = n.bloques[+bi].items[+ii];
+      d.querySelectorAll('[data-tk]').forEach(x => { const k = x.dataset.tk, v = x.value.trim(); if (k === 'series') { if (+v && +v !== +b0.series) it.series = +v; else delete it.series; } else it[k] = v; });
+      if (txt) delete it.filas;
+      fin(n); toast('Tarea guardada');
+    }
+    d.remove();
+  };
+  d.showModal(); d.querySelector('[data-tk]')?.focus();
 }
 /* ---------- Copiar y pegar sesiones (como en TrainingPeaks) ----------
    ⧉ en la tarjeta (o Ctrl+C con el ratón encima) la copia; «📋 Pegar» en cualquier día (o Ctrl+V con el ratón encima) la pega,
@@ -1359,14 +1385,14 @@ function tpCardDet(s, Q, hoy) {
   if (esNatDoc(s)) cuerpo = natDoc(s, true);
   else {
     let letra = 0;
-    cuerpo = (s.bloques || []).filter(b => (b.items || []).length).map(b => {
+    cuerpo = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
       const L = String.fromCharCode(65 + Math.min(letra++, 25)), varios = b.items.length > 1;
       const cab = [b.nombre, s.deporte === 'fuerza' && b.circuito ? '↻ ' + (b.series ? b.series + ' vueltas' : 'circuito') : ''].filter(Boolean).join(' · ');
       return `<div class="tdb">${cab ? `<div class="tdbh">${esc(cab)}</div>` : ''}${b.items.map((it, ii) => {
-        if (s.deporte !== 'fuerza' && it.texto) return `<div class="tdtx">${txtHTML(String(it.texto), s.deporte)}</div>`;
+        if (s.deporte !== 'fuerza' && it.texto) return `<div class="tdtx" data-ed="${s.id}|${bi}|${ii}">${txtHTML(String(it.texto), s.deporte)}</div>`;
         const v = vidId(it.video), n = nSeries(b, it);
         const x = s.deporte === 'fuerza' ? [b.circuito ? (it.reps ? it.reps + ' reps' : '') : n + (it.reps ? ' × ' + it.reps : n === 1 ? ' serie' : ' series'), it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe)].filter(Boolean).join(' · ') : [it.dist && it.dist + ' m', it.carga].filter(Boolean).join(' · ');
-        return `<div class="tde"><span class="tdl">${L}${varios ? ii + 1 : ''}</span>${v ? `<img class="tdv" src="https://i.ytimg.com/vi/${v}/default.jpg" alt="" loading="lazy">` : ''}<span class="tden"><b>${esc(it.nombre || '')}</b>${x ? `<small>${esc(x)}</small>` : ''}</span></div>`;
+        return `<div class="tde" data-ed="${s.id}|${bi}|${ii}" title="Toca para editar"><span class="tdl">${L}${varios ? ii + 1 : ''}</span>${v ? `<img class="tdv" src="https://i.ytimg.com/vi/${v}/default.jpg" alt="" loading="lazy">` : ''}<span class="tden"><b>${esc(it.nombre || '')}</b>${x ? `<small>${esc(x)}</small>` : ''}</span></div>`;
       }).join('')}</div>`;
     }).join('');
   }
@@ -1382,7 +1408,9 @@ function tpCardDet(s, Q, hoy) {
 }
 function tpSemanaDet(lun, ses, Q, o = {}) {
   const hoy = key(today()), objs = objetivosDe(Q), qk = esc(o.q || Q.k);
-  return `<div class="tpcal tpdetcal"><div class="tdgrid">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+  // El domingo no se entrena: solo sale si ese domingo hay algo
+  const kDom = key(addDays(lun, 6)), conDom = ses.some(s => s.fecha === kDom) || objs.some(x => x.fecha === kDom) || (Q.dep && actividadesDe(Q.dep.id, kDom).length);
+  return `<div class="tpcal tpdetcal"><div class="tdgrid ${conDom ? '' : 'sindom'}">${(conDom ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5]).map(i => {
     const f = addDays(lun, i), k = key(f), del = ses.filter(s => s.fecha === k), ob = objs.filter(x => x.fecha === k);
     const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1);
     return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}${(() => { const mt = del.reduce((a, s) => a + (s.deporte === 'natacion' ? ecoDe(s)?.metros || 0 : 0), 0); return mt ? `<em class="tdm">${fmtDist(mt)}</em>` : ''; })()}</div>
@@ -1391,7 +1419,7 @@ function tpSemanaDet(lun, ses, Q, o = {}) {
       ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${qk}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${qk}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
   }).join('')}</div></div>
     ${tpResumen(ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(addDays(lun, 6))), Q, hoy).replace('class="tps', 'class="tps tdres')}
-    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Toca una sesión para verla o editarla · Arrastra para moverla (con Ctrl, para copiarla)</p>`;
+    <p class="small muted tpley"><i class="ok"></i>Hecho <i class="medio"></i>A medias <i class="no"></i>No hecho <i class="mas"></i>Más de lo previsto · Toca un ejercicio o una serie para editarlo ahí mismo, o el título para abrir la sesión · Arrastra para moverla (con Ctrl, para copiarla)</p>`;
 }
 // Barra de acciones para varias sesiones seleccionadas (mover, copiar o borrar de golpe)
 function barraSel() {
@@ -2995,19 +3023,20 @@ function natDoc(s, mini) {
   };
   const pill = z => z ? `<b class="gzp" data-z="${z}">${z === 'tec' ? 'Téc' : esc(NOMZ[z] || '')}</b>` : '<span></span>';
   const dot = z => `<i class="gzd" data-z="${z || ''}"></i>`;
+  const edA = f => mini && s.id && f.k ? ` data-ed="${s.id}|${f.k}"` : '';
   const filaHTML = f => mini
-    ? `<p class="gzm">${dot(f.z)}<span><b>${esc(repM(f.rep))}</b> ${ln(f.txt || '')}${(f.det || []).length ? ' · ' + f.det.map(ln).join(' · ') : ''}</span></p>`
+    ? `<p class="gzm"${edA(f)}>${dot(f.z)}<span><b>${esc(repM(f.rep))}</b> ${ln(f.txt || '')}${(f.det || []).length ? ' · ' + f.det.map(ln).join(' · ') : ''}</span></p>`
     : `<div class="gzr"><span class="gzr-r">${esc(repM(f.rep))}</span><span class="gzr-d">${f.txt ? ln(f.txt) : ''}${(f.det || []).length ? `<small>${f.det.map(ln).join('<br>')}</small>` : ''}</span>${pill(f.z)}</div>`;
   const piezaHTML = p => p.tipo === 'serie' ? filaHTML(p) : mini
-    ? `<p class="gzm gzv"><b>${p.n} ×</b>${p.txt ? ' ' + ln(p.txt) : ''}</p><div class="gzin">${p.filas.map(filaHTML).join('')}</div>`
+    ? `<p class="gzm gzv"${edA(p)}><b>${p.n} ×</b>${p.txt ? ' ' + ln(p.txt) : ''}</p><div class="gzin">${p.filas.map(filaHTML).join('')}</div>`
     : `<div class="gzg"><div class="gzgh"><span>${p.n} ×${p.vuelta ? ' · ' + fmtM(p.vuelta) + ' por vuelta' : ''}${p.txt ? ' · ' + ln(p.txt) : ''}</span><b>${fmtM(p.m)}</b></div>${p.filas.map(filaHTML).join('')}</div>`;
   // Metros por intensidad de una lista de piezas (las vueltas cuentan n veces)
   const porZona = ps => { const o = {}; ps.forEach(p => (p.tipo === 'serie' ? [[p, 1]] : p.filas.map(f => [f, p.n])).forEach(([f, k]) => { if (f.m) o[f.z || ''] = (o[f.z || ''] || 0) + f.m * k; })); return o; };
   const zonasTxt = o => ['tec', ...ORD].filter(z => o[z]).sort((a, b) => o[b] - o[a]).map(z => `<span class="gzt" data-z="${z}">${z === 'tec' ? 'Téc' : esc(NOMZ[z])} ${fmtM(o[z])}</span>`).join(' · ');
   const perfil = ps => { const bs = []; ps.forEach(p => (p.tipo === 'serie' ? [p] : Array.from({ length: Math.min(p.n, 4) }, () => p.filas).flat()).forEach(f => bs.push(f))); const tot = bs.reduce((a, f) => a + (f.m || 0), 0); if (!tot || bs.length < 2) return ''; return `<div class="gzp0" aria-hidden="true">${bs.map(f => { const i = f.z === 'tec' ? 2 : Math.max(0, ORD.indexOf(f.z)); return `<i data-z="${f.z || ''}" style="flex:${Math.max(f.m || 25, 25)} 1 0;height:${18 + i * 10}%"></i>`; }).join('')}</div>`; };
-  const secs = (s.bloques || []).filter(b => (b.items || []).length).map(b => {
+  const secs = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
     const nom = SEC_ES.reduce((t, [re, es]) => t.replace(re, es), b.nombre || ''), mm = nom.match(/\s*·\s*([\d.,]+)\s*m\s*$/);
-    const ps = (b.items || []).flatMap(it => it.texto ? tareas(it).map(pieza) : [{ tipo: 'serie', rep: it.dist ? String(it.dist) : '', txt: quitarZ(it.nombre || ''), z: zonaTxt(it.nombre || ''), m: +it.dist || 0 }]);
+    const ps = (b.items || []).flatMap((it, ii) => (it.texto ? tareas(it).map(pieza) : [{ tipo: 'serie', rep: it.dist ? String(it.dist) : '', txt: quitarZ(it.nombre || ''), z: zonaTxt(it.nombre || ''), m: +it.dist || 0 }]).map(p => { p.k = bi + '|' + ii; (p.filas || []).forEach(f => { f.k = p.k; }); return p; }));
     const mb = mm ? numM(mm[1]) : (b.items || []).reduce((x, it) => x + (+it.dist || 0), 0) || ps.reduce((a, p) => a + (p.m || 0), 0);
     return { nom: mm ? nom.slice(0, mm.index) : nom, mb, ps, tiempo: b.tiempo };
   });
