@@ -1247,9 +1247,9 @@ function preguntar(titulo, texto, ops) {
   });
 }
 // Editar una tarea desde el calendario (sin abrir la sesión): ejercicio de fuerza o tarea escrita de natación/carrera
-function editarTarea(sid, bi, ii) {
+function editarTarea(sid, bi, ii, despues) {
   const s0 = byId('sesion', sid), it0 = s0?.bloques?.[+bi]?.items?.[+ii]; if (!it0) return;
-  const b0 = s0.bloques[+bi], fz = s0.deporte === 'fuerza', txt = !fz && it0.texto !== undefined;
+  const b0 = s0.bloques[+bi], fz = s0.deporte === 'fuerza' || (it0.texto === undefined && ('reps' in it0 || 'series' in it0)), txt = !fz && it0.texto !== undefined;
   const d = document.createElement('dialog'); d.className = 'preg edt';
   const f = (k, n, v, w, ph) => `<label class="l" style="${w ? 'flex:0 0 ' + w : 'flex:1'}">${n}<input class="f" data-tk="${k}" value="${esc(v ?? '')}" ${ph ? `placeholder="${esc(ph)}"` : ''}></label>`;
   d.innerHTML = `<h3>${esc(s0.titulo || DEP[s0.deporte]?.n || 'Sesión')} · ${esc(b0.nombre || 'Bloque ' + (+bi + 1))}</h3>
@@ -1258,7 +1258,7 @@ function editarTarea(sid, bi, ii) {
       : `${f('nombre', 'Tarea', it0.nombre)}${f('dist', 'Metros', it0.dist, '120px')}`}
       <div class="pregops"><button type="submit" class="btn pri" value="ok">Guardar</button><button type="button" class="btn danger" data-tq>Quitar tarea</button><button type="submit" class="btn ghost" value="">Cancelar</button></div></form>`;
   document.body.appendChild(d);
-  const fin = docN => { guardar([{ tipo: 'sesion', doc: docN }]); renderCoach(); };
+  const fin = docN => { guardar([{ tipo: 'sesion', doc: docN }]); renderCoach(); if (despues) despues(docN); };
   d.querySelector('[data-tq]').onclick = () => { if (!confirm('¿Quitar esta tarea de la sesión?')) return; const n = clone(s0); n.bloques[+bi].items.splice(+ii, 1); d.close(); fin(n); toast('Tarea quitada'); };
   d.onclose = () => {
     if (d.returnValue === 'ok') {
@@ -1386,17 +1386,19 @@ function tpResumen(lista, Q, hoy) {
     ${eP ? fila('ECOs', d ? eH : eP, d ? 'de ' + eP : undefined) : ''}
     ${uaT ? fila('Carga', uaT + ' UA') : ''}</div>`;
 }
+// El domingo no se entrena: no sale en el calendario. Si alguna sesión cae en domingo, sale como aviso en el sábado.
+const domAviso = (ses, kSab) => { const kD = key(addDays(parseKey(kSab), 1)), l = ses.filter(s => s.fecha === kD); return l.length ? `<div class="domav">Domingo: ${l.map(s => `<button type="button" class="lnk" data-s="${s.id}">${esc(s.titulo || DEP[s.deporte]?.n || 'Sesión')}</button>`).join(' · ')}</div>` : ''; };
 function tpSemanas(lun, ses, Q, o = {}) {
   const hoy = key(today()), sems = [-1, 0, 1, 2].map(n => addDays(lun, 7 * n)), objs = objetivosDe(Q);
-  return `<div class="tpcal ${o.sinRes ? 'sinres' : ''}"><div class="tpgrid"><div class="tphd">${DIAS.map(x => `<span>${x}</span>`).join('')}${o.sinRes ? '' : '<span>Resumen</span>'}</div>
+  return `<div class="tpcal ${o.sinRes ? 'sinres' : ''}"><div class="tpgrid"><div class="tphd">${DIAS.slice(0, 6).map(x => `<span>${x}</span>`).join('')}${o.sinRes ? '' : '<span>Resumen</span>'}</div>
     ${sems.map(l0 => {
       const k0 = key(l0), k6 = key(addDays(l0, 6)), lista = ses.filter(s => s.fecha >= k0 && s.fecha <= k6);
-      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) && (o.n || 1) === 1 ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(i => {
+      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) && (o.n || 1) === 1 ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
         const f = addDays(l0, i), k = key(f), del = ses.filter(s => s.fecha === k);
         const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1), ob = objs.filter(o => o.fecha === k);
         return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${esc(o.q || Q.k)}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
           ${ob.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
-          ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+          ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}${i === 5 ? domAviso(ses, k) : ''}
           ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${esc(o.q || Q.k)}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${esc(o.q || Q.k)}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
       }).join('')}${o.sinRes ? '' : tpResumen(lista, Q, hoy)}</div>`;
     }).join('')}</div></div>
@@ -1439,14 +1441,12 @@ function tpCardDet(s, Q, hoy) {
 }
 function tpSemanaDet(lun, ses, Q, o = {}) {
   const hoy = key(today()), objs = objetivosDe(Q), qk = esc(o.q || Q.k);
-  // El domingo no se entrena: solo sale si ese domingo hay algo
-  const kDom = key(addDays(lun, 6)), conDom = ses.some(s => s.fecha === kDom) || objs.some(x => x.fecha === kDom) || (Q.dep && actividadesDe(Q.dep.id, kDom).length);
-  return `<div class="tpcal tpdetcal"><div class="tdgrid ${conDom ? '' : 'sindom'}">${(conDom ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5]).map(i => {
+  return `<div class="tpcal tpdetcal"><div class="tdgrid sindom">${[0, 1, 2, 3, 4, 5].map(i => {
     const f = addDays(lun, i), k = key(f), del = ses.filter(s => s.fecha === k), ob = objs.filter(x => x.fecha === k);
     const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1);
     return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}${(() => { const mt = del.reduce((a, s) => a + (s.deporte === 'natacion' ? ecoDe(s)?.metros || 0 : 0), 0); return mt ? `<em class="tdm">${fmtDist(mt)}</em>` : ''; })()}</div>
       ${ob.map(x => `<div class="objd">🏁 ${esc(x.titulo || 'Objetivo')}</div>`).join('')}
-      ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+      ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}${i === 5 ? domAviso(ses, k) : ''}
       ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${qk}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${qk}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
   }).join('')}</div></div>
     ${tpResumen(ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(addDays(lun, 6))), Q, hoy).replace('class="tps', 'class="tps tdres')}
@@ -1921,6 +1921,41 @@ function editSesion(s, nueva, enPlan) {
 // cada persona (kilos por serie, series hechas, comentarios, RPE) y lo que ha llegado de Strava ese día.
 /* ---------- Sesión de fuerza en columnas (entrenador) ----------
    Un bloque por columna con sus ejercicios; todo se cambia ahí mismo y se guarda solo, sin pasar por «Editar». */
+/* Sesión como hoja (opción C, 17 dic 2026): línea de tiempo vertical; cada bloque es un punto con su nombre y series,
+   y debajo cada ejercicio en una línea «series×reps  ejercicio  RPE · descanso». Tocar una línea la edita ahí mismo. */
+const rpePill = v => { if (!v) return ''; const t = String(v).trim(), n = parseFloat(t.replace(/^\D+/, '')); return ` <span class="rpe" data-n="${isNaN(n) ? '' : n >= 8 ? 'alto' : n >= 6 ? 'medio' : 'bajo'}">${/^\d/.test(t) ? 'RPE ' : ''}${esc(t)}</span>`; };
+// Lo mismo para el deportista (carrera, Hyrox, ergos…): cada línea con su check y, al tocar 💬, su comentario
+function hojaDep(s, r) {
+  const c = DEP[s.deporte]?.c || 'var(--accent)';
+  return `<div class="card hoja" style="--c:${c}">${(s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
+    const nS = +b.series || 0;
+    return `<div class="hst"><h3>${esc(b.nombre || 'Bloque ' + (bi + 1))}${nS ? `<em>${nS} ${b.circuito ? (nS === 1 ? 'vuelta' : 'vueltas') : (nS === 1 ? 'serie' : 'series')}${b.circuito ? ' · seguidos' : ''}</em>` : ''}</h3>
+      ${b.items.map((it, ii) => {
+        const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
+        const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · '), k = `${s.id}|${bi}|${ii}`, com = r.coment?.[`${bi}|${ii}`] || '', ab = S.ui.hCom?.has(k);
+        const vurl = vidDe(it), v = vidId(vurl), tx = it.texto && !it.nombre ? String(it.texto) : '';
+        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : ''}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
+          <button type="button" class="hcm" data-hx="hCom|${k}" aria-label="Comentar">💬</button><button type="button" class="chk" data-hecho="${k}" aria-pressed="${!!r.hecho?.[`${bi}|${ii}`]}" aria-label="Marcar hecho">${CHECK}</button></div>`;
+      }).join('')}</div>`;
+  }).join('')}</div>`;
+}
+function hojaSesion(s, r = {}) {
+  const c = DEP[s.deporte]?.c || 'var(--accent)';
+  const bs = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length);
+  if (!bs.length) return '<div class="card"><p class="muted" style="margin:0">Esta sesión no tiene ejercicios. Pulsa «Editar» para añadirlos.</p></div>';
+  return `<div class="card hoja" style="--c:${c}">${bs.map(([b, bi]) => {
+    const nS = +b.series || 0;
+    return `<div class="hst"><h3>${esc(b.nombre || 'Bloque ' + (bi + 1))}${nS ? `<em>${nS} ${b.circuito ? (nS === 1 ? 'vuelta' : 'vueltas') : (nS === 1 ? 'serie' : 'series')}${b.circuito ? ' · seguidos' : ''}${b.descV ? ' · desc. ' + esc(b.descV) + ' al acabar' : ''}</em>` : ''}</h3>
+      ${b.items.map((it, ii) => {
+        const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
+        const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · ');
+        const kg = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.kg).map(([, v]) => +String(v.kg).replace(',', '.')).filter(v => !isNaN(v));
+        const hechas = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.ok).length, com = r.coment?.[bi + '|' + ii];
+        const tx = it.texto && !it.nombre ? String(it.texto) : '';
+        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span></div>`;
+      }).join('')}</div>`;
+  }).join('')}<p class="small muted hpie">Toca un ejercicio para cambiarlo · «Editar» para añadir o quitar bloques</p></div>`;
+}
 function bloquesEdit(s, r, sel) {
   const c = DEP[s.deporte]?.c, inp = (attr, v, ph, cls = '') => `<input class="bin ${cls}" ${attr} value="${esc(v ?? '')}" placeholder="${ph}" autocomplete="off">`;
   const area = (attr, v, ph, cls = '') => `<textarea class="bin ${cls}" rows="1" ${attr} placeholder="${ph}">${esc(v ?? '')}</textarea>`;
@@ -2005,7 +2040,7 @@ function verSesion(s, quienId) {
       ${s.notas ? `<p class="small" style="margin:0;white-space:pre-wrap">${esc(s.notas)}</p>` : ''}
       ${gente.length > 1 ? `<div class="chips">${gente.map(d => `<button type="button" class="chip" data-vq="${d.id}" aria-pressed="${d === sel}">${conAlgo(regDep(d)) ? '<i style="--c:var(--ok)"></i>' : ''}${esc(d.nombre)}</button>`).join('')}</div>` : ''}
     </div>
-    ${bloquesFuerza ? bloquesEdit(s, r, sel) : ''}
+    ${bloquesFuerza ? hojaSesion(s, r) : ''}
     ${sel ? `<div class="vres card"><div class="row"><div class="avatar">${esc(ini(sel.nombre))}</div><b class="grow">${esc(sel.nombre)}</b>
       ${r.rpe !== undefined && r.rpe !== '' ? `<span class="kv"><small>RPE</small><b>${esc(r.rpe)}</b></span><span class="kv"><small>Min</small><b>${esc(r.minutos || '—')}</b></span><span class="kv"><small>Carga</small><b>${ua(r)} UA</b></span>` : '<small class="muted">Aún no ha registrado esta sesión</small>'}</div>
       ${r.nota ? `<p class="bubble">${esc(r.nota)}</p>` : ''}
@@ -2029,7 +2064,7 @@ function verSesion(s, quienId) {
         return `<details class="exd"><summary><span class="exn">${esc(it.nombre || '')}</span><span class="exc">${x.map(esc).join(' · ')}</span>${com ? `<span class="exm on" aria-label="Tiene comentario">${ICO_H.nota}</span>` : ''}</summary>${art}</details>`;
       }).join('')}</section>`).join('')}`;
   abrirEd(s.titulo || DEP[s.deporte]?.n || 'Sesión', html, () => { setTimeout(() => editSesion(s), 0); }, 'Editar');
-  if (bloquesFuerza) { $('#edBody').classList.add('ancho'); enlazarBloquesEdit(s, sel); }
+  if (bloquesFuerza) document.querySelectorAll('#edBody [data-ed]').forEach(x => x.onclick = () => editarTarea(...x.dataset.ed.split('|'), n => verSesion(n, sel?.id)));
   document.querySelectorAll('[data-vq]').forEach(b => b.onclick = () => verSesion(s, b.dataset.vq));
   document.querySelectorAll('#edBody [data-vtec]').forEach(b => b.onclick = e => { e.preventDefault(); verVideoTec(b.dataset.vtec); });
   if (sel) marcarVisto(hilo(s, sel, regDep(sel)).map(m => m.k));
@@ -3084,7 +3119,7 @@ function sesionDep(s) {
   (s.bloques || []).forEach((b, bi) => (b.items || []).forEach((it, ii) => { if (s.deporte === 'fuerza') { const n = nSeries(b, it); for (let k = 0; k < n; k++) { tot++; if (r.sets?.[`${bi}|${ii}|${k}`]?.ok) hech++; } } else { tot++; if (r.hecho?.[`${bi}|${ii}`]) hech++; } }));
   return `<section class="ses" style="--c:${c}" data-ses="${s.id}"><span class="meta">${g ? esc(g.nombre) + ' · ' : ''}${s.subtitulo ? esc(s.subtitulo) + ' · ' : ''}${DEP[s.deporte]?.n || ''}${s.duracion ? ` · ${s.duracion} min` : ''}${conEcos(s.deporte) && ecoDe(s) ? ' · ' + ecoTxt(ecoDe(s)) : ''}${s.rpeObj ? ` · RPE objetivo ${esc(s.rpeObj)}` : ''}</span><h2>${esc(s.titulo || DEP[s.deporte]?.n)}</h2>${s.notas ? `<p>${esc(s.notas)}</p>` : ''}
     ${tot && !esNatDoc(s) ? `<small class="muted">${hech} de ${tot} hechos</small><div class="progress"><i style="width:${tot ? hech / tot * 100 : 0}%"></i></div>` : ''}</section>
-    ${esNatDoc(s) ? natDoc(s) : s.deporte === 'fuerza' ? gymDoc(s, r, tot, hech) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''} · ${(b.items || []).length} ${(b.items || []).length === 1 ? 'ejercicio' : 'ejercicios'}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>
+    ${esNatDoc(s) ? natDoc(s) : s.deporte === 'fuerza' ? gymDoc(s, r, tot, hech) : (s.bloques || []).some(b => (b.items || []).some(it => it.nombre)) ? hojaDep(s, r) : (s.bloques || []).map((b, bi) => `<section class="block" style="--c:${c}"><div class="bh"><i></i>${esc(b.nombre || 'Bloque ' + (bi + 1))}${b.series && s.deporte === 'fuerza' ? ` · ${b.series} ${b.circuito ? 'vueltas' : 'series'}` : ''} · ${(b.items || []).length} ${(b.items || []).length === 1 ? 'ejercicio' : 'ejercicios'}${b.tiempo ? `<em>${esc(b.tiempo)}</em>` : ''}</div>
       ${b.circuito ? `<p class="circ">↻ Circuito: haz los ejercicios seguidos${b.descV ? ` y descansa ${esc(b.descV)} al acabar cada vuelta` : ''}.</p>` : ''}
       ${(b.items || []).map((it, ii) => s.deporte === 'fuerza' ? itemHarbiz(s, b, bi, ii, it, r) : itemDep(s, b, bi, ii, it, r)).join('')}</section>`).join('')}
     <section class="card list" data-fin="${s.id}"><h3>${r.rpe ? 'Sesión registrada' : 'Al terminar la sesión'}</h3>

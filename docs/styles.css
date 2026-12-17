@@ -700,7 +700,7 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 /* ---------- Calendario por semanas (estilo TrainingPeaks) ---------- */
 .tpcal{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh)}
 .tpgrid{min-width:1060px;display:flex;flex-direction:column}
-.tphd,.tpw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 150px}
+.tphd,.tpw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 150px}
 .tphd{position:sticky;top:0;z-index:2;background:var(--card2);border-bottom:1px solid var(--line)}
 .tphd span{padding:7px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tpw{border-bottom:1px solid var(--line)}.tpw:last-child{border-bottom:0}
@@ -744,7 +744,7 @@ tr.mal td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .tpbarra .icon{width:34px;height:34px;font-size:20px}
 .tprango{display:flex;flex-direction:column;line-height:1.2;margin-left:4px}.tprango small{color:var(--muted);font-size:12px}
 .caldos{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.tpcal.sinres .tphd,.tpcal.sinres .tpw{grid-template-columns:repeat(7,minmax(0,1fr))}
+.tpcal.sinres .tphd,.tpcal.sinres .tpw{grid-template-columns:repeat(6,minmax(0,1fr))}
 .caldos .tpgrid{min-width:0}
 .caldos .tpc{font-size:10.5px;padding:5px 5px 8px}
 .caldos .tphd span{padding:6px 5px;font-size:10px}
@@ -895,3 +895,32 @@ dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color
 .tpdet [data-ed]{cursor:pointer;border-radius:6px}
 .tpdet [data-ed]:hover{outline:2px solid color-mix(in srgb,var(--c) 55%,transparent);outline-offset:1px}
 dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:wrap}dialog.edt textarea{width:100%;font-size:14px}
+.domav{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:7px;padding:4px 6px}.domav .lnk{font-size:11px;padding:0}
+/* Sesión como hoja (opción C): línea de tiempo vertical */
+.hoja{padding:6px 16px 10px}
+.hst{position:relative;padding:10px 0 12px 26px;border-left:2px solid var(--line);margin-left:8px}
+.hst:last-of-type{border-color:transparent}
+.hst:before{content:"";position:absolute;left:-9px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
+.hst h3{margin:0 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.hst h3 em{font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;margin-left:7px;color:var(--faint,#8a9592)}
+.hln{display:flex;align-items:baseline;gap:10px;padding:5px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;font-size:15px}
+.hln:hover{background:var(--card2)}
+.hln .q{font-weight:800;min-width:64px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hln .t{flex:1;min-width:0;overflow-wrap:anywhere}.hln .t small{display:block;font-size:12.5px;color:var(--muted)}.hln .t small.ok{color:var(--ok)}.hln .t small.cm{color:var(--fg)}
+.hln .x{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hpie{margin:4px 0 0}
+@media (max-width:500px){.hln{font-size:14px;gap:8px}.hln .q{min-width:54px}.hln .x{white-space:normal;text-align:right;max-width:34%}}
+/* RPE cerca del ejercicio, en una etiqueta de color (como la opción B) */
+.rpe{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--card2);color:var(--fg);white-space:nowrap;vertical-align:1px}
+.rpe[data-n="bajo"]{background:#d9f2e3;color:#16613a}.rpe[data-n="medio"]{background:#ffe6c7;color:#7a3e00}.rpe[data-n="alto"]{background:#ffd3d3;color:#8b1a1a}
+.hln .hx{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hln.dep{align-items:center;cursor:default}.hln.dep .q{align-self:baseline}
+.hln.dep .chk{flex:none}.hln.dep.hecha .t{opacity:.6}
+.hcm{flex:none;border:0;background:none;font-size:16px;opacity:.55;cursor:pointer;padding:4px}.hcm:hover{opacity:1}
+.hln .com{display:block;width:100%;margin-top:6px}
+.hvid{display:block;font-size:12.5px;padding:0;margin-top:2px}
+/* Fuerza del deportista con la misma línea de tiempo: cada bloque es un punto y su nombre en mayúsculas */
+.tgym .tb{position:relative;margin:0;padding:12px 0 10px 26px;border-left:2px solid var(--line);margin-left:8px}
+.tgym .tb:last-child{border-color:transparent}
+.tgym .tb:before{content:"";position:absolute;left:-9px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--amb)}
+.tgym .tbn{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
