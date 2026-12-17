@@ -1385,7 +1385,7 @@ function tpSemanaDet(lun, ses, Q, o = {}) {
   return `<div class="tpcal tpdetcal"><div class="tdgrid">${[0, 1, 2, 3, 4, 5, 6].map(i => {
     const f = addDays(lun, i), k = key(f), del = ses.filter(s => s.fecha === k), ob = objs.filter(x => x.fecha === k);
     const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1);
-    return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}</div>
+    return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}${(() => { const mt = del.reduce((a, s) => a + (s.deporte === 'natacion' ? ecoDe(s)?.metros || 0 : 0), 0); return mt ? `<em class="tdm">${fmtDist(mt)}</em>` : ''; })()}</div>
       ${ob.map(x => `<div class="objd">🏁 ${esc(x.titulo || 'Objetivo')}</div>`).join('')}
       ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
       ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${qk}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${qk}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
@@ -2968,16 +2968,55 @@ function natDoc(s, mini) {
   };
   // Propuesta A: repeticiones en columna a la izquierda; qué se nada, intervalo e intensidad a la derecha; detalles sangrados debajo
   const REP_RE = /^(\d+\s*[x×]\s*\d+(?:\s*[x×]\s*\d+)*|\d+\s*[x×](?=\s*[(\[]|\s*$|\s*:)|\d{2,4}(?=\D|$))\s*:?\s*(.*)$/i;
-  const fila = t0 => {
-    const t = abrir(t0), mm = glosa(t.tit).match(REP_RE);
-    let rep = mm ? mm[1].replace(/\s*[x×]\s*/g, ' × ').trim() : '', resto = mm ? mm[2] : t.tit;
-    if (/^\(.*\)$/.test(resto.trim())) resto = resto.trim().slice(1, -1);
-    if (mini) return `<p class="swres"><b>${esc(rep)}</b> ${ln(resto)}</p>${t.det.map(d => `<p class="swres swin">${ln(d.x)}</p>`).join('')}`;
-    return `<div class="swa"><span class="swa-r">${esc(rep)}</span><div class="swa-d"><p>${resto ? ln(resto) : ''}</p>${t.det.length ? `<div class="swa-x">${t.det.map(d => `<p>${ln(d.x)}</p>`).join('')}</div>` : ''}</div></div>`;
+  /* Presentación como gorg: cada parte en su tarjeta numerada con metros por intensidad; cada serie en su fila
+     (repeticiones · qué se nada · etiqueta de la intensidad en su color); las vueltas («2 ×») agrupan sus series.
+     En el calendario (mini): parte en mayúsculas y cada serie con un punto del color de su intensidad. Arriba, el perfil
+     de la sesión: una barra por serie, ancha según los metros y alta según la intensidad. */
+  const ORD = ZONAS_NAT.map(([k]) => k), NOMZ = Object.fromEntries(ZONAS_NAT);
+  const zonaTxt = x => { const g = glosa(x); let k = zonaNat(' ' + g); if (!k) { INT_RE.lastIndex = 0; g.replace(INT_RE, (mm, a, zn, rz, kw) => { if (!k && kw) k = zonaSin(kw) || ''; return mm; }); } if (!k && /t[eé]cnica|\bTEC\b|drill/i.test(g)) k = 'tec'; return k; };
+  const quitarZ = x => { const y = quitarZ0(x); return /[a-záéíóúñ]{3}/i.test(y.replace(/@\S*/g, '')) ? y : glosa(x).trim(); };
+  const quitarZ0 = x => glosa(x).replace(/(^|[\s(,;·-])(suave|a[123]|pae|r400|r200|r100|fuerte|R\s?[0-6](?:\s?\+|p\b)?)(?![a-z0-9áéíóúñ])(\s*\d{2,3}\s*-\s*\d{2,3}\s*%)?/gi, '$1').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([,.;:)])/g, '$1').replace(/^[\s,;:·-]+|[\s,;:·-]+$/g, '');
+  const metrosRep = rep => { const ns = String(rep).split('×').map(x => parseInt(x, 10)).filter(n => !isNaN(n)); return ns.length > 1 ? ns.reduce((a, b) => a * b, 1) : ns[0] >= 25 ? ns[0] : 0; };
+  const fmtM = n => n ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m' : '';
+  const repM = rep => rep && !/×\s*$/.test(rep) && !/\bm$/.test(rep) ? rep + ' m' : rep;
+  const partirRep = x => { const mm = glosa(x).match(REP_RE); let rep = mm ? mm[1].replace(/\s*[x×]\s*/g, ' × ').trim() : '', resto = mm ? mm[2] : glosa(x); if (/^\(.*\)$/.test(resto.trim())) resto = resto.trim().slice(1, -1); return { rep, resto }; };
+  // Una tarea → { tipo: 'serie' | 'grupo', … } con sus metros y su intensidad
+  const pieza = t0 => {
+    const t = abrir(t0), { rep, resto } = partirRep(t.tit);
+    const nV = (t.tit.match(/^(\d+)\s*(?:[x×]|rounds?|rondas?|veces|vueltas)\s*[:(\[]?\s*$/i) || t.tit.match(/^(\d+)\s*[x×]\s*[(\[]/) || [])[1];
+    const detSon = t.det.length && t.det.every(d => /^\d/.test(glosa(d.x).trim()));
+    if (nV && detSon) {
+      const filas = t.det.map(d => { const p = partirRep(d.x); return { rep: p.rep, txt: quitarZ(p.resto), z: zonaTxt(d.x), m: metrosRep(p.rep) }; });
+      const vuelta = filas.reduce((a, f) => a + f.m, 0), extra = quitarZ(resto.replace(/^[(\[:]\s*|[)\]]\s*$/g, ''));
+      return { tipo: 'grupo', n: +nV, filas, vuelta, m: +t.dist || vuelta * +nV, txt: extra };
+    }
+    const m = +t.dist || metrosRep(rep);
+    return { tipo: 'serie', rep, txt: quitarZ(resto), det: t.det.map(d => quitarZ(d.x)).filter(Boolean), z: zonaTxt([t.tit, ...t.det.map(d => d.x)].join(' ')), m };
   };
-  const m = s.eco?.metros || (s.bloques || []).reduce((a, b) => a + (b.items || []).reduce((x, it) => x + (+it.dist || 0), 0), 0);
-  return `<section class="${mini ? 'swdoc mini' : 'card swdoc'}">${(s.bloques || []).filter(b => (b.items || []).length).map(b => { const nom = SEC_ES.reduce((t, [re, es]) => t.replace(re, es), b.nombre || ''), mm = nom.match(/\s*·\s*([\d.,]+)\s*m\s*$/), mb = mm ? numM(mm[1]) : (b.items || []).reduce((x, it) => x + (+it.dist || 0), 0), der = [mb ? String(mb).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m' : '', b.tiempo ? String(b.tiempo).replace(/"/g, '″') : ''].filter(Boolean).join(' · '); return `${nom || der ? `<h4 class="swh"><span>${esc(mm ? nom.slice(0, mm.index) : nom)}</span>${der ? `<b>${esc(der)}</b>` : ''}</h4>` : ''}${(b.items || []).map(it => it.texto ? tareas(it).map(fila).join('') : `<p class="swres">${ln([it.nombre, it.dist && it.dist + ' m'].filter(Boolean).join(' '))}</p>`).join('')}`; }).join('')}
-    ${m ? (mini ? `<p class="swkm">(${(m / 1000).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km)</p>` : `<div class="swtot"><span>Total</span><span>${[(m / 1000).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km', +s.duracion ? (s.duracion >= 60 ? Math.floor(s.duracion / 60) + ' h ' + String(s.duracion % 60).padStart(2, '0') + "'" : s.duracion + "'") : ''].filter(Boolean).join(' · ')}</span></div>`) : ''}${mini ? '' : `${leyendaNat()}`}</section>`;
+  const pill = z => z ? `<b class="gzp" data-z="${z}">${z === 'tec' ? 'Téc' : esc(NOMZ[z] || '')}</b>` : '<span></span>';
+  const dot = z => `<i class="gzd" data-z="${z || ''}"></i>`;
+  const filaHTML = f => mini
+    ? `<p class="gzm">${dot(f.z)}<span><b>${esc(repM(f.rep))}</b> ${ln(f.txt || '')}${(f.det || []).length ? ' · ' + f.det.map(ln).join(' · ') : ''}</span></p>`
+    : `<div class="gzr"><span class="gzr-r">${esc(repM(f.rep))}</span><span class="gzr-d">${f.txt ? ln(f.txt) : ''}${(f.det || []).length ? `<small>${f.det.map(ln).join('<br>')}</small>` : ''}</span>${pill(f.z)}</div>`;
+  const piezaHTML = p => p.tipo === 'serie' ? filaHTML(p) : mini
+    ? `<p class="gzm gzv"><b>${p.n} ×</b>${p.txt ? ' ' + ln(p.txt) : ''}</p><div class="gzin">${p.filas.map(filaHTML).join('')}</div>`
+    : `<div class="gzg"><div class="gzgh"><span>${p.n} ×${p.vuelta ? ' · ' + fmtM(p.vuelta) + ' por vuelta' : ''}${p.txt ? ' · ' + ln(p.txt) : ''}</span><b>${fmtM(p.m)}</b></div>${p.filas.map(filaHTML).join('')}</div>`;
+  // Metros por intensidad de una lista de piezas (las vueltas cuentan n veces)
+  const porZona = ps => { const o = {}; ps.forEach(p => (p.tipo === 'serie' ? [[p, 1]] : p.filas.map(f => [f, p.n])).forEach(([f, k]) => { if (f.m) o[f.z || ''] = (o[f.z || ''] || 0) + f.m * k; })); return o; };
+  const zonasTxt = o => ['tec', ...ORD].filter(z => o[z]).sort((a, b) => o[b] - o[a]).map(z => `<span class="gzt" data-z="${z}">${z === 'tec' ? 'Téc' : esc(NOMZ[z])} ${fmtM(o[z])}</span>`).join(' · ');
+  const perfil = ps => { const bs = []; ps.forEach(p => (p.tipo === 'serie' ? [p] : Array.from({ length: Math.min(p.n, 4) }, () => p.filas).flat()).forEach(f => bs.push(f))); const tot = bs.reduce((a, f) => a + (f.m || 0), 0); if (!tot || bs.length < 2) return ''; return `<div class="gzp0" aria-hidden="true">${bs.map(f => { const i = f.z === 'tec' ? 2 : Math.max(0, ORD.indexOf(f.z)); return `<i data-z="${f.z || ''}" style="flex:${Math.max(f.m || 25, 25)} 1 0;height:${18 + i * 10}%"></i>`; }).join('')}</div>`; };
+  const secs = (s.bloques || []).filter(b => (b.items || []).length).map(b => {
+    const nom = SEC_ES.reduce((t, [re, es]) => t.replace(re, es), b.nombre || ''), mm = nom.match(/\s*·\s*([\d.,]+)\s*m\s*$/);
+    const ps = (b.items || []).flatMap(it => it.texto ? tareas(it).map(pieza) : [{ tipo: 'serie', rep: it.dist ? String(it.dist) : '', txt: quitarZ(it.nombre || ''), z: zonaTxt(it.nombre || ''), m: +it.dist || 0 }]);
+    const mb = mm ? numM(mm[1]) : (b.items || []).reduce((x, it) => x + (+it.dist || 0), 0) || ps.reduce((a, p) => a + (p.m || 0), 0);
+    return { nom: mm ? nom.slice(0, mm.index) : nom, mb, ps, tiempo: b.tiempo };
+  });
+  const todas = secs.flatMap(x => x.ps);
+  const m = s.eco?.metros || secs.reduce((a, x) => a + x.mb, 0);
+  const km = (m / 1000).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (mini) return `<section class="swdoc mini gz">${perfil(todas)}${secs.map(x => `${x.nom ? `<h5 class="gzh">${esc(x.nom)}</h5>` : ''}${x.ps.map(piezaHTML).join('')}`).join('')}${m ? `<p class="swkm">${fmtM(m)} (${km} km)</p>` : ''}</section>`;
+  return `<section class="swdoc gz">${perfil(todas)}${secs.map((x, i) => { const z = zonasTxt(porZona(x.ps)); return `<div class="gzc"><div class="gzch"><span class="gzn">${i + 1}</span><b>${esc(x.nom || 'Parte ' + (i + 1))}</b><span class="gzcm">${[x.mb && `<b>${fmtM(x.mb)}</b>`, x.tiempo && esc(String(x.tiempo).replace(/"/g, '″')), z].filter(Boolean).join(' · ')}</span></div>${x.ps.map(piezaHTML).join('')}</div>`; }).join('')}
+    ${m ? `<div class="swtot"><span>Total</span><span>${[km + ' km', +s.duracion ? (s.duracion >= 60 ? Math.floor(s.duracion / 60) + ' h ' + String(s.duracion % 60).padStart(2, '0') + "'" : s.duracion + "'") : ''].filter(Boolean).join(' · ')}</span></div>` : ''}${leyendaNat()}</section>`;
 }
 function sesionDep(s) {
   const r = regDe(s) || {}, c = DEP[s.deporte]?.c, g = s.grupo && byId('grupo', s.grupo);
