@@ -20,6 +20,6 @@ await q.fill('#dn','David Lata');await q.fill('#pn','1234');await q.click('#fd b
 if(!(await q.$eval('#pn2W',e=>e.classList.contains('hidden')).catch(()=>true))){await q.fill('#pn2','1234');await q.click('#fd button');}
 for(let i=0;i<20;i++){await q.clock.runFor(300);await new Promise(r=>setTimeout(r,300));if(await q.evaluate(()=>document.body.innerText.includes('Mi carga')))break;}
 await q.clock.runFor(1000);await new Promise(r=>setTimeout(r,500));
-const txt=await q.evaluate(()=>document.body.innerText);console.log('David ve hoy (18/12):',/4 On \/ 1 Off \+ farmer/.test(txt));
+const txt=await q.evaluate(()=>document.body.innerText);console.log('David ve hoy (18/12):',/Específico con fuerza/.test(txt));
 await q.screenshot({path:'/home/user/gen/david-18.png',fullPage:true});
 console.log('errores',errs);await b.close();srv.close();process.exit(0);})();

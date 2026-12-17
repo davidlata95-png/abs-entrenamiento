@@ -521,7 +521,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -743,6 +743,21 @@ async function importarHyroxHP() {
     const libres = docs.filter(x => !D.registro.some(r => r.ses === x.doc.id));
     if (libres.length) { guardar(libres.map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }))); renderCoach(); toast('Plan de Hyrox rehecho con el formato Hyrox Program (desde el 18/12)', 3500); }
     LS.set('abs2-mig-hyrox-hp', true);
+  } catch (e) {}
+}
+
+// Paso único (17/12): el viernes 18/12 pasa a ser específico con fuerza (el jueves ya corrió).
+async function importarHyroxV18() {
+  if (LS.get('abs2-mig-hyrox-v18', false)) return;
+  try {
+    const docs = await (await fetch('migracion-hyrox-david-v18.json', { cache: 'no-store' })).json();
+    const n = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const todos = D.deportista.filter(x => n(x.nombre) === 'david lata');
+    const d = todos.find(x => !x.archivado) || todos[0];
+    if (!d) return;
+    guardar(docs.map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }))); renderCoach();
+    toast('Viernes 18/12: específico con fuerza', 3500);
+    LS.set('abs2-mig-hyrox-v18', true);
   } catch (e) {}
 }
 
