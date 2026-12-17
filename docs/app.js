@@ -1355,17 +1355,19 @@ function tpResumen(lista, Q, hoy) {
     ${eP ? fila('ECOs', d ? eH : eP, d ? 'de ' + eP : undefined) : ''}
     ${uaT ? fila('Carga', uaT + ' UA') : ''}</div>`;
 }
+// El domingo no se entrena: no sale en el calendario. Si alguna sesión cae en domingo, sale como aviso en el sábado.
+const domAviso = (ses, kSab) => { const kD = key(addDays(parseKey(kSab), 1)), l = ses.filter(s => s.fecha === kD); return l.length ? `<div class="domav">Domingo: ${l.map(s => `<button type="button" class="lnk" data-s="${s.id}">${esc(s.titulo || DEP[s.deporte]?.n || 'Sesión')}</button>`).join(' · ')}</div>` : ''; };
 function tpSemanas(lun, ses, Q, o = {}) {
   const hoy = key(today()), sems = [-1, 0, 1, 2].map(n => addDays(lun, 7 * n)), objs = objetivosDe(Q);
-  return `<div class="tpcal ${o.sinRes ? 'sinres' : ''}"><div class="tpgrid"><div class="tphd">${DIAS.map(x => `<span>${x}</span>`).join('')}${o.sinRes ? '' : '<span>Resumen</span>'}</div>
+  return `<div class="tpcal ${o.sinRes ? 'sinres' : ''}"><div class="tpgrid"><div class="tphd">${DIAS.slice(0, 6).map(x => `<span>${x}</span>`).join('')}${o.sinRes ? '' : '<span>Resumen</span>'}</div>
     ${sems.map(l0 => {
       const k0 = key(l0), k6 = key(addDays(l0, 6)), lista = ses.filter(s => s.fecha >= k0 && s.fecha <= k6);
-      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) && (o.n || 1) === 1 ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(i => {
+      return `<div class="tpw ${k0 === key(lun) ? 'tpcur' : ''}" ${k0 === key(lun) && (o.n || 1) === 1 ? 'id="tpAct"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
         const f = addDays(l0, i), k = key(f), del = ses.filter(s => s.fecha === k);
         const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1), ob = objs.filter(o => o.fecha === k);
         return `<div class="tpd0 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${esc(o.q || Q.k)}"><div class="tpn"><b>${f.getDate()}</b>${f.getDate() === 1 || i === 0 && l0 === sems[0] ? `<small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>` : ''}${nod ? '<small>no disp.</small>' : ''}</div>
           ${ob.map(o => `<div class="objd">🏁 ${esc(o.titulo || 'Objetivo')}</div>`).join('')}
-          ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+          ${del.map(s => tpCard(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}${i === 5 ? domAviso(ses, k) : ''}
           ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${esc(o.q || Q.k)}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${esc(o.q || Q.k)}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
       }).join('')}${o.sinRes ? '' : tpResumen(lista, Q, hoy)}</div>`;
     }).join('')}</div></div>
@@ -1408,14 +1410,12 @@ function tpCardDet(s, Q, hoy) {
 }
 function tpSemanaDet(lun, ses, Q, o = {}) {
   const hoy = key(today()), objs = objetivosDe(Q), qk = esc(o.q || Q.k);
-  // El domingo no se entrena: solo sale si ese domingo hay algo
-  const kDom = key(addDays(lun, 6)), conDom = ses.some(s => s.fecha === kDom) || objs.some(x => x.fecha === kDom) || (Q.dep && actividadesDe(Q.dep.id, kDom).length);
-  return `<div class="tpcal tpdetcal"><div class="tdgrid ${conDom ? '' : 'sindom'}">${(conDom ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5]).map(i => {
+  return `<div class="tpcal tpdetcal"><div class="tdgrid sindom">${[0, 1, 2, 3, 4, 5].map(i => {
     const f = addDays(lun, i), k = key(f), del = ses.filter(s => s.fecha === k), ob = objs.filter(x => x.fecha === k);
     const nod = Q.dep?.disponibilidad?.length && !Q.dep.disponibilidad.includes(i + 1);
     return `<div class="tpd0 tdd ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''} ${nod ? 'nodisp' : ''}" data-drop="${k}" data-q="${qk}"><div class="tdh"><span>${DIAS[i]}</span><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</small>${nod ? '<small>no disp.</small>' : ''}${(() => { const mt = del.reduce((a, s) => a + (s.deporte === 'natacion' ? ecoDe(s)?.metros || 0 : 0), 0); return mt ? `<em class="tdm">${fmtDist(mt)}</em>` : ''; })()}</div>
       ${ob.map(x => `<div class="objd">🏁 ${esc(x.titulo || 'Objetivo')}</div>`).join('')}
-      ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}
+      ${del.map(s => tpCardDet(s, Q, hoy)).join('')}${Q.dep ? actividadesDe(Q.dep.id, k).map(actMini).join('') : ''}${i === 5 ? domAviso(ses, k) : ''}
       ${clipIds().length ? `<button type="button" class="tppaste" data-paste="${k}" data-q="${qk}" title="Pegar aquí (Ctrl+V)">📋 Pegar</button>` : ''}<button type="button" class="tpadd" data-add="${k}" data-q="${qk}" aria-label="Añadir sesión el ${fmtD(f)}">+</button></div>`;
   }).join('')}</div></div>
     ${tpResumen(ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(addDays(lun, 6))), Q, hoy).replace('class="tps', 'class="tps tdres')}
