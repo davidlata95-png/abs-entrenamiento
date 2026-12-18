@@ -1964,7 +1964,7 @@ function hojaDep(s, r) {
         const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
         const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · '), k = `${s.id}|${bi}|${ii}`, com = r.coment?.[`${bi}|${ii}`] || '', ab = S.ui.hCom?.has(k);
         const vurl = vidDe(it), v = vidId(vurl), tx = it.texto && !it.nombre ? String(it.texto) : '';
-        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : ''}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
+        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : it.nombre && s.deporte !== 'carrera' ? `<a class="lnk hvid" href="${ytBusca(it.nombre)}" target="_blank" rel="noopener">▶ Buscar vídeo</a>` : ''}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
           <button type="button" class="hcm" data-hx="hCom|${k}" aria-label="Comentar">💬</button><button type="button" class="chk" data-hecho="${k}" aria-pressed="${!!r.hecho?.[`${bi}|${ii}`]}" aria-label="Marcar hecho">${CHECK}</button></div>`;
       }).join('')}</div>`;
   }).join('')}</div>`;
@@ -3233,7 +3233,7 @@ function gymDoc(s, r, tot, hech) {
     const bi = s.bloques.indexOf(b), ks = [];
     (b.items || []).forEach((it, ii) => { for (let j = 0; j < nSeries(b, it); j++) ks.push(`${bi}|${ii}|${j}`); });
     const hecho = ks.length && ks.every(k => r.sets?.[k]?.ok), plegado = S.ui.gPleg?.has(`${s.id}|${bi}`);
-    return `<div class="tb"><div class="tbh"><span class="tbn">${esc(b.nombre || 'Bloque ' + (bi + 1))}</span>${b.series ? `<span class="tbv">${ICO_VUELTAS}${b.series}</span>` : ''}
+    return `<div class="tb"><div class="tbh"><span class="tbn">${esc(b.nombre || 'Bloque ' + (bi + 1))}</span>${b.series ? `<span class="tbv">${b.circuito ? ICO_VUELTAS + b.series + ' vueltas' : b.series + (+b.series === 1 ? ' serie' : ' series')}</span>` : ''}
       <button type="button" class="tbok" data-hblk="${s.id}|${bi}" aria-pressed="${!!hecho}" aria-label="Bloque hecho">${CHECK}</button>
       <button type="button" class="tbpl" data-hx="gPleg|${s.id}|${bi}" aria-label="${plegado ? 'Desplegar' : 'Plegar'} bloque">${plegado ? '⌄' : '⌃'}</button></div>
       ${plegado ? '' : (b.items || []).map((it, ii) => itemResumen(s, b, bi, ii, it, r)).join('')}</div>`;
@@ -3245,7 +3245,7 @@ function itemResumen(s, b, bi, ii, it, r) {
   const com = r.coment?.[`${bi}|${ii}`] || '', hay = !!(it.notas || com), verC = S.ui.hCom?.has(k);
   const rp = String(it.rpe || '').match(/^\s*(RPE|REP|RIR)\s*([\d.,\-–]+)\s*$/i);
   const rpe = it.rpe ? (rp ? `<span class="tm"><small>${esc(rp[1].toUpperCase() === 'REP' ? 'RPE' : rp[1].toUpperCase())}</small> ${esc(rp[2])}</span>` : /^\d/.test(it.rpe) ? `<span class="tm"><small>RPE</small> ${esc(it.rpe)}</span>` : `<span class="tm tx">${esc(it.rpe)}</span>`) : '';
-  const sr = `<span class="tm">${b.series && n === +b.series ? 1 : n}<small>X</small>${esc(it.reps || '—')}</span>`;
+  const sr = `<span class="tm">${n}<small>X</small>${esc(it.reps || '—')}</span>`;
   const ds = it.desc && /\d/.test(it.desc) ? `<span class="tm">${ICO_RELOJ} ${esc(it.desc)}</span>` : '';
   const u = ultimaKg(it, s), dd = u ? Math.round((parseKey(s.fecha) - parseKey(u.f)) / 864e5) : 0;
   const prev = u ? `<p class="tprev">${dd >= 5 && dd <= 9 ? 'Semana pasada' : 'Última vez (' + fmtD(parseKey(u.f)) + ')'}: <b>${esc(u.kg.join(' · '))} kg</b></p>` : '';
@@ -3253,8 +3253,8 @@ function itemResumen(s, b, bi, ii, it, r) {
   const kg = `<label class="tkg">${iguales ? `<input data-kgall="${k}" inputmode="decimal" value="${esc(kgs[0])}" placeholder="${esc(u?.kg.at(-1) ?? '–')}" aria-label="Kilos de ${esc(it.nombre || '')}">` : `<span>${esc(kgs.filter(Boolean).join('·'))}</span>`}<small>kg</small></label>`;
   const panel = verC ? `<div class="exmc">${it.notas ? `<p><b>Indicaciones:</b> ${esc(it.notas)}</p>` : ''}<textarea class="com" data-com="${k}" rows="2" placeholder="Escribe un comentario para tu entrenador">${esc(com)}</textarea></div>` : '';
   return `<div class="te ${ok && ok === n ? 'done' : ''}">
-    ${vid ? `<button type="button" class="tv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : '<span class="tv nov"></span>'}
-    <div class="ti"><b class="tn">${esc(it.nombre || '')}</b><div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button>${(() => { const l = videosDe(s.id, `${bi}|${ii}`, S.yo?.id), nv = l.some(v => corrNuevas(v).length); return `<button type="button" class="tcam ${l.length ? 'on' : ''} ${nv ? 'nuevo' : ''}" data-hx="exAb|${k}" aria-label="${l.length ? 'Ver tus vídeos de técnica' : 'Enviar un vídeo de técnica'}" title="Vídeo de técnica">${ICO_CAM}</button>`; })()}</div>${prev}</div>
+    ${vid ? `<button type="button" class="tv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : it.nombre ? `<a class="tv nov yts" href="${ytBusca(it.nombre)}" target="_blank" rel="noopener" aria-label="Buscar vídeo de ${esc(it.nombre)} en YouTube">${PLAY}<small>Buscar</small></a>` : '<span class="tv nov"></span>'}
+    <div class="ti">${vid ? `<button type="button" class="tn tnv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">${esc(it.nombre || '')} <small>▶ vídeo</small></button>` : `<b class="tn">${esc(it.nombre || '')}</b>`}<div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button>${(() => { const l = videosDe(s.id, `${bi}|${ii}`, S.yo?.id), nv = l.some(v => corrNuevas(v).length); return `<button type="button" class="tcam ${l.length ? 'on' : ''} ${nv ? 'nuevo' : ''}" data-hx="exAb|${k}" aria-label="${l.length ? 'Ver tus vídeos de técnica' : 'Enviar un vídeo de técnica'}" title="Vídeo de técnica">${ICO_CAM}</button>`; })()}</div>${prev}</div>
     ${kg}<button type="button" class="tex" data-hx="exAb|${k}" aria-pressed="${!!abierto}" aria-label="Ver detalle">${abierto ? '⌃' : '⌄'}</button>
     ${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
 }
@@ -3723,6 +3723,7 @@ function vidDe(it) {
   }
   return (it.ej && vidMapa.get('#' + it.ej)) || vidMapa.get(nomN(it.nombre)) || '';
 }
+const ytBusca = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(n || '') + ' ejercicio técnica');
 const vidId = u => (String(u || '').match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 // Tramo del vídeo: ?start=S&end=E en el enlace (para quedarse con 10 s de un vídeo más largo); la app lo repite en bucle
 const clip = u => { const a = String(u || '').match(/[?&]start=(\d+)/), b = String(u || '').match(/[?&]end=(\d+)/); return { s: a ? +a[1] : 0, e: b ? +b[1] : 0 }; };
