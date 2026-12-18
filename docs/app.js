@@ -2943,7 +2943,7 @@ function configStrava() {
     });
   const sy = $('#sSy'); if (sy) sy.onclick = () => { cerrarEd(); stravaSyncCoach(true); };
 }
-const TABS_D = [['hoy', 'Hoy'], ['semana', 'Programa'], ['micarga', 'Mi carga']];
+const TABS_D = [['hoy', 'Hoy'], ['semana', 'Semana'], ['micarga', 'Mi carga']];
 function marcoDep() {
   S.tab = TABS_D.some(t => t[0] === S.tab) ? S.tab : 'hoy';
   S.ui.dia = S.ui.dia || key(today());
@@ -3013,20 +3013,28 @@ function itemCompacto(s, b, bi, ii, it, r) {
 function vDia(m) {
   const dia = parseKey(S.ui.dia), lun = monday(dia);
   const ss = D.sesion.filter(s => s.fecha === S.ui.dia);
-  m.innerHTML = bannerInstalar() + `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(lun, i), k = key(d), l = D.sesion.filter(s => s.fecha === k); return `<button data-dia="${k}" aria-pressed="${k === S.ui.dia}" aria-label="${fmtLong(d)}">${DIAS[i]}<b>${d.getDate()}</b><span class="dots">${l.map(s => `<i style="--c:${DEP[s.deporte]?.c}"></i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="datenav"><button id="pw" aria-label="Semana anterior">‹</button><b>${fmtLong(dia)}</b>${S.ui.dia !== key(today()) ? '<button class="hoyb" id="hoy">Hoy</button>' : '<span class="hoyb on" id="hoy">Hoy</span>'}<button id="nw" aria-label="Semana siguiente">›</button></div>
+  m.innerHTML = `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(lun, i), k = key(d), l = D.sesion.filter(s => s.fecha === k); return `<button data-dia="${k}" aria-pressed="${k === S.ui.dia}" aria-label="${fmtLong(d)}">${DIAS[i]}<b>${d.getDate()}</b><span class="dots">${l.map(s => `<i style="--c:${DEP[s.deporte]?.c}"></i>`).join('')}</span></button>`; }).join('')}</div>
+    <div class="datenav"><button id="pw" aria-label="Día anterior">‹</button><b>${fmtLong(dia)}</b>${S.ui.dia !== key(today()) ? '<button class="hoyb" id="hoy">Hoy</button>' : '<span class="hoyb on" id="hoy">Hoy</span>'}<button id="nw" aria-label="Día siguiente">›</button></div>
+    <button type="button" class="vsem" id="vsem">📅 Ver la semana</button>
+    ${ss.length ? ss.map(s => sesionDep(s)).join('') : `<div class="empty">${fmtLong(dia)}<br>No tienes sesión programada.</div>`}
     ${avisosBox()}${novedadesDep()}${respuestasNuevas()}${checkinBox()}
     ${stravaBoxDep()}
     ${actividadesDe(S.yo.id, S.ui.dia).length ? `<section class="list"><div class="bh"><i style="--c:#fc4c02"></i>Hecho · Strava</div>${actividadesDe(S.yo.id, S.ui.dia).map(actCard).join('')}</section>` : ''}
-    ${ss.length ? ss.map(s => sesionDep(s)).join('') : `<div class="empty">${fmtLong(dia)}<br>No tienes sesión programada.</div>`}
+${bannerInstalar()}
     <p class="sync" id="sync">${esc(S.ui.sync || '')}</p>`;
   m.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { S.ui.dia = b.dataset.dia; renderDep(); });
   enlazarInstalar(); enlazarStravaDep(); enlazarCheckin(m); enlazarAvisos();
   m.querySelectorAll('[data-irs]').forEach(b => b.onclick = () => { S.ui.dia = b.dataset.irs; renderDep(); setTimeout(() => document.querySelector('.hilo')?.scrollIntoView({ block: 'center' }), 50); });
   m.querySelectorAll('[data-msgf]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('textarea'), txt = t.value.trim(); if (!txt) return; const [sid, did] = f.dataset.msgf.split('|'); t.value = ''; await enviarMensaje(sid, did, txt, 'dep'); const y = scrollY; renderDep(); scrollTo(0, y); });
-  $('#pw').onclick = () => { S.ui.dia = key(addDays(lun, -7)); renderDep(); };
-  $('#nw').onclick = () => { S.ui.dia = key(addDays(lun, 7)); renderDep(); };
+  // Flechas: día anterior / siguiente (también deslizando el dedo sobre la sesión)
+  const irDia = n => { S.ui.dia = key(addDays(dia, n)); renderDep(); scrollTo(0, 0); };
+  $('#pw').onclick = () => irDia(-1);
+  $('#nw').onclick = () => irDia(1);
   $('#hoy').onclick = () => { S.ui.dia = key(today()); renderDep(); };
+  $('#vsem').onclick = () => { S.tab = 'semana'; marcoDep(); scrollTo(0, 0); };
+  let x0 = null, y0 = null;
+  m.ontouchstart = e => { if (e.target.closest('input,textarea,button,.tv,.thumb')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+  m.ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) irDia(dx < 0 ? 1 : -1); };
   enlazarSesionDep(m);
 }
 const reg = sid => { const s = byId('sesion', sid); let r = regDe(s); if (!r) { r = { id: rid(s), ses: sid, dep: S.yo?.id, fecha: s.fecha, sets: {}, hecho: {}, coment: {} }; D.registro.push(r); } r.sets = r.sets || {}; r.hecho = r.hecho || {}; r.coment = r.coment || {}; return r; };
