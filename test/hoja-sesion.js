@@ -33,6 +33,14 @@ const fs = require('fs'), all = JSON.parse(fs.readFileSync(__dirname + '/../docs
     const sec = p.locator('.hoja, .tgym').first();
     console.log(n, 'hoja', await p.locator('.hoja').count(), 'tgym', await p.locator('.tgym').count(), 'líneas', await p.locator('.hln.dep').count(), 'rpe', await p.locator('.rpe').count());
     if (f === '2026-12-21') { await p.locator('.hln.dep .chk').first().click(); await p.waitForTimeout(300); console.log('marcada:', await p.locator('.hln.dep.hecha').count()); }
+    if (f === '2026-12-23') {
+      console.log('series×reps:', await p.locator('.te .tmeta').first().innerText(), '| bloque:', await p.locator('.tbv').first().innerText(), '| buscar vídeo:', await p.locator('a.yts').count());
+      await sec.screenshot({ path: `${OUT}/${n}.png` });
+      await p.evaluate(() => { D.sesion.find(s => s.fecha === '2026-12-23').bloques[0].items[0].video = 'https://youtu.be/abcdefghijk'; renderDep(); }); await p.waitForTimeout(300);
+      await p.locator('.tnv').first().click(); await p.waitForTimeout(400);
+      console.log('vídeo desde el nombre:', await p.evaluate(() => !!document.querySelector('dialog[open]')));
+      continue;
+    }
     await sec.screenshot({ path: `${OUT}/${n}.png` });
   }
   console.log('errores', errs); await b.close(); srv.close(); process.exit(0);
