@@ -11,7 +11,7 @@ const dat=B.post({a:'coach',op:'todo',clave:'clave123'}).datos;
 const dl=dat.deportista.find(x=>x.nombre==='David Lata');
 const v=dat.sesion.find(x=>x.id==='hyx-my-c23-18'), m=dat.sesion.find(x=>x.id==='hyx-my-c22-d3'), x16=dat.sesion.find(x=>x.id==='hyx-my-c23-16');
 const ids=new Set(dat.sesion.map(x=>x.id));
-console.log('trineo hoy:',JSON.stringify(v).includes('Sled pull'),'18/12:',v&&v.titulo,'| 23/12:',m&&m.titulo,'| 16/12 intacto:',x16&&x16.titulo);
+const c25=dat.sesion.find(x=>x.id==='hyx-my-c22-d5');console.log('25/12:',c25&&c25.titulo,c25&&c25.dep===dl.id);console.log('trineo hoy:',JSON.stringify(v).includes('Sled pull'),'18/12:',v&&v.titulo,'| 23/12:',m&&m.titulo,'| 16/12 intacto:',x16&&x16.titulo);
 console.log('sesiones del plan',dat.sesion.filter(x=>x.plan&&x.plan.id==='hyrox-mayo-27').length,'duplicados',dat.sesion.length-ids.size,'todas suyas',dat.sesion.filter(x=>x.plan&&x.plan.id==='hyrox-mayo-27').every(x=>x.dep===dl.id));
 const q=await (await b.newContext({viewport:{width:390,height:844}})).newPage();q.on('pageerror',e=>errs.push('dep: '+e.message));
 await q.route('https://**',r=>r.abort());await q.clock.install({time:new Date(2026,11,18,9)});
