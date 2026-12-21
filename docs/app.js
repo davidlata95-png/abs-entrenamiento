@@ -3532,6 +3532,18 @@ async function subirVideoTec(file, sid, bi, ii) {
     out = { blob: file, mime: file.type || 'video/mp4', dur: 0 };
   }
   capaSubida('Enviando a tu entrenador…');
+  // Primero a Vercel Blob (directo desde el móvil, rápido); si el servidor aún no tiene Vercel, por Apps Script como antes
+  try {
+    const url = await subirBlob(out.blob, out.mime, p => capaSubida(`Enviando a tu entrenador… ${Math.round(p)} %`));
+    if (url) {
+      const j = await api({ a: 'video', op: 'subir', ...authVideo(), url, mime: out.mime, dur: out.dur, ses: sid, k: `${bi}|${ii}`, ej: it.ej || '', nombre: it.nombre || 'Ejercicio', fecha: s.fecha });
+      if (!j.ok) throw new Error(j.error);
+      D.video = [...(D.video || []), j.video];
+      const c = LS.get('abs2-cache', null); if (c?.modo === 'dep') { c.r.videos = D.video; LS.set('abs2-cache', c); }
+      capaSubida(); toast('Vídeo enviado a tu entrenador ✓', 3000);
+      const y = scrollY; renderDep(); scrollTo(0, y); return;
+    }
+  } catch (e) { capaSubida(); return toast('No se ha podido enviar el vídeo. Revisa la conexión y vuelve a probar.', 4000); }
   try {
     const b64 = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = ko; fr.readAsDataURL(out.blob); });
     const j = await api({ a: 'video', op: 'subir', ...authVideo(), b64, mime: out.mime, dur: out.dur, ses: sid, k: `${bi}|${ii}`, ej: it.ej || '', nombre: it.nombre || 'Ejercicio', fecha: s.fecha });
@@ -3542,8 +3554,17 @@ async function subirVideoTec(file, sid, bi, ii) {
     const y = scrollY; renderDep(); scrollTo(0, y);
   } catch (e) { capaSubida(); toast('No se ha podido enviar el vídeo. Revisa la conexión y vuelve a probar.', 4000); }
 }
+// Sube un vídeo a Vercel Blob con un permiso de un solo uso que firma el servidor. Devuelve la URL, o '' si no hay Vercel.
+async function subirBlob(blob, mime, prog, bib) {
+  const t = await api({ a: 'video', op: 'token', ...authVideo(), mime, ...(bib ? { bib } : {}) });
+  if (!t.ok) { if (t.error === 'sinVercel') return ''; throw new Error(t.error); }
+  const { put } = await import('https://esm.sh/@vercel/blob@3.0.0/client');
+  const r = await put(t.ruta, blob, { access: 'public', token: t.token, contentType: mime, onUploadProgress: e => prog?.(e.percentage) });
+  return r.url;
+}
 const vidCache = {};
 async function urlVideo(v) {
+  if (v.url) return v.url;
   if (vidCache[v.id]) return vidCache[v.id];
   const j = await api({ a: 'video', op: 'ver', vid: v.id, ...authVideo() });
   if (!j.ok) throw new Error(j.error);
@@ -3730,7 +3751,7 @@ const clip = u => { const a = String(u || '').match(/[?&]start=(\d+)/), b = Stri
 const tramo = u => { const c = clip(u); return `data-v="${vidId(u)}" data-s="${c.s}" data-e="${c.e}"${/shorts\//.test(u) ? '' : ' data-h="1"'}`; };
 let vidT = null;
 function dialogs() {
-  return `<dialog id="vd" aria-label="Vídeo del ejercicio"><div class="vbox"><button type="button" class="vclose" aria-label="Cerrar vídeo">×</button><div class="vframe"><iframe title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p></p></div></dialog>
+  return `<dialog id="vd" aria-label="Vídeo del ejercicio"><div class="vbox"><button type="button" class="vclose" aria-label="Cerrar vídeo">×</button><div class="vframe"><iframe title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><video muted autoplay loop playsinline preload="auto" hidden></video></div><p></p></div></dialog>
   <dialog id="ed"><div class="sheet"><header><button class="btn sm ghost" id="edX">Cancelar</button><h2 id="edT"></h2><button class="btn sm pri" id="edOk">Guardar</button></header><div class="body" id="edBody"></div></div></dialog>
   <dialog id="pk" aria-label="Elegir de la biblioteca"><div class="card" style="width:min(560px,94vw);max-height:84vh;display:flex;flex-direction:column;gap:8px"><div class="row"><b class="grow">Biblioteca</b><button class="icon" id="pkX" aria-label="Cerrar">✕</button></div><div class="row"><input class="f grow" id="pkQ" placeholder="Buscar"><select class="f" id="pkC" style="max-width:200px"></select></div><div class="list" id="pkL" style="overflow:auto"></div></div></dialog>
   <div id="rest" hidden role="status" aria-live="polite"><div class="rbar"><i></i></div><div class="rrow"><div class="rtx"><small><span id="rLbl">Descanso</span> · <span id="rName"></span></small><b id="rTime">0:00</b></div><button type="button" id="rPlus">+15 s</button><button type="button" id="rSkip">Cerrar</button></div></div>`;
@@ -3759,14 +3780,23 @@ async function actualizarApp() {
   setTimeout(() => location.reload(), 300);
 }
 document.addEventListener('click', e => { if (e.target.closest('#refr')) actualizarApp(); });
+// Clips de la biblioteca copiados a Vercel: el ejercicio guarda la URL en «mp4» (ya recortado al tramo de su enlace de YouTube)
+function mp4De(v, s, e) {
+  const x = D.ejercicio.find(j => j.mp4 && vidId(j.video) === v && clip(j.video).s === s && clip(j.video).e === e);
+  return x ? x.mp4 : '';
+}
 function abrirVideo(v, n, s, e) {
-  const d = $('#vd'), f = d.querySelector('iframe'); d.querySelector('p').textContent = n || ''; d.classList.toggle('h', !!abrirVideo.h); s = +s || 0; e = +e || 0;
+  const d = $('#vd'), f = d.querySelector('iframe'), mv = d.querySelector('video'); d.querySelector('p').textContent = n || ''; d.classList.toggle('h', !!abrirVideo.h); s = +s || 0; e = +e || 0;
+  const mp4 = mp4De(v, s, e); clearInterval(vidT);
+  f.hidden = !!mp4; mv.hidden = !mp4;
+  if (mp4) { f.src = 'about:blank'; mv.src = mp4; mv.play().catch(() => {}); return d.showModal(); }
+  mv.removeAttribute('src'); mv.load();
   const base = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1`;
   const url = e > s ? `${base}&start=${s}&end=${e}` : `${base}&loop=1&playlist=${v}`;
   f.src = url; clearInterval(vidT); if (e > s) vidT = setInterval(() => { f.src = url; }, (e - s) * 1000 + 1500);
   d.showModal();
 }
-function cerrarVideo() { clearInterval(vidT); const d = $('#vd'); d.querySelector('iframe').src = 'about:blank'; if (d.open) d.close(); }
+function cerrarVideo() { clearInterval(vidT); const d = $('#vd'), mv = d.querySelector('video'); d.querySelector('iframe').src = 'about:blank'; mv.pause(); mv.removeAttribute('src'); mv.load(); if (d.open) d.close(); }
 
 const R = { end: 0, tot: 0, int: null, done: null, fin: false, none: false, ctx: null };
 const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;

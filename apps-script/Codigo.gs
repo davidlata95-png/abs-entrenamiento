@@ -372,6 +372,25 @@ function api_(q) {
   if (a === 'video') {
     const coach = !!q.clave && claveOk_(q.clave), dep = coach ? null : deportista_(q.id, q.pin, false);
     if (!coach && !dep) return { ok: false, error: 'pin' };
+    // Vercel Blob: la app pide un permiso de subida y manda el vídeo directo a Vercel (sin pasar por aquí)
+    if (q.op === 'token') {
+      if (!blobRW_()) return { ok: false, error: 'sinVercel' };
+      const ext = /webm/.test(String(q.mime)) ? 'webm' : /quicktime/.test(String(q.mime)) ? 'mov' : 'mp4';
+      const ruta = (coach && q.bib ? 'biblioteca/' + String(q.bib).replace(/[^\w-]/g, '').slice(0, 40) : 'tecnica/' + (dep ? dep.id : 'coach') + '/' + Date.now().toString(36)) + '.' + ext;
+      return { ok: true, token: blobToken_(ruta, 60 * 1024 * 1024), ruta };
+    }
+    if (q.op === 'subir' && q.url) {
+      if (!dep) return { ok: false, error: 'pin' };
+      const url = String(q.url);
+      if (!esBlob_(url)) return { ok: false, error: 'url' };
+      const mime = /^video\/(mp4|webm|quicktime)$/.test(String(q.mime)) ? String(q.mime) : 'video/mp4';
+      const nombre = String(q.nombre || 'Ejercicio').slice(0, 120), fecha = String(q.fecha || '').slice(0, 10);
+      const v = { id: 'v' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), dep: dep.id, ses: String(q.ses || ''), k: String(q.k || ''), ej: String(q.ej || ''), nombre, fecha,
+        url, mime, dur: Math.round(+q.dur || 0), creado: new Date().toISOString(), nota: String(q.nota || '').slice(0, 500), corr: [] };
+      guardarDocs_([{ tipo: 'video', doc: v }]);
+      push_(['coach'], '🎥 Vídeo de ' + dep.nombre, nombre + (v.nota ? ' · ' + v.nota.slice(0, 120) : ' · pendiente de corregir'), URL_APP_ + '?video=' + v.id);
+      return { ok: true, video: v };
+    }
     if (q.op === 'subir') {
       if (!dep) return { ok: false, error: 'pin' };
       const b64 = String(q.b64 || '');
@@ -390,6 +409,7 @@ function api_(q) {
     const v = doc_(leerDatos_().find(r => r.tipo === 'video' && r.id === String(q.vid)) || { json: 'null' });
     if (!v || (!coach && v.dep !== dep.id)) return { ok: false, error: 'video' };
     if (q.op === 'ver') {
+      if (v.url) return { ok: true, url: v.url, mime: v.mime };
       let f; try { f = DriveApp.getFileById(v.file); } catch (e) { return { ok: false, error: 'archivo' }; }
       const b = f.getBlob();
       return { ok: true, mime: b.getContentType() || v.mime, b64: Utilities.base64Encode(b.getBytes()) };
@@ -478,7 +498,7 @@ function api_(q) {
     if (q.op === 'pushPrueba') { const r = push_([String(q.a2 || 'coach')], 'ABS Entrenamiento', 'Aviso de prueba ✓'); return { ok: true, r: r }; }
     if (q.op === 'borrar') {
       const vids = (q.items || []).filter(x => x.tipo === 'video').map(x => String(x.id));
-      if (vids.length) leerDatos_().filter(r => r.tipo === 'video' && vids.indexOf(r.id) >= 0).map(doc_).forEach(v => { try { DriveApp.getFileById(v.file).setTrashed(true); } catch (e) {} });
+      if (vids.length) leerDatos_().filter(r => r.tipo === 'video' && vids.indexOf(r.id) >= 0).map(doc_).forEach(v => { if (v.url) return borrarBlob_([v.url]); try { DriveApp.getFileById(v.file).setTrashed(true); } catch (e) {} });
       borrarDocs_(q.items || []); return { ok: true };
     }
     // Asistente IA: la clave de la API de Anthropic se guarda en las propiedades del script (no en la hoja)
@@ -708,6 +728,21 @@ function carpetaVideos_() {
   const f = DriveApp.createFolder('ABS · Vídeos de técnica');
   props_().setProperty('VIDEOS_DIR', f.getId());
   return f;
+}
+// Vercel Blob (vídeos rápidos). El token del almacén (BLOB_READ_WRITE_TOKEN, «vercel_blob_rw_<almacén>_<secreto>»)
+// se guarda en las propiedades del script como BLOB_RW. Se firma aquí un permiso de subida de un solo archivo,
+// igual que hace la librería oficial (@vercel/blob, generateClientTokenFromReadWriteToken).
+function blobRW_() { return props_().getProperty('BLOB_RW') || ''; }
+function esBlob_(u) { return /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/[\w\/.-]+$/i.test(String(u || '')); }
+function blobToken_(ruta, maxBytes) {
+  const rw = blobRW_(), almacen = rw.split('_')[3] || '';
+  const payload = Utilities.base64Encode(JSON.stringify({ pathname: ruta, allowedContentTypes: ['video/*'], maximumSizeInBytes: maxBytes, addRandomSuffix: true, validUntil: Date.now() + 15 * 60 * 1000 }), Utilities.Charset.UTF_8);
+  const firma = Utilities.computeHmacSha256Signature(payload, rw).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  return 'vercel_blob_client_' + almacen + '_' + Utilities.base64Encode(firma + '.' + payload, Utilities.Charset.UTF_8);
+}
+function borrarBlob_(urls) {
+  urls = (urls || []).filter(esBlob_); if (!urls.length || !blobRW_()) return;
+  try { UrlFetchApp.fetch('https://vercel.com/api/blob/delete', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ urls }), headers: { authorization: 'Bearer ' + blobRW_(), 'x-api-version': '13' }, muteHttpExceptions: true }); } catch (e) {}
 }
 // Ejecutar una vez desde el editor para dar permiso de Drive (vídeos de técnica)
 function autorizarDrive() { carpetaVideos_(); }
