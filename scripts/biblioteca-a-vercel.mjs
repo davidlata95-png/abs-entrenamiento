@@ -2,8 +2,8 @@
 // Se ejecuta en tu ordenador, una vez (y otra cuando añadas ejercicios nuevos: solo copia los que faltan).
 //
 // Necesita: Node 18+, yt-dlp y ffmpeg instalados (Windows: winget install yt-dlp.yt-dlp Gyan.FFmpeg; Mac: brew install yt-dlp ffmpeg)
-// y que el Apps Script ya tenga el token de Vercel (propiedad BLOB_RW). Este script no necesita el token: pide al
-// servidor un permiso de subida por cada clip, con tu clave de entrenador.
+// Este script no necesita el token de Vercel: pide al servicio de vídeos (vercel/) un permiso de subida por cada clip,
+// con tu clave de entrenador.
 // Uso, desde la carpeta del repositorio:
 //   cd scripts && npm i && cd ..
 //   node scripts/biblioteca-a-vercel.mjs        (te pide la clave de entrenador)
@@ -22,6 +22,8 @@ let CLAVE = process.env.ABS_CLAVE;
 if (!CLAVE) { const rl = createInterface({ input: process.stdin, output: process.stdout }); CLAVE = (await rl.question('Clave de entrenador: ')).trim(); rl.close(); }
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = readFileSync(join(raiz, 'docs/index.html'), 'utf8').match(/ABS_API\s*=\s*"([^"]+)"/)[1];
+const VIDEOS = (readFileSync(join(raiz, 'docs/index.html'), 'utf8').match(/ABS_VIDEOS\s*=\s*"([^"]+)"/) || [])[1];
+const permiso = async q => VIDEOS ? (await fetch(VIDEOS + '/api/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) })).json() : api({ a: 'video', op: 'token', ...q });
 const api = async body => (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })).json();
 const vidId = u => (String(u || '').match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 const clip = u => { const a = String(u || '').match(/[?&]start=(\d+)/), b = String(u || '').match(/[?&]end=(\d+)/); return { s: a ? +a[1] : 0, e: b ? +b[1] : 0 }; };
@@ -47,7 +49,7 @@ for (const e of ejs) {
         execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', join(dir, ent), '-an', '-vf', "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)'",
           '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', sal], { stdio: 'inherit' });
         if (!existsSync(sal)) throw new Error('ffmpeg no generó el archivo');
-        const t = await api({ a: 'video', op: 'token', clave: CLAVE, mime: 'video/mp4', bib: `${v}${c.e > c.s ? `-${c.s}-${c.e}` : ''}` });
+        const t = await permiso({ clave: CLAVE, mime: 'video/mp4', bib: `${v}${c.e > c.s ? `-${c.s}-${c.e}` : ''}` });
         if (!t.ok) throw new Error(t.error === 'sinVercel' ? 'el Apps Script aún no tiene BLOB_RW' : t.error);
         const r = await put(t.ruta, new Blob([readFileSync(sal)], { type: 'video/mp4' }), { access: 'public', token: t.token, contentType: 'video/mp4' });
         hechos[clave] = r.url;

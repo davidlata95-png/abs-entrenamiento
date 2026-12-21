@@ -373,10 +373,13 @@ function api_(q) {
     const coach = !!q.clave && claveOk_(q.clave), dep = coach ? null : deportista_(q.id, q.pin, false);
     if (!coach && !dep) return { ok: false, error: 'pin' };
     // Vercel Blob: la app pide un permiso de subida y manda el vídeo directo a Vercel (sin pasar por aquí)
-    if (q.op === 'token') {
-      if (!blobRW_()) return { ok: false, error: 'sinVercel' };
+    // «permiso»: lo pide el servicio de Vercel (carpeta vercel/ del repo), que ya tiene el token del almacén y firma él la subida.
+    // «token»: lo mismo, pero firmado aquí si el token está en las propiedades (BLOB_RW).
+    if (q.op === 'token' || q.op === 'permiso') {
       const ext = /webm/.test(String(q.mime)) ? 'webm' : /quicktime/.test(String(q.mime)) ? 'mov' : 'mp4';
       const ruta = (coach && q.bib ? 'biblioteca/' + String(q.bib).replace(/[^\w-]/g, '').slice(0, 40) : 'tecnica/' + (dep ? dep.id : 'coach') + '/' + Date.now().toString(36)) + '.' + ext;
+      if (q.op === 'permiso') return { ok: true, ruta, coach };
+      if (!blobRW_()) return { ok: false, error: 'sinVercel' };
       return { ok: true, token: blobToken_(ruta, 60 * 1024 * 1024), ruta };
     }
     if (q.op === 'subir' && q.url) {

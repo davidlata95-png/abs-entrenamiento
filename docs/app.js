@@ -335,6 +335,9 @@ async function guardar(docs) {
   colaG.push({ op: 'guardar', docs }); LS.set('abs2-cola', colaG); vaciarCola();
 }
 async function borrar(items) {
+  // Vídeos de técnica guardados en Vercel: se borran también del almacén
+  const urls = items.filter(x => x.tipo === 'video').map(x => byId('video', x.id)?.url).filter(Boolean);
+  if (urls.length && window.ABS_VIDEOS && S.auth?.modo === 'coach') fetch(window.ABS_VIDEOS + '/api/borrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: S.auth.clave, urls }) }).catch(() => {});
   items.forEach(x => { D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id); });
   colaG.push({ op: 'borrar', items }); LS.set('abs2-cola', colaG); vaciarCola();
 }
@@ -3556,7 +3559,9 @@ async function subirVideoTec(file, sid, bi, ii) {
 }
 // Sube un vídeo a Vercel Blob con un permiso de un solo uso que firma el servidor. Devuelve la URL, o '' si no hay Vercel.
 async function subirBlob(blob, mime, prog, bib) {
-  const t = await api({ a: 'video', op: 'token', ...authVideo(), mime, ...(bib ? { bib } : {}) });
+  const q = { ...authVideo(), mime, ...(bib ? { bib } : {}) };
+  // El servicio de Vercel (carpeta vercel/) firma la subida; si no está configurado, lo intenta el Apps Script
+  const t = window.ABS_VIDEOS ? await (await fetch(window.ABS_VIDEOS + '/api/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) })).json() : await api({ a: 'video', op: 'token', ...q });
   if (!t.ok) { if (t.error === 'sinVercel') return ''; throw new Error(t.error); }
   const { put } = await import('https://esm.sh/@vercel/blob@3.0.0/client');
   const r = await put(t.ruta, blob, { access: 'public', token: t.token, contentType: mime, onUploadProgress: e => prog?.(e.percentage) });
