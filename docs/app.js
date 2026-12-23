@@ -1957,6 +1957,19 @@ function editSesion(s, nueva, enPlan) {
 /* Sesión como hoja (opción C, 17 dic 2026): línea de tiempo vertical; cada bloque es un punto con su nombre y series,
    y debajo cada ejercicio en una línea «series×reps  ejercicio  RPE · descanso». Tocar una línea la edita ahí mismo. */
 const rpePill = v => { if (!v) return ''; const t = String(v).trim(), n = parseFloat(t.replace(/^\D+/, '')); return ` <span class="rpe" data-n="${isNaN(n) ? '' : n >= 8 ? 'alto' : n >= 6 ? 'medio' : 'bajo'}">${/^\d/.test(t) ? 'RPE ' : ''}${esc(t)}</span>`; };
+/* Tip de los remos de fuerza (23 dic 2026), resumido del reel de @expertobiomecanica. Sale por el nombre del ejercicio, así que vale
+   para las sesiones ya hechas y las nuevas. El remo ergómetro queda fuera: si pone solo «Remo», cuenta como fuerza únicamente
+   cuando las repeticiones son números sueltos (10, 8-10, 10/lado) y no metros, minutos o calorías. */
+const TIP_REMO = { tit: 'hombros abajo', url: 'https://www.instagram.com/reel/DhBIHLtIHTL/', autor: '@expertobiomecanica',
+  txt: 'Antes de tirar, sube los hombros como diciendo «no sé» y bájalos. Mantenlos abajo en todas las repeticiones y lleva el codo hacia la cadera.',
+  extra: 'Si entrenas con alguien, que ponga las manos encima de tus hombros: si nota que suben, vuelve a bajarlos.' };
+function esRemoFuerza(it) {
+  const n = nomN(it?.nombre);
+  if (!/\b(remos?|row)\b/.test(n) || /\bmenton\b/.test(n)) return false;
+  if (/\b(barra|mancuernas?|kettlebells?|pesa rusa|landmine|pendlay|seal|invertido|anillas|trx|polea|gironda|gomas?|banda|frontal|sentado|a una mano|unilateral)\b/.test(n)) return true;
+  return !/ergo|\bski|bici|airbike|suave|carrera|ritmo/.test(n) && /^\d+([\s\-–x×/]+\d+)*\s*(\/|por|cada)?\s*(lado|brazo|mano)?$/.test(nomN(it.reps));
+}
+const tipHTML = it => esRemoFuerza(it) ? `<details class="tipej"><summary>Tip: ${TIP_REMO.tit}</summary><p>${TIP_REMO.txt}</p><p>${TIP_REMO.extra}</p><a class="lnk" href="${TIP_REMO.url}" target="_blank" rel="noopener">Ver el reel de ${TIP_REMO.autor}</a></details>` : '';
 // Lo mismo para el deportista (carrera, Hyrox, ergos…): cada línea con su check y, al tocar 💬, su comentario
 function hojaDep(s, r) {
   const c = DEP[s.deporte]?.c || 'var(--accent)';
@@ -1967,7 +1980,7 @@ function hojaDep(s, r) {
         const n = nSeries(b, it), q = it.reps ? (b.circuito ? esc(it.reps) : n + '×' + esc(it.reps)) : (it.dist ? esc(it.dist) + ' m' : n > 1 ? n + '×' : '');
         const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · '), k = `${s.id}|${bi}|${ii}`, com = r.coment?.[`${bi}|${ii}`] || '', ab = S.ui.hCom?.has(k);
         const vurl = vidDe(it), v = vidId(vurl), tx = it.texto && !it.nombre ? String(it.texto) : '';
-        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : it.nombre && s.deporte !== 'carrera' ? `<a class="lnk hvid" href="${ytBusca(it.nombre)}" target="_blank" rel="noopener">▶ Buscar vídeo</a>` : ''}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
+        return `<div class="hln dep ${r.hecho?.[`${bi}|${ii}`] ? 'hecha' : ''}"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : it.nombre && s.deporte !== 'carrera' ? `<a class="lnk hvid" href="${ytBusca(it.nombre)}" target="_blank" rel="noopener">▶ Buscar vídeo</a>` : ''}${tipHTML(it)}${ab ? `<textarea class="com" data-com="${k}" rows="2" placeholder="Comentario para el entrenador">${esc(com)}</textarea>` : com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span>
           <button type="button" class="hcm" data-hx="hCom|${k}" aria-label="Comentar">💬</button><button type="button" class="chk" data-hecho="${k}" aria-pressed="${!!r.hecho?.[`${bi}|${ii}`]}" aria-label="Marcar hecho">${CHECK}</button></div>`;
       }).join('')}</div>`;
   }).join('')}</div>`;
@@ -1985,7 +1998,7 @@ function hojaSesion(s, r = {}) {
         const kg = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.kg).map(([, v]) => +String(v.kg).replace(',', '.')).filter(v => !isNaN(v));
         const hechas = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.ok).length, com = r.coment?.[bi + '|' + ii];
         const tx = it.texto && !it.nombre ? String(it.texto) : '';
-        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span></div>`;
+        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${tipHTML(it)}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span></div>`;
       }).join('')}</div>`;
   }).join('')}<p class="small muted hpie">Toca un ejercicio para cambiarlo · «Editar» para añadir o quitar bloques</p></div>`;
 }
@@ -2097,7 +2110,7 @@ function verSesion(s, quienId) {
         return `<details class="exd"><summary><span class="exn">${esc(it.nombre || '')}</span><span class="exc">${x.map(esc).join(' · ')}</span>${com ? `<span class="exm on" aria-label="Tiene comentario">${ICO_H.nota}</span>` : ''}</summary>${art}</details>`;
       }).join('')}</section>`).join('')}`;
   abrirEd(s.titulo || DEP[s.deporte]?.n || 'Sesión', html, () => { setTimeout(() => editSesion(s), 0); }, 'Editar');
-  if (bloquesFuerza) document.querySelectorAll('#edBody [data-ed]').forEach(x => x.onclick = () => editarTarea(...x.dataset.ed.split('|'), n => verSesion(n, sel?.id)));
+  if (bloquesFuerza) document.querySelectorAll('#edBody [data-ed]').forEach(x => x.onclick = e => { if (!e.target.closest('.tipej')) editarTarea(...x.dataset.ed.split('|'), n => verSesion(n, sel?.id)); });
   document.querySelectorAll('[data-vq]').forEach(b => b.onclick = () => verSesion(s, b.dataset.vq));
   document.querySelectorAll('#edBody [data-vtec]').forEach(b => b.onclick = e => { e.preventDefault(); verVideoTec(b.dataset.vtec); });
   if (sel) marcarVisto(hilo(s, sel, regDep(sel)).map(m => m.k));
@@ -2265,6 +2278,7 @@ function editEjercicio(e, nuevo) {
     <p class="small" id="evDur">${e.video && !vidId(e.video) ? '⚠ No es un enlace de YouTube.' : e.dur ? `Duración: ${e.dur} s ${e.dur <= 10 ? '✓' : '· ⚠ supera los 10 s'}` : ''}</p>
     ${vidId(e.video) ? `<button type="button" class="thumb" ${tramo(e.video)} data-n="${esc(e.nombre)}" aria-label="Ver vídeo"><img src="https://i.ytimg.com/vi/${vidId(e.video)}/hqdefault.jpg" alt=""><span>${PLAY}</span></button>` : ''}
     <label class="l">${e.deporte === 'fuerza' ? 'Indicaciones de ejecución' : 'Descripción de la tarea (texto tal cual)'}<textarea class="f ${e.deporte === 'fuerza' ? '' : 'mono'}" id="et" rows="5">${esc(e.texto || '')}</textarea></label>
+    ${e.deporte === 'fuerza' ? tipHTML(e) : ''}
     <label class="l">Fuente<input class="f" id="ef" value="${esc(e.fuente || '')}" placeholder="p. ej. @swimcoachjj, 19/10/26"></label>
     <div class="l">Valores por defecto al añadirlo a una sesión<div class="grid2">${(CAMPOS[e.deporte] || CAMPOS.otro).map(([k, n]) => `<label class="l">${n}<input class="f" data-df="${k}" value="${esc(e.def[k] || '')}"></label>`).join('')}</div></div></div>
     ${nuevo ? '' : '<button class="btn danger" id="dele">Borrar de la biblioteca</button>'}`;
@@ -3259,7 +3273,7 @@ function itemResumen(s, b, bi, ii, it, r) {
     ${vid ? `<button type="button" class="tv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo: ${esc(it.nombre || '')}"><img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" loading="lazy"><span>${PLAY}</span></button>` : it.nombre ? `<a class="tv nov yts" href="${ytBusca(it.nombre)}" target="_blank" rel="noopener" aria-label="Buscar vídeo de ${esc(it.nombre)} en YouTube">${PLAY}<small>Buscar</small></a>` : '<span class="tv nov"></span>'}
     <div class="ti">${vid ? `<button type="button" class="tn tnv" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">${esc(it.nombre || '')} <small>▶ vídeo</small></button>` : `<b class="tn">${esc(it.nombre || '')}</b>`}<div class="tmeta">${rpe}${sr}${ds}<button type="button" class="tcm ${hay ? 'on' : ''}" data-hx="hCom|${k}" aria-pressed="${!!verC}" aria-label="${hay ? 'Ver comentario' : 'Escribir comentario'}">${ICO_BOCA}</button>${(() => { const l = videosDe(s.id, `${bi}|${ii}`, S.yo?.id), nv = l.some(v => corrNuevas(v).length); return `<button type="button" class="tcam ${l.length ? 'on' : ''} ${nv ? 'nuevo' : ''}" data-hx="exAb|${k}" aria-label="${l.length ? 'Ver tus vídeos de técnica' : 'Enviar un vídeo de técnica'}" title="Vídeo de técnica">${ICO_CAM}</button>`; })()}</div>${prev}</div>
     ${kg}<button type="button" class="tex" data-hx="exAb|${k}" aria-pressed="${!!abierto}" aria-label="Ver detalle">${abierto ? '⌃' : '⌄'}</button>
-    ${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
+    ${tipHTML(it)}${panel}${abierto ? `<div class="tdet">${itemDep(s, b, bi, ii, it, r)}</div>` : ''}</div>`;
 }
 function itemDep(s, b, bi, ii, it, r) {
   const vurl = vidDe(it), v = vidId(vurl), c = DEP[s.deporte]?.c;
