@@ -523,6 +523,7 @@ async function entrarCoach(clave, silencioso) {
     (j.datos.serie || []).forEach(x => { const r = D.referencia.find(d => d.id === x.id); if (r && !r.serie && x.serie) r.serie = x.serie; });
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
+    importarDominadas();
     LS.set('abs2-cache', { modo: 'coach', datos: D });
     migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); stravaSyncCoach(); pushCoach();
   } catch (e) {
@@ -610,6 +611,18 @@ async function importarFastForce() {
 
 // Paso único: carga en el perfil de David Lata las 24 sesiones de Hyrox en pareja (2/11–13/12), aunque coincidan
 // con las de sus grupos. Si el perfil no existe, lo crea sin PIN (lo elige él la primera vez que entra).
+// Paso único (23/12): dos ejercicios más para la progresión de dominadas, en Fuerza · Tracción.
+// Solo añade los que faltan, así que no pisa lo que el entrenador haya cambiado.
+async function importarDominadas() {
+  if (LS.get('abs2-mig-dominadas', false)) return;
+  try {
+    const docs = await (await fetch('migracion-dominadas.json', { cache: 'no-store' })).json();
+    const faltan = docs.filter(x => !byId('ejercicio', x.doc.id));
+    if (faltan.length) { guardar(faltan); renderCoach(); toast('Progresión de dominadas ampliada en la biblioteca', 3500); }
+    LS.set('abs2-mig-dominadas', true);
+  } catch (e) {}
+}
+
 async function importarHyroxDavid() {
   if (LS.get('abs2-mig-hyrox-dl', false)) return;
   try {
