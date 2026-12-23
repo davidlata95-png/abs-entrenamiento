@@ -524,7 +524,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); importarPlioAgilidad(); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -791,6 +791,18 @@ async function importarHyroxCadenas() {
     const libres = docs.filter(x => !D.registro.some(r => r.ses === x.doc.id));
     if (libres.length) { guardar(libres.map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }))); renderCoach(); toast('Nuevas cadenas de estaciones en los viernes de Hyrox', 3500); }
     LS.set('abs2-mig-hyrox-cadenas', true);
+  } catch (e) {}
+}
+
+// Paso único (23/12): progresión de pliometría y agilidad (6 ejercicios, de menos a más) en la biblioteca.
+// Solo añade los que faltan, así que no pisa lo que el entrenador haya cambiado.
+async function importarPlioAgilidad() {
+  if (LS.get('abs2-mig-plio-agilidad', false)) return;
+  try {
+    const docs = await (await fetch('migracion-pliometria-agilidad.json', { cache: 'no-store' })).json();
+    const faltan = docs.filter(x => !byId('ejercicio', x.doc.id));
+    if (faltan.length) { guardar(faltan); renderCoach(); toast('Progresión de pliometría y agilidad añadida a la biblioteca', 3500); }
+    LS.set('abs2-mig-plio-agilidad', true);
   } catch (e) {}
 }
 
@@ -2135,7 +2147,7 @@ function resultados(s) {
 }
 function itemDesde(ej) {
   const it = { id: uid(), ej: ej.id, nombre: ej.nombre, video: ej.video || '' };
-  ['reps', 'carga', 'rpe', 'desc', 'texto', 'dist', 'tiempo', 'ritmo', 'notas'].forEach(k => { if (ej.def?.[k]) it[k] = ej.def[k]; });
+  ['series', 'reps', 'carga', 'rpe', 'desc', 'texto', 'dist', 'tiempo', 'ritmo', 'notas'].forEach(k => { if (ej.def?.[k]) it[k] = ej.def[k]; });
   if (ej.texto && !it.texto) it.texto = ej.texto;
   return it;
 }
