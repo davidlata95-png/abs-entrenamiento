@@ -611,7 +611,7 @@ async function importarFastForce() {
 
 // Paso único: carga en el perfil de David Lata las 24 sesiones de Hyrox en pareja (2/11–13/12), aunque coincidan
 // con las de sus grupos. Si el perfil no existe, lo crea sin PIN (lo elige él la primera vez que entra).
-// Paso único (23/12): dos ejercicios más para la progresión de dominadas, en Fuerza · Tracción.
+// Paso único (23/12): tres ejercicios más para la progresión de dominadas, en Fuerza · Tracción.
 // Solo añade los que faltan, así que no pisa lo que el entrenador haya cambiado.
 async function importarDominadas() {
   if (LS.get('abs2-mig-dominadas', false)) return;

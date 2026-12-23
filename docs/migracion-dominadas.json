@@ -2,27 +2,40 @@
  {
   "tipo": "ejercicio",
   "doc": {
-   "id": "dominada-banco-inclinado",
-   "nombre": "Dominada boca abajo en banco inclinado",
+   "id": "dominada-pies-suelo",
+   "nombre": "Dominada con pies en el suelo",
    "deporte": "fuerza",
    "cat": "Fuerza · Tracción",
-   "video": "https://www.youtube.com/shorts/hLo0pN3Ha4M?start=0&end=10",
-   "texto": "Banco inclinado frente a la barra (multipower o rack), con un foam roller entre el banco y los muslos. Tumbado boca abajo, brazos estirados, tira hasta llevar el pecho a la barra. Progresión: cuanto más horizontal el banco, menos peso corporal mueves; ve inclinándolo más hasta llegar a la dominada.",
+   "video": "https://www.youtube.com/shorts/bw9GdVFBvcQ",
+   "texto": "Regresión de la dominada con pies en alto. Barra en el rack, sentado debajo con las rodillas flexionadas y los pies en el suelo; empuja con las piernas lo que necesites. Cuando la domines, sube los pies a un banco.",
    "def": {},
-   "fuente": "Progresión de dominadas · @expertobiomecanica (reel de Instagram DhN_qzEThKh, 23/12/26)"
+   "fuente": "Progresión de dominadas · @expertobiomecanica (reel de Instagram DhLkwMOTJx_, 23/12/26)"
   }
  },
  {
   "tipo": "ejercicio",
   "doc": {
    "id": "dominada-rack-chin",
-   "nombre": "Dominada con pies apoyados (rack chin)",
+   "nombre": "Dominada con pies en alto (rack chin)",
    "deporte": "fuerza",
    "cat": "Fuerza · Tracción",
-   "video": "https://www.youtube.com/shorts/zJ9AkMdlyKo",
-   "texto": "Barra en el rack y pies apoyados en un banco o en el suelo; las piernas ayudan solo lo necesario. Progresión (reparto del peso piernas-brazos): semana 1, 70-30; semana 2, 50-50; semana 3, 30-70; después, la primera dominada con todo el peso.",
+   "video": "https://www.youtube.com/shorts/igT6cLqL0ug",
+   "texto": "Barra en el rack y pies apoyados en un banco, sin cruzar las piernas; ayudan solo lo necesario. Progresión (reparto del peso piernas-brazos): semana 1, 70-30; semana 2, 50-50; semana 3, 30-70; después, la primera dominada con todo el peso. Más fácil: con los pies en el suelo.",
    "def": {},
    "fuente": "Progresión de dominadas · @expertobiomecanica (reel de Instagram DhLkwMOTJx_, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "dominada-banco-inclinado",
+   "nombre": "Dominada boca abajo en banco inclinado",
+   "deporte": "fuerza",
+   "cat": "Fuerza · Tracción",
+   "video": "https://www.youtube.com/shorts/hLo0pN3Ha4M",
+   "texto": "Banco inclinado frente a la barra (multipower o rack), con un foam roller entre el banco y los muslos. Tumbado boca abajo, brazos estirados, tira hasta llevar el pecho a la barra. Progresión: cuanto más horizontal el banco, menos peso corporal mueves; ve inclinándolo más hasta llegar a la dominada.",
+   "def": {},
+   "fuente": "Progresión de dominadas · @expertobiomecanica (reel de Instagram DhN_qzEThKh, 23/12/26)"
   }
  }
 ]
