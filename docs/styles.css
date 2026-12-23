@@ -932,3 +932,11 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .tv.yts{display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--muted);border:1px dashed var(--line)}
 .tv.yts svg{width:20px;height:20px}.tv.yts small{font-size:10.5px;font-weight:700}
 .tgym .tbv{font-size:12.5px;font-weight:700;gap:3px}
+
+/* Tip de técnica dentro de un ejercicio (remos): plegado en una línea */
+.tipej{margin:4px 0 2px;font-size:13px;font-weight:400}
+.tipej summary{display:inline-block;cursor:pointer;font-weight:700;color:var(--fg);background:var(--card2);border-radius:8px;padding:4px 10px;list-style:none}
+.tipej summary::-webkit-details-marker{display:none}
+.tipej summary::after{content:'\a0⌄'}.tipej[open] summary::after{content:'\a0⌃'}
+.te>.tipej{grid-column:2/-1}
+.tipej p{margin:6px 0 0;line-height:1.4}.tipej .lnk{display:inline-block;margin-top:6px}
