@@ -1,0 +1,104 @@
+[
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-1",
+   "nombre": "Pliometría y agilidad 1 · Toques rápidos en step",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/shorts/TZN6rW56sOI?start=0&end=10",
+   "texto": "Apoyos cortos en la punta del pie y brazos rápidos, a máxima velocidad. Que suene poco.",
+   "def": {
+    "series": "3",
+    "reps": "10\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-2",
+   "nombre": "Pliometría y agilidad 2 · Cambios de pierna en step",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/shorts/0Wp6OtSf98o",
+   "texto": "Cambia de pie en el aire con ritmo. Tronco quieto y alto, mirada al frente: cambian solo los pies.",
+   "def": {
+    "series": "3",
+    "reps": "15\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-3",
+   "nombre": "Pliometría y agilidad 3 · Toques a una pierna en step",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/shorts/0BLtjcStd4I?start=0&end=10",
+   "texto": "Toque rápido y ligero. La pierna que apoya no se hunde. Ritmo constante.",
+   "def": {
+    "series": "3",
+    "reps": "10\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-4",
+   "nombre": "Pliometría y agilidad 4 · Step-up explosivo en banco",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/watch?v=ub1yoDfkl84",
+   "texto": "Empuja rápido con el pie de arriba y lleva la rodilla al pecho; rodilla y brazo arriba a la vez.",
+   "def": {
+    "series": "3",
+    "reps": "15\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-5",
+   "nombre": "Pliometría y agilidad 5 · Impulso lateral al disco",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/shorts/18V_0rc-150?start=0&end=10",
+   "texto": "Un disco a cada lado: sal de lado al disco y vuelve rápido. Apoyo corto y coordinado.",
+   "def": {
+    "series": "3",
+    "reps": "20\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ },
+ {
+  "tipo": "ejercicio",
+  "doc": {
+   "id": "plio-agil-6",
+   "nombre": "Pliometría y agilidad 6 · Salto búlgaro",
+   "deporte": "fuerza",
+   "cat": "Saltos, pliometría y fuerza explosiva",
+   "video": "https://www.youtube.com/shorts/W9Lh0CI9_oM",
+   "texto": "Pie de atrás en el banco. Baja y empuja más fuerte hacia arriba; sube rápido.",
+   "def": {
+    "series": "3",
+    "reps": "15\"",
+    "desc": "60-90\""
+   },
+   "fuente": "Progresión de @ability.method (reel de Instagram DhOTMxYhTP3, 23/12/26)"
+  }
+ }
+]
