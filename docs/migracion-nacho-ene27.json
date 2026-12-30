@@ -1,0 +1,1594 @@
+[
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s1-d1",
+   "fecha": "2027-01-05",
+   "titulo": "Nacho · Día 1 · Empuje + cadera pesados",
+   "subtitulo": "Mesociclo enero · Semana 1/4 · Introducción · bilaterales 3×8 al 70 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "6",
+   "notas": "Semana 1/4: bilaterales 3 × 8 al 70 % del 1RM (RIR 4); ejercicios de 10 reps a RPE 5–6 (RIR 4). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 1,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Libro abierto en decúbito lateral",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Tumbado de lado con rodillas flexionadas; abre el brazo de arriba hacia el suelo siguiendo la mano con la mirada.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "90/90 de cadera con rotación",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Sentado con ambas rodillas a 90°; pasa de un lado a otro rotando la cadera sin mover el tronco.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Monster walk con miniband",
+       "reps": "10 pasos/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Banda sobre las rodillas, semisentadilla y pasos laterales sin que las rodillas se cierren.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Push-up plus",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "En posición de flexión con brazos rectos; separa las escápulas empujando el suelo y vuelve.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pase de pecho con balón a la pared (3 kg)",
+       "reps": "5",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Lanza explosivo con extensión completa de brazos y recoge sin frenar el ritmo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos verticales continuos con goma",
+       "reps": "4 seguidos",
+       "series": 3,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Goma anclada arriba y sujeta al arnés o cinturón para asistir el salto. Sin pausa: al caer rebota al instante con contacto mínimo y salta lo más alto; aterriza y aguanta 2 s solo tras el cuarto.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Empuje + Cadera (6 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de banca con barra",
+       "reps": "8",
+       "series": 3,
+       "rpe": "6",
+       "desc": "30 s",
+       "notas": "70 % del 1RM · RIR 4. Escápulas atrás y abajo, pies firmes; baja controlado al pecho y empuja sin rebote. Pines de seguridad.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Hip thrust con barra",
+       "reps": "8",
+       "series": 3,
+       "rpe": "6",
+       "desc": "2'",
+       "notas": "70 % del 1RM · RIR 4. Espalda alta en el banco, mentón recogido; sube hasta la extensión completa de cadera con 1 s de pausa arriba.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Tracción + Rodilla (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dominada asistida con goma, agarre supino",
+       "reps": "10",
+       "series": 3,
+       "rpe": "5–6",
+       "desc": "30 s",
+       "notas": "RIR 4. Usa cada semana una goma menos fuerte; 10 repeticiones limpias hasta la barbilla por encima de la barra.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla búlgara con mancuernas",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "5–6",
+       "desc": "90 s",
+       "notas": "RIR 4. Pie trasero en el banco, tronco erguido; rodilla delantera alineada con el pie.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dead bug con balón",
+       "reps": "8/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Zona lumbar pegada al suelo; baja brazo y pierna contrarios sin perder la presión sobre el balón.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Tibial anterior con banda",
+       "reps": "15",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sentado con la banda en el empeine; lleva la punta del pie hacia ti y vuelve lento.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Plancha lateral Copenhague con peso (palanca corta)",
+       "reps": "5 s/lado",
+       "series": 4,
+       "rpe": "7",
+       "desc": "45 s",
+       "notas": "Rodilla de arriba apoyada en el banco y disco o mancuerna sujetos contra el pecho; eleva la cadera y mantén 5 s con la línea del cuerpo recta.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s1-d2",
+   "fecha": "2027-01-07",
+   "titulo": "Nacho · Día 2 · Tracción + rodilla pesados",
+   "subtitulo": "Mesociclo enero · Semana 1/4 · Introducción · bilaterales 3×8 al 70 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "6",
+   "notas": "Semana 1/4: bilaterales 3 × 8 al 70 % del 1RM (RIR 4); ejercicios de 10 reps a RPE 5–6 (RIR 4). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 1,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de tobillo: rodilla a la pared",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Talón apoyado; lleva la rodilla a la pared sin que se despegue el talón.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Deslizamientos en pared (wall slides)",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Espalda y antebrazos pegados a la pared; sube y baja los brazos sin arquear la zona lumbar.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo a 1 pierna",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Empuja con el talón y la pelvis nivelada; 1 s arriba.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull con banda",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Tira de la banda hacia la cara abriendo los codos; escápulas atrás sin encoger los hombros.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Slam de balón al suelo (4 kg)",
+       "reps": "5",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Balón arriba con brazos largos y lánzalo al suelo con todo el cuerpo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos horizontales continuos a pies juntos",
+       "reps": "3 seguidos",
+       "series": 3,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Sin pausa entre saltos: al caer rebota al instante con el menor contacto posible y salta lo más lejos; solo al tercero aterriza y aguanta 2 s.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Tracción + Rodilla (6 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Seal row con barra",
+       "reps": "8",
+       "series": 3,
+       "rpe": "6",
+       "desc": "30 s",
+       "notas": "70 % del 1RM · RIR 4. Tumbado boca abajo en banco alto; barra al banco sin despegar el pecho ni impulsarte.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla en jaca (Smith)",
+       "reps": "8",
+       "series": 3,
+       "rpe": "6",
+       "desc": "2'",
+       "notas": "70 % del 1RM · RIR 4. Pies ligeramente adelantados, baja a paralelo con el tronco firme y sube sin perder la tensión.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Empuje + Cadera (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de hombro landmine a 1 brazo, medio arrodillado",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "5–6",
+       "desc": "30 s",
+       "notas": "RIR 4. Extremo de la barra en la mano a la altura del hombro; glúteo apretado y costillas abajo, empuja en diagonal hacia arriba sin inclinar el tronco.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Peso muerto rumano a 1 pierna con mancuerna",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "5–6",
+       "desc": "90 s",
+       "notas": "RIR 4. Cadera atrás con la pierna libre en línea con el tronco; espalda neutra.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bird dog con banda",
+       "reps": "8/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Extiende brazo y pierna contrarios contra la banda sin girar la pelvis.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Gemelo a 1 pierna en step (rodilla extendida)",
+       "reps": "12/pierna",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sube a tope y baja en 3 s por debajo del escalón.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Rotación externa de hombro con banda",
+       "reps": "12/brazo",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Codo pegado al costado a 90°; rota hacia fuera sin mover el codo.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s2-d1",
+   "fecha": "2027-01-12",
+   "titulo": "Nacho · Día 1 · Empuje + cadera pesados",
+   "subtitulo": "Mesociclo enero · Semana 2/4 · Acumulación · bilaterales 3×6 al 75 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "7",
+   "notas": "Semana 2/4: bilaterales 3 × 6 al 75 % del 1RM (RIR 3); ejercicios de 10 reps a RPE 6 (RIR 3–4). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 2,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Libro abierto en decúbito lateral",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Tumbado de lado con rodillas flexionadas; abre el brazo de arriba hacia el suelo siguiendo la mano con la mirada.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "90/90 de cadera con rotación",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Sentado con ambas rodillas a 90°; pasa de un lado a otro rotando la cadera sin mover el tronco.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Monster walk con miniband",
+       "reps": "10 pasos/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Banda sobre las rodillas, semisentadilla y pasos laterales sin que las rodillas se cierren.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Push-up plus",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "En posición de flexión con brazos rectos; separa las escápulas empujando el suelo y vuelve.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pase de pecho con balón a la pared (3 kg)",
+       "reps": "5",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Lanza explosivo con extensión completa de brazos y recoge sin frenar el ritmo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos verticales continuos con goma",
+       "reps": "4 seguidos",
+       "series": 3,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Goma anclada arriba y sujeta al arnés o cinturón para asistir el salto. Sin pausa: al caer rebota al instante con contacto mínimo y salta lo más alto; aterriza y aguanta 2 s solo tras el cuarto.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Empuje + Cadera (6 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de banca con barra",
+       "reps": "6",
+       "series": 3,
+       "rpe": "7",
+       "desc": "30 s",
+       "notas": "75 % del 1RM · RIR 3. Escápulas atrás y abajo, pies firmes; baja controlado al pecho y empuja sin rebote. Pines de seguridad.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Hip thrust con barra",
+       "reps": "6",
+       "series": 3,
+       "rpe": "7",
+       "desc": "2'",
+       "notas": "75 % del 1RM · RIR 3. Espalda alta en el banco, mentón recogido; sube hasta la extensión completa de cadera con 1 s de pausa arriba.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Tracción + Rodilla (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dominada asistida con goma, agarre supino",
+       "reps": "10",
+       "series": 3,
+       "rpe": "6",
+       "desc": "30 s",
+       "notas": "RIR 3–4. Usa cada semana una goma menos fuerte; 10 repeticiones limpias hasta la barbilla por encima de la barra.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla búlgara con mancuernas",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6",
+       "desc": "90 s",
+       "notas": "RIR 3–4. Pie trasero en el banco, tronco erguido; rodilla delantera alineada con el pie.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dead bug con balón",
+       "reps": "8/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Zona lumbar pegada al suelo; baja brazo y pierna contrarios sin perder la presión sobre el balón.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Tibial anterior con banda",
+       "reps": "15",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sentado con la banda en el empeine; lleva la punta del pie hacia ti y vuelve lento.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Plancha lateral Copenhague con peso (palanca corta)",
+       "reps": "5 s/lado",
+       "series": 4,
+       "rpe": "7",
+       "desc": "45 s",
+       "notas": "Rodilla de arriba apoyada en el banco y disco o mancuerna sujetos contra el pecho; eleva la cadera y mantén 5 s con la línea del cuerpo recta.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s2-d2",
+   "fecha": "2027-01-14",
+   "titulo": "Nacho · Día 2 · Tracción + rodilla pesados",
+   "subtitulo": "Mesociclo enero · Semana 2/4 · Acumulación · bilaterales 3×6 al 75 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "7",
+   "notas": "Semana 2/4: bilaterales 3 × 6 al 75 % del 1RM (RIR 3); ejercicios de 10 reps a RPE 6 (RIR 3–4). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 2,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de tobillo: rodilla a la pared",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Talón apoyado; lleva la rodilla a la pared sin que se despegue el talón.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Deslizamientos en pared (wall slides)",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Espalda y antebrazos pegados a la pared; sube y baja los brazos sin arquear la zona lumbar.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo a 1 pierna",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Empuja con el talón y la pelvis nivelada; 1 s arriba.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull con banda",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Tira de la banda hacia la cara abriendo los codos; escápulas atrás sin encoger los hombros.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Slam de balón al suelo (4 kg)",
+       "reps": "5",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Balón arriba con brazos largos y lánzalo al suelo con todo el cuerpo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos horizontales continuos a pies juntos",
+       "reps": "3 seguidos",
+       "series": 3,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Sin pausa entre saltos: al caer rebota al instante con el menor contacto posible y salta lo más lejos; solo al tercero aterriza y aguanta 2 s.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Tracción + Rodilla (6 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Seal row con barra",
+       "reps": "6",
+       "series": 3,
+       "rpe": "7",
+       "desc": "30 s",
+       "notas": "75 % del 1RM · RIR 3. Tumbado boca abajo en banco alto; barra al banco sin despegar el pecho ni impulsarte.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla en jaca (Smith)",
+       "reps": "6",
+       "series": 3,
+       "rpe": "7",
+       "desc": "2'",
+       "notas": "75 % del 1RM · RIR 3. Pies ligeramente adelantados, baja a paralelo con el tronco firme y sube sin perder la tensión.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Empuje + Cadera (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de hombro landmine a 1 brazo, medio arrodillado",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "6",
+       "desc": "30 s",
+       "notas": "RIR 3–4. Extremo de la barra en la mano a la altura del hombro; glúteo apretado y costillas abajo, empuja en diagonal hacia arriba sin inclinar el tronco.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Peso muerto rumano a 1 pierna con mancuerna",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6",
+       "desc": "90 s",
+       "notas": "RIR 3–4. Cadera atrás con la pierna libre en línea con el tronco; espalda neutra.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bird dog con banda",
+       "reps": "8/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Extiende brazo y pierna contrarios contra la banda sin girar la pelvis.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Gemelo a 1 pierna en step (rodilla extendida)",
+       "reps": "12/pierna",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sube a tope y baja en 3 s por debajo del escalón.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Rotación externa de hombro con banda",
+       "reps": "12/brazo",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Codo pegado al costado a 90°; rota hacia fuera sin mover el codo.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s3-d1",
+   "fecha": "2027-01-19",
+   "titulo": "Nacho · Día 1 · Empuje + cadera pesados",
+   "subtitulo": "Mesociclo enero · Semana 3/4 · Carga alta · bilaterales 4×6 al 77,5 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "7,5",
+   "notas": "Semana 3/4: bilaterales 4 × 6 al 77,5 % del 1RM (RIR 2–3); ejercicios de 10 reps a RPE 6–7 (RIR 3). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 3,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Libro abierto en decúbito lateral",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Tumbado de lado con rodillas flexionadas; abre el brazo de arriba hacia el suelo siguiendo la mano con la mirada.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "90/90 de cadera con rotación",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Sentado con ambas rodillas a 90°; pasa de un lado a otro rotando la cadera sin mover el tronco.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Monster walk con miniband",
+       "reps": "12 pasos/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Banda sobre las rodillas, semisentadilla y pasos laterales sin que las rodillas se cierren.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Push-up plus",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "En posición de flexión con brazos rectos; separa las escápulas empujando el suelo y vuelve.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pase de pecho con balón a la pared (3 kg)",
+       "reps": "5",
+       "series": 4,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Lanza explosivo con extensión completa de brazos y recoge sin frenar el ritmo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos verticales continuos con goma",
+       "reps": "4 seguidos",
+       "series": 4,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Goma anclada arriba y sujeta al arnés o cinturón para asistir el salto. Sin pausa: al caer rebota al instante con contacto mínimo y salta lo más alto; aterriza y aguanta 2 s solo tras el cuarto.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Empuje + Cadera (6 reps)",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de banca con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "7,5",
+       "desc": "30 s",
+       "notas": "77,5 % del 1RM · RIR 2–3. Escápulas atrás y abajo, pies firmes; baja controlado al pecho y empuja sin rebote. Pines de seguridad.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Hip thrust con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "7,5",
+       "desc": "2'",
+       "notas": "77,5 % del 1RM · RIR 2–3. Espalda alta en el banco, mentón recogido; sube hasta la extensión completa de cadera con 1 s de pausa arriba.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Tracción + Rodilla (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dominada asistida con goma, agarre supino",
+       "reps": "10",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "30 s",
+       "notas": "RIR 3. Usa cada semana una goma menos fuerte; 10 repeticiones limpias hasta la barbilla por encima de la barra.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla búlgara con mancuernas",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "90 s",
+       "notas": "RIR 3. Pie trasero en el banco, tronco erguido; rodilla delantera alineada con el pie.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dead bug con balón",
+       "reps": "10/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Zona lumbar pegada al suelo; baja brazo y pierna contrarios sin perder la presión sobre el balón.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Tibial anterior con banda",
+       "reps": "20",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sentado con la banda en el empeine; lleva la punta del pie hacia ti y vuelve lento.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Plancha lateral Copenhague con peso (palanca corta)",
+       "reps": "5 s/lado",
+       "series": 4,
+       "rpe": "7",
+       "desc": "45 s",
+       "notas": "Rodilla de arriba apoyada en el banco y disco o mancuerna sujetos contra el pecho; eleva la cadera y mantén 5 s con la línea del cuerpo recta.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s3-d2",
+   "fecha": "2027-01-21",
+   "titulo": "Nacho · Día 2 · Tracción + rodilla pesados",
+   "subtitulo": "Mesociclo enero · Semana 3/4 · Carga alta · bilaterales 4×6 al 77,5 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "7,5",
+   "notas": "Semana 3/4: bilaterales 4 × 6 al 77,5 % del 1RM (RIR 2–3); ejercicios de 10 reps a RPE 6–7 (RIR 3). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 3,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de tobillo: rodilla a la pared",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Talón apoyado; lleva la rodilla a la pared sin que se despegue el talón.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Deslizamientos en pared (wall slides)",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Espalda y antebrazos pegados a la pared; sube y baja los brazos sin arquear la zona lumbar.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo a 1 pierna",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Empuja con el talón y la pelvis nivelada; 1 s arriba.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull con banda",
+       "reps": "15",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Tira de la banda hacia la cara abriendo los codos; escápulas atrás sin encoger los hombros.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Slam de balón al suelo (4 kg)",
+       "reps": "5",
+       "series": 4,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Balón arriba con brazos largos y lánzalo al suelo con todo el cuerpo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos horizontales continuos a pies juntos",
+       "reps": "3 seguidos",
+       "series": 4,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Sin pausa entre saltos: al caer rebota al instante con el menor contacto posible y salta lo más lejos; solo al tercero aterriza y aguanta 2 s.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Tracción + Rodilla (6 reps)",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Seal row con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "7,5",
+       "desc": "30 s",
+       "notas": "77,5 % del 1RM · RIR 2–3. Tumbado boca abajo en banco alto; barra al banco sin despegar el pecho ni impulsarte.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla en jaca (Smith)",
+       "reps": "6",
+       "series": 4,
+       "rpe": "7,5",
+       "desc": "2'",
+       "notas": "77,5 % del 1RM · RIR 2–3. Pies ligeramente adelantados, baja a paralelo con el tronco firme y sube sin perder la tensión.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Empuje + Cadera (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de hombro landmine a 1 brazo, medio arrodillado",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "30 s",
+       "notas": "RIR 3. Extremo de la barra en la mano a la altura del hombro; glúteo apretado y costillas abajo, empuja en diagonal hacia arriba sin inclinar el tronco.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Peso muerto rumano a 1 pierna con mancuerna",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "90 s",
+       "notas": "RIR 3. Cadera atrás con la pierna libre en línea con el tronco; espalda neutra.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bird dog con banda",
+       "reps": "10/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Extiende brazo y pierna contrarios contra la banda sin girar la pelvis.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Gemelo a 1 pierna en step (rodilla extendida)",
+       "reps": "15/pierna",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sube a tope y baja en 3 s por debajo del escalón.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Rotación externa de hombro con banda",
+       "reps": "15/brazo",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Codo pegado al costado a 90°; rota hacia fuera sin mover el codo.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s4-d1",
+   "fecha": "2027-01-26",
+   "titulo": "Nacho · Día 1 · Empuje + cadera pesados",
+   "subtitulo": "Mesociclo enero · Semana 4/4 · Pico · bilaterales 4×6 al 80 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "8",
+   "notas": "Semana 4/4: bilaterales 4 × 6 al 80 % del 1RM (RIR 2); ejercicios de 10 reps a RPE 6–7 (RIR 3). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 4,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Libro abierto en decúbito lateral",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Tumbado de lado con rodillas flexionadas; abre el brazo de arriba hacia el suelo siguiendo la mano con la mirada.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "90/90 de cadera con rotación",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Sentado con ambas rodillas a 90°; pasa de un lado a otro rotando la cadera sin mover el tronco.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Monster walk con miniband",
+       "reps": "12 pasos/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Banda sobre las rodillas, semisentadilla y pasos laterales sin que las rodillas se cierren.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Push-up plus",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "En posición de flexión con brazos rectos; separa las escápulas empujando el suelo y vuelve.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pase de pecho con balón a la pared (3 kg)",
+       "reps": "5",
+       "series": 4,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Lanza explosivo con extensión completa de brazos y recoge sin frenar el ritmo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos verticales continuos con goma",
+       "reps": "4 seguidos",
+       "series": 4,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Goma anclada arriba y sujeta al arnés o cinturón para asistir el salto. Sin pausa: al caer rebota al instante con contacto mínimo y salta lo más alto; aterriza y aguanta 2 s solo tras el cuarto.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Empuje + Cadera (6 reps)",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de banca con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "8",
+       "desc": "30 s",
+       "notas": "80 % del 1RM · RIR 2. Escápulas atrás y abajo, pies firmes; baja controlado al pecho y empuja sin rebote. Pines de seguridad.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Hip thrust con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "8",
+       "desc": "2'",
+       "notas": "80 % del 1RM · RIR 2. Espalda alta en el banco, mentón recogido; sube hasta la extensión completa de cadera con 1 s de pausa arriba.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Tracción + Rodilla (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dominada asistida con goma, agarre supino",
+       "reps": "10",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "30 s",
+       "notas": "RIR 3. Usa cada semana una goma menos fuerte; 10 repeticiones limpias hasta la barbilla por encima de la barra.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla búlgara con mancuernas",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "90 s",
+       "notas": "RIR 3. Pie trasero en el banco, tronco erguido; rodilla delantera alineada con el pie.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Dead bug con balón",
+       "reps": "10/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Zona lumbar pegada al suelo; baja brazo y pierna contrarios sin perder la presión sobre el balón.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Tibial anterior con banda",
+       "reps": "20",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sentado con la banda en el empeine; lleva la punta del pie hacia ti y vuelve lento.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Plancha lateral Copenhague con peso (palanca corta)",
+       "reps": "5 s/lado",
+       "series": 4,
+       "rpe": "7",
+       "desc": "45 s",
+       "notas": "Rodilla de arriba apoyada en el banco y disco o mancuerna sujetos contra el pecho; eleva la cadera y mantén 5 s con la línea del cuerpo recta.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "nacho-ene27-s4-d2",
+   "fecha": "2027-01-28",
+   "titulo": "Nacho · Día 2 · Tracción + rodilla pesados",
+   "subtitulo": "Mesociclo enero · Semana 4/4 · Pico · bilaterales 4×6 al 80 %",
+   "deporte": "fuerza",
+   "duracion": "60",
+   "rpeObj": "8",
+   "notas": "Semana 4/4: bilaterales 4 × 6 al 80 % del 1RM (RIR 2); ejercicios de 10 reps a RPE 6–7 (RIR 3). Biserie: 30 s entre ejercicios y descanso largo entre vueltas. Si no hay 1RM reciente, ajusta el peso por RPE.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "nacho-ene-27",
+    "semana": 4,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Movilidad de tobillo: rodilla a la pared",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Talón apoyado; lleva la rodilla a la pared sin que se despegue el talón.",
+       "id": "i0_0",
+       "video": ""
+      },
+      {
+       "nombre": "Deslizamientos en pared (wall slides)",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Espalda y antebrazos pegados a la pared; sube y baja los brazos sin arquear la zona lumbar.",
+       "id": "i0_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Puente de glúteo a 1 pierna",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Empuja con el talón y la pelvis nivelada; 1 s arriba.",
+       "id": "i1_0",
+       "video": ""
+      },
+      {
+       "nombre": "Face pull con banda",
+       "reps": "15",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Tira de la banda hacia la cara abriendo los codos; escápulas atrás sin encoger los hombros.",
+       "id": "i1_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Pliometría y power",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Slam de balón al suelo (4 kg)",
+       "reps": "5",
+       "series": 4,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Balón arriba con brazos largos y lánzalo al suelo con todo el cuerpo.",
+       "id": "i2_0",
+       "video": ""
+      },
+      {
+       "nombre": "Saltos horizontales continuos a pies juntos",
+       "reps": "3 seguidos",
+       "series": 4,
+       "rpe": "",
+       "desc": "60 s",
+       "notas": "Sin pausa entre saltos: al caer rebota al instante con el menor contacto posible y salta lo más lejos; solo al tercero aterriza y aguanta 2 s.",
+       "id": "i2_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 1 · Tracción + Rodilla (6 reps)",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Seal row con barra",
+       "reps": "6",
+       "series": 4,
+       "rpe": "8",
+       "desc": "30 s",
+       "notas": "80 % del 1RM · RIR 2. Tumbado boca abajo en banco alto; barra al banco sin despegar el pecho ni impulsarte.",
+       "id": "i3_0",
+       "video": ""
+      },
+      {
+       "nombre": "Sentadilla en jaca (Smith)",
+       "reps": "6",
+       "series": 4,
+       "rpe": "8",
+       "desc": "2'",
+       "notas": "80 % del 1RM · RIR 2. Pies ligeramente adelantados, baja a paralelo con el tronco firme y sube sin perder la tensión.",
+       "id": "i3_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Fuerza 2 · Empuje + Cadera (10 reps)",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Press de hombro landmine a 1 brazo, medio arrodillado",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "30 s",
+       "notas": "RIR 3. Extremo de la barra en la mano a la altura del hombro; glúteo apretado y costillas abajo, empuja en diagonal hacia arriba sin inclinar el tronco.",
+       "id": "i4_0",
+       "video": ""
+      },
+      {
+       "nombre": "Peso muerto rumano a 1 pierna con mancuerna",
+       "reps": "10/pierna",
+       "series": 3,
+       "rpe": "6–7",
+       "desc": "90 s",
+       "notas": "RIR 3. Cadera atrás con la pierna libre en línea con el tronco; espalda neutra.",
+       "id": "i4_1",
+       "video": ""
+      }
+     ]
+    },
+    {
+     "id": "b5",
+     "nombre": "Accesorio · Prevención y core",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Bird dog con banda",
+       "reps": "10/lado",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Extiende brazo y pierna contrarios contra la banda sin girar la pelvis.",
+       "id": "i5_0",
+       "video": ""
+      },
+      {
+       "nombre": "Gemelo a 1 pierna en step (rodilla extendida)",
+       "reps": "15/pierna",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Sube a tope y baja en 3 s por debajo del escalón.",
+       "id": "i5_1",
+       "video": ""
+      },
+      {
+       "nombre": "Rotación externa de hombro con banda",
+       "reps": "15/brazo",
+       "series": 3,
+       "rpe": "",
+       "desc": "30 s",
+       "notas": "Codo pegado al costado a 90°; rota hacia fuera sin mover el codo.",
+       "id": "i5_2",
+       "video": ""
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

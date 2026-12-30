@@ -524,7 +524,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); importarNoaEne27().then(importarNoaEne27Fechas); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); importarNoaEne27().then(importarNoaEne27Fechas); importarNachoEne27(); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -820,6 +820,24 @@ async function importarNoaEne27Fechas() {
     const cambios = docs.map(x => { const s = byId('sesion', x.doc.id); return s && s.fecha !== x.doc.fecha ? { tipo: 'sesion', doc: { ...s, fecha: x.doc.fecha, diaTxt: x.doc.diaTxt, subtitulo: x.doc.subtitulo, plan: x.doc.plan } } : null; }).filter(Boolean);
     if (cambios.length) { guardar(cambios); renderCoach(); toast('Mesociclo de Noa: empieza hoy, 30 de diciembre', 3500); }
     LS.set('abs2-mig-noa-ene27-f2', true);
+  } catch (e) {}
+}
+
+/* Nacho Varela · mesociclo de fuerza enero 2027 (4 semanas, martes y jueves). Solo en ABS. */
+async function importarNachoEne27() {
+  if (LS.get('abs2-mig-nacho-ene27', false)) return;
+  try {
+    const docs = await (await fetch('migracion-nacho-ene27.json', { cache: 'no-store' })).json();
+    const n = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const todos = D.deportista.filter(x => n(x.nombre).startsWith('nacho'));
+    const pref = todos.filter(x => n(x.nombre).includes('varela'));
+    const lista = pref.length ? pref : todos;
+    let d = lista.find(x => !x.archivado) || lista[0];
+    const nuevos = [];
+    if (!d) { d = { id: 'd' + uid(), nombre: 'Nacho Varela Pérez', pin: '', deportes: ['fuerza'], grupos: [], notas: 'Triatlón. 2 sesiones de fuerza/semana (martes y jueves). Objetivo: dominadas.' }; nuevos.push({ tipo: 'deportista', doc: d }); }
+    const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
+    if (nuevos.length || faltan.length) { guardar([...nuevos, ...faltan]); renderCoach(); toast('Nuevo mesociclo de Nacho (enero, 8 sesiones)', 3500); }
+    LS.set('abs2-mig-nacho-ene27', true);
   } catch (e) {}
 }
 
