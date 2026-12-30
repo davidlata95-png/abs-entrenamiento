@@ -1,0 +1,1290 @@
+[
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s1-d2",
+   "fecha": "2027-01-05",
+   "titulo": "Noa · Fullbody A",
+   "subtitulo": "Mesociclo xaneiro · Semana 1/4 · Técnica 3×12",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "6",
+   "notas": "Técnica: semana para aprender os movementos. Peso que permita facer 2-3 repeticións máis do que marca. Baixada lenta (3 s). Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 1,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Apertura torácica en cuadrupedia",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Pon unha almofada baixo os xeonllos. Xira mirando á man que sobe, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/gCZjeuzjLeI"
+      },
+      {
+       "nombre": "Rana dinámica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Almofada baixo os xeonllos. Vai cara atrás só ata onde a cadeira deixe, sen dor no xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/VBFZaN9yrOI"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Rotación externa tumbado de lado",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Mancuerna lixeira (0,5-2 kg). Cóbado pegado ao corpo cunha toalla enrolada.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/dIpVOai4pBM"
+      },
+      {
+       "nombre": "Bird dog con pausa",
+       "reps": "6/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Pausa de 2 s co brazo e a perna estirados. Espalda quieta, como se levases un vaso de auga enriba.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/shorts/SVjF5LbfDrw"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Peso muerto rumano con mancuernas",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Xeonllos un pouco dobrados e quietos; leva o cu cara atrás e baixa as mancuernas pegadas ás pernas ata media tibia.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/RYV6Zq_8Z0w"
+      },
+      {
+       "nombre": "Press de banca en multipower",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Banco centrado para que a barra baixe á altura do esterno (liña dos mamilos). Cabeza apoiada no banco, pés no chan. Baixa en 3 s ata rozar o peito e sube sen bloquear de golpe os cóbados. Pon os topes de seguridade xusto por riba do peito. Semana 1 só coa barra.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/XFYMLdlaq04"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Empuje de trineo",
+       "reps": "10 m",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Brazos estirados, mans na parte alta dos postes, corpo inclinado a 45º en liña recta (cabeza-costas-cadeira). Pasos curtos e continuos empuxando co pé enteiro, sen correr. Mirada ao chan un metro por diante, sen levantar a cabeza. Semana 1 co trineo baleiro ou case; sobe o peso cada semana se non hai dor.",
+       "video": "https://www.youtube.com/shorts/5h4u9uO7s8I",
+       "id": "i3_0"
+      },
+      {
+       "nombre": "Remo con mancuernas con apoyo de pecho en banco inclinado",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Peito apoiado, pescozo longo. Leva os cóbados cara atrás e xunta as escápulas 1 s.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/2ByilQ4NaAs"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Toques de talón tumbada (heel taps)",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada boca arriba, cabeza apoiada, cadeira e xeonllos a 90º. Baixa un talón a tocar o chan e volve, alternando. Lumbar pegada ao chan todo o tempo.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/9ltoG3d8lyU"
+      },
+      {
+       "nombre": "Patada de glúteo en polea baja",
+       "reps": "10/pierna",
+       "series": 2,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Agárrate á máquina, tronco lixeiramente inclinado. Leva a perna cara atrás co glúteo, sen arquear a lumbar.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/A9aN_L4vexk"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s1-d4",
+   "fecha": "2027-01-07",
+   "titulo": "Noa · Fullbody B",
+   "subtitulo": "Mesociclo xaneiro · Semana 1/4 · Técnica 3×12",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "6",
+   "notas": "Técnica: semana para aprender os movementos. Peso que permita facer 2-3 repeticións máis do que marca. Baixada lenta (3 s). Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 1,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Estiramiento de dorsal en banco con pica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Cóbados no banco, pica nas mans. Leva o peito cara ao chan respirando, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/sSeGaaOTXbo"
+      },
+      {
+       "nombre": "Movilidad de tobillo de pie contra la pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "De pé, un pé diante preto da parede. Leva o xeonllo cara á parede sen levantar o talón. Só ata onde non moleste o xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/vGGLPwlbAl0"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-apart con banda",
+       "reps": "10",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Brazos á altura do peito. Abre a goma xuntando escápulas, sen encoller ombreiros.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/Jcn93rBhUps"
+      },
+      {
+       "nombre": "Abducción isométrica de cadera contra la pared",
+       "reps": "30 s/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "De lado á parede, empuxa a parede co xeonllo da perna de dentro (dobrado a 90º). Notarás o glúteo da perna de apoio.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/watch?v=TS7tLpZhhPA&start=0&end=10"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-through en polea",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "De costas á polea, corda entre as pernas. Bisagra de cadeira: cu atrás e logo aperta glúteos para erguerte. Xeonllos case quietos.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/nQ7zAx020fI"
+      },
+      {
+       "nombre": "Press de pecho en polea de pie",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Un pé diante, abdome firme. Empuxa as asas cara diante á altura do peito, sen adiantar a cabeza.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/wvnNxJOVH14"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla en Smith (o jaca)",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Faina na jaca: costas e cabeza apoiadas. Recorrido curto, xeonllos ata 60-70º. Se doe, acurta máis o percorrido.",
+       "id": "i3_0",
+       "video": "https://www.youtube.com/shorts/iKCJCydYYrE"
+      },
+      {
+       "nombre": "Jalón unilateral sentado en polea alta",
+       "reps": "12/brazo",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'30",
+       "notas": "Sentada, tira cara á cadeira levando o cóbado abaixo. Ombreiro lonxe da orella.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/l3Ml4g83zIU"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Crunch inverso en banco",
+       "reps": "10",
+       "series": 2,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada, agárrate ao banco por detrás da cabeza (que queda apoiada). Leva os xeonllos ao peito despegando un pouco a pelve, baixa lento.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/l2AH6gMvY4c"
+      },
+      {
+       "nombre": "Abducción de cadera en polea de pie",
+       "reps": "10/pierna",
+       "series": 2,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Tobilleira na polea baixa. Leva a perna cara a fóra sen inclinar o tronco.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/no8JrJ4wxIw"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s2-d2",
+   "fecha": "2027-01-12",
+   "titulo": "Noa · Fullbody A",
+   "subtitulo": "Mesociclo xaneiro · Semana 2/4 · Carga 3×10",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "7",
+   "notas": "Sube un pouco o peso respecto á semana 1 (2-5 %). Debe custar, pero coa técnica perfecta. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 2,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Apertura torácica en cuadrupedia",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Pon unha almofada baixo os xeonllos. Xira mirando á man que sobe, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/gCZjeuzjLeI"
+      },
+      {
+       "nombre": "Rana dinámica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Almofada baixo os xeonllos. Vai cara atrás só ata onde a cadeira deixe, sen dor no xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/VBFZaN9yrOI"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Rotación externa tumbado de lado",
+       "reps": "12/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Mancuerna lixeira (0,5-2 kg). Cóbado pegado ao corpo cunha toalla enrolada.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/dIpVOai4pBM"
+      },
+      {
+       "nombre": "Bird dog con pausa",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Pausa de 2 s co brazo e a perna estirados. Espalda quieta, como se levases un vaso de auga enriba.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/shorts/SVjF5LbfDrw"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Peso muerto rumano con mancuernas",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Xeonllos un pouco dobrados e quietos; leva o cu cara atrás e baixa as mancuernas pegadas ás pernas ata media tibia.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/RYV6Zq_8Z0w"
+      },
+      {
+       "nombre": "Press de banca en multipower",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Banco centrado para que a barra baixe á altura do esterno (liña dos mamilos). Cabeza apoiada no banco, pés no chan. Baixa en 3 s ata rozar o peito e sube sen bloquear de golpe os cóbados. Pon os topes de seguridade xusto por riba do peito. Semana 1 só coa barra.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/XFYMLdlaq04"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Empuje de trineo",
+       "reps": "12 m",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Brazos estirados, mans na parte alta dos postes, corpo inclinado a 45º en liña recta (cabeza-costas-cadeira). Pasos curtos e continuos empuxando co pé enteiro, sen correr. Mirada ao chan un metro por diante, sen levantar a cabeza. Semana 1 co trineo baleiro ou case; sobe o peso cada semana se non hai dor.",
+       "video": "https://www.youtube.com/shorts/5h4u9uO7s8I",
+       "id": "i3_0"
+      },
+      {
+       "nombre": "Remo con mancuernas con apoyo de pecho en banco inclinado",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Peito apoiado, pescozo longo. Leva os cóbados cara atrás e xunta as escápulas 1 s.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/2ByilQ4NaAs"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Toques de talón tumbada (heel taps)",
+       "reps": "12/lado",
+       "series": 2,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada boca arriba, cabeza apoiada, cadeira e xeonllos a 90º. Baixa un talón a tocar o chan e volve, alternando. Lumbar pegada ao chan todo o tempo.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/9ltoG3d8lyU"
+      },
+      {
+       "nombre": "Patada de glúteo en polea baja",
+       "reps": "12/pierna",
+       "series": 2,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Agárrate á máquina, tronco lixeiramente inclinado. Leva a perna cara atrás co glúteo, sen arquear a lumbar.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/A9aN_L4vexk"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s2-d4",
+   "fecha": "2027-01-14",
+   "titulo": "Noa · Fullbody B",
+   "subtitulo": "Mesociclo xaneiro · Semana 2/4 · Carga 3×10",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "7",
+   "notas": "Sube un pouco o peso respecto á semana 1 (2-5 %). Debe custar, pero coa técnica perfecta. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 2,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Estiramiento de dorsal en banco con pica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Cóbados no banco, pica nas mans. Leva o peito cara ao chan respirando, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/sSeGaaOTXbo"
+      },
+      {
+       "nombre": "Movilidad de tobillo de pie contra la pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "De pé, un pé diante preto da parede. Leva o xeonllo cara á parede sen levantar o talón. Só ata onde non moleste o xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/vGGLPwlbAl0"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-apart con banda",
+       "reps": "12",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Brazos á altura do peito. Abre a goma xuntando escápulas, sen encoller ombreiros.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/Jcn93rBhUps"
+      },
+      {
+       "nombre": "Abducción isométrica de cadera contra la pared",
+       "reps": "40 s/lado",
+       "series": 2,
+       "rpe": "5",
+       "desc": "",
+       "notas": "De lado á parede, empuxa a parede co xeonllo da perna de dentro (dobrado a 90º). Notarás o glúteo da perna de apoio.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/watch?v=TS7tLpZhhPA&start=0&end=10"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-through en polea",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "De costas á polea, corda entre as pernas. Bisagra de cadeira: cu atrás e logo aperta glúteos para erguerte. Xeonllos case quietos.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/nQ7zAx020fI"
+      },
+      {
+       "nombre": "Press de pecho en polea de pie",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Un pé diante, abdome firme. Empuxa as asas cara diante á altura do peito, sen adiantar a cabeza.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/wvnNxJOVH14"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla en Smith (o jaca)",
+       "reps": "10",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Faina na jaca: costas e cabeza apoiadas. Recorrido curto, xeonllos ata 60-70º. Se doe, acurta máis o percorrido.",
+       "id": "i3_0",
+       "video": "https://www.youtube.com/shorts/iKCJCydYYrE"
+      },
+      {
+       "nombre": "Jalón unilateral sentado en polea alta",
+       "reps": "10/brazo",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Sentada, tira cara á cadeira levando o cóbado abaixo. Ombreiro lonxe da orella.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/l3Ml4g83zIU"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Crunch inverso en banco",
+       "reps": "12",
+       "series": 2,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada, agárrate ao banco por detrás da cabeza (que queda apoiada). Leva os xeonllos ao peito despegando un pouco a pelve, baixa lento.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/l2AH6gMvY4c"
+      },
+      {
+       "nombre": "Abducción de cadera en polea de pie",
+       "reps": "12/pierna",
+       "series": 2,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Tobilleira na polea baixa. Leva a perna cara a fóra sen inclinar o tronco.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/no8JrJ4wxIw"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s3-d2",
+   "fecha": "2027-01-19",
+   "titulo": "Noa · Fullbody A",
+   "subtitulo": "Mesociclo xaneiro · Semana 3/4 · Volume 4×10",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "7",
+   "notas": "Mesmo peso ca semana 2, pero unha serie máis (4 series). Se a última serie sae ben, sube un chisco. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 3,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Apertura torácica en cuadrupedia",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Pon unha almofada baixo os xeonllos. Xira mirando á man que sobe, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/gCZjeuzjLeI"
+      },
+      {
+       "nombre": "Rana dinámica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Almofada baixo os xeonllos. Vai cara atrás só ata onde a cadeira deixe, sen dor no xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/VBFZaN9yrOI"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Rotación externa tumbado de lado",
+       "reps": "12/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Mancuerna lixeira (0,5-2 kg). Cóbado pegado ao corpo cunha toalla enrolada.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/dIpVOai4pBM"
+      },
+      {
+       "nombre": "Bird dog con pausa",
+       "reps": "8/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Pausa de 2 s co brazo e a perna estirados. Espalda quieta, como se levases un vaso de auga enriba.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/shorts/SVjF5LbfDrw"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Peso muerto rumano con mancuernas",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Xeonllos un pouco dobrados e quietos; leva o cu cara atrás e baixa as mancuernas pegadas ás pernas ata media tibia.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/RYV6Zq_8Z0w"
+      },
+      {
+       "nombre": "Press de banca en multipower",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Banco centrado para que a barra baixe á altura do esterno (liña dos mamilos). Cabeza apoiada no banco, pés no chan. Baixa en 3 s ata rozar o peito e sube sen bloquear de golpe os cóbados. Pon os topes de seguridade xusto por riba do peito. Semana 1 só coa barra.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/XFYMLdlaq04"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Empuje de trineo",
+       "reps": "12 m",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Brazos estirados, mans na parte alta dos postes, corpo inclinado a 45º en liña recta (cabeza-costas-cadeira). Pasos curtos e continuos empuxando co pé enteiro, sen correr. Mirada ao chan un metro por diante, sen levantar a cabeza. Semana 1 co trineo baleiro ou case; sobe o peso cada semana se non hai dor.",
+       "video": "https://www.youtube.com/shorts/5h4u9uO7s8I",
+       "id": "i3_0"
+      },
+      {
+       "nombre": "Remo con mancuernas con apoyo de pecho en banco inclinado",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Peito apoiado, pescozo longo. Leva os cóbados cara atrás e xunta as escápulas 1 s.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/2ByilQ4NaAs"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Toques de talón tumbada (heel taps)",
+       "reps": "12/lado",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada boca arriba, cabeza apoiada, cadeira e xeonllos a 90º. Baixa un talón a tocar o chan e volve, alternando. Lumbar pegada ao chan todo o tempo.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/9ltoG3d8lyU"
+      },
+      {
+       "nombre": "Patada de glúteo en polea baja",
+       "reps": "12/pierna",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Agárrate á máquina, tronco lixeiramente inclinado. Leva a perna cara atrás co glúteo, sen arquear a lumbar.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/A9aN_L4vexk"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s3-d4",
+   "fecha": "2027-01-21",
+   "titulo": "Noa · Fullbody B",
+   "subtitulo": "Mesociclo xaneiro · Semana 3/4 · Volume 4×10",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "7",
+   "notas": "Mesmo peso ca semana 2, pero unha serie máis (4 series). Se a última serie sae ben, sube un chisco. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 3,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Estiramiento de dorsal en banco con pica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Cóbados no banco, pica nas mans. Leva o peito cara ao chan respirando, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/sSeGaaOTXbo"
+      },
+      {
+       "nombre": "Movilidad de tobillo de pie contra la pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "De pé, un pé diante preto da parede. Leva o xeonllo cara á parede sen levantar o talón. Só ata onde non moleste o xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/vGGLPwlbAl0"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-apart con banda",
+       "reps": "12",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Brazos á altura do peito. Abre a goma xuntando escápulas, sen encoller ombreiros.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/Jcn93rBhUps"
+      },
+      {
+       "nombre": "Abducción isométrica de cadera contra la pared",
+       "reps": "40 s/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "De lado á parede, empuxa a parede co xeonllo da perna de dentro (dobrado a 90º). Notarás o glúteo da perna de apoio.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/watch?v=TS7tLpZhhPA&start=0&end=10"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-through en polea",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "De costas á polea, corda entre as pernas. Bisagra de cadeira: cu atrás e logo aperta glúteos para erguerte. Xeonllos case quietos.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/nQ7zAx020fI"
+      },
+      {
+       "nombre": "Press de pecho en polea de pie",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Un pé diante, abdome firme. Empuxa as asas cara diante á altura do peito, sen adiantar a cabeza.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/wvnNxJOVH14"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla en Smith (o jaca)",
+       "reps": "10",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Faina na jaca: costas e cabeza apoiadas. Recorrido curto, xeonllos ata 60-70º. Se doe, acurta máis o percorrido.",
+       "id": "i3_0",
+       "video": "https://www.youtube.com/shorts/iKCJCydYYrE"
+      },
+      {
+       "nombre": "Jalón unilateral sentado en polea alta",
+       "reps": "10/brazo",
+       "series": 4,
+       "rpe": "7",
+       "desc": "1'30",
+       "notas": "Sentada, tira cara á cadeira levando o cóbado abaixo. Ombreiro lonxe da orella.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/l3Ml4g83zIU"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Crunch inverso en banco",
+       "reps": "12",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada, agárrate ao banco por detrás da cabeza (que queda apoiada). Leva os xeonllos ao peito despegando un pouco a pelve, baixa lento.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/l2AH6gMvY4c"
+      },
+      {
+       "nombre": "Abducción de cadera en polea de pie",
+       "reps": "12/pierna",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Tobilleira na polea baixa. Leva a perna cara a fóra sen inclinar o tronco.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/no8JrJ4wxIw"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s4-d2",
+   "fecha": "2027-01-26",
+   "titulo": "Noa · Fullbody A",
+   "subtitulo": "Mesociclo xaneiro · Semana 4/4 · Intensidade 4×8",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "8",
+   "notas": "Semana máis pesada do bloque: sube o peso e baixa a 8 repeticións. Para se a técnica empeza a fallar. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Martes",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 4,
+    "dia": 2
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Apertura torácica en cuadrupedia",
+       "reps": "8/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Pon unha almofada baixo os xeonllos. Xira mirando á man que sobe, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/gCZjeuzjLeI"
+      },
+      {
+       "nombre": "Rana dinámica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Almofada baixo os xeonllos. Vai cara atrás só ata onde a cadeira deixe, sen dor no xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/VBFZaN9yrOI"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Rotación externa tumbado de lado",
+       "reps": "15/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Mancuerna lixeira (0,5-2 kg). Cóbado pegado ao corpo cunha toalla enrolada.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/dIpVOai4pBM"
+      },
+      {
+       "nombre": "Bird dog con pausa",
+       "reps": "10/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Pausa de 2 s co brazo e a perna estirados. Espalda quieta, como se levases un vaso de auga enriba.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/shorts/SVjF5LbfDrw"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Peso muerto rumano con mancuernas",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Xeonllos un pouco dobrados e quietos; leva o cu cara atrás e baixa as mancuernas pegadas ás pernas ata media tibia.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/RYV6Zq_8Z0w"
+      },
+      {
+       "nombre": "Press de banca en multipower",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Banco centrado para que a barra baixe á altura do esterno (liña dos mamilos). Cabeza apoiada no banco, pés no chan. Baixa en 3 s ata rozar o peito e sube sen bloquear de golpe os cóbados. Pon os topes de seguridade xusto por riba do peito. Semana 1 só coa barra.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/XFYMLdlaq04"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Empuje de trineo",
+       "reps": "10 m",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Brazos estirados, mans na parte alta dos postes, corpo inclinado a 45º en liña recta (cabeza-costas-cadeira). Pasos curtos e continuos empuxando co pé enteiro, sen correr. Mirada ao chan un metro por diante, sen levantar a cabeza. Semana 1 co trineo baleiro ou case; sobe o peso cada semana se non hai dor.",
+       "video": "https://www.youtube.com/shorts/5h4u9uO7s8I",
+       "id": "i3_0"
+      },
+      {
+       "nombre": "Remo con mancuernas con apoyo de pecho en banco inclinado",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Peito apoiado, pescozo longo. Leva os cóbados cara atrás e xunta as escápulas 1 s.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/2ByilQ4NaAs"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Toques de talón tumbada (heel taps)",
+       "reps": "15/lado",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada boca arriba, cabeza apoiada, cadeira e xeonllos a 90º. Baixa un talón a tocar o chan e volve, alternando. Lumbar pegada ao chan todo o tempo.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/9ltoG3d8lyU"
+      },
+      {
+       "nombre": "Patada de glúteo en polea baja",
+       "reps": "15/pierna",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Agárrate á máquina, tronco lixeiramente inclinado. Leva a perna cara atrás co glúteo, sen arquear a lumbar.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/A9aN_L4vexk"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tipo": "sesion",
+  "doc": {
+   "id": "noa-ene27-s4-d4",
+   "fecha": "2027-01-28",
+   "titulo": "Noa · Fullbody B",
+   "subtitulo": "Mesociclo xaneiro · Semana 4/4 · Intensidade 4×8",
+   "deporte": "fuerza",
+   "duracion": "45",
+   "rpeObj": "8",
+   "notas": "Semana máis pesada do bloque: sube o peso e baixa a 8 repeticións. Para se a técnica empeza a fallar. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
+   "diaTxt": "Jueves",
+   "plan": {
+    "id": "noa-ene-27",
+    "semana": 4,
+    "dia": 4
+   },
+   "bloques": [
+    {
+     "id": "b0",
+     "nombre": "Movilidad",
+     "series": 2,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Estiramiento de dorsal en banco con pica",
+       "reps": "8",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "Cóbados no banco, pica nas mans. Leva o peito cara ao chan respirando, sen forzar o pescozo.",
+       "id": "i0_0",
+       "video": "https://www.youtube.com/shorts/sSeGaaOTXbo"
+      },
+      {
+       "nombre": "Movilidad de tobillo de pie contra la pared",
+       "reps": "10/lado",
+       "series": 2,
+       "rpe": "",
+       "desc": "",
+       "notas": "De pé, un pé diante preto da parede. Leva o xeonllo cara á parede sen levantar o talón. Só ata onde non moleste o xeonllo.",
+       "id": "i0_1",
+       "video": "https://www.youtube.com/shorts/vGGLPwlbAl0"
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "nombre": "Activación",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-apart con banda",
+       "reps": "15",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "Brazos á altura do peito. Abre a goma xuntando escápulas, sen encoller ombreiros.",
+       "id": "i1_0",
+       "video": "https://www.youtube.com/shorts/Jcn93rBhUps"
+      },
+      {
+       "nombre": "Abducción isométrica de cadera contra la pared",
+       "reps": "45 s/lado",
+       "series": 3,
+       "rpe": "5",
+       "desc": "",
+       "notas": "De lado á parede, empuxa a parede co xeonllo da perna de dentro (dobrado a 90º). Notarás o glúteo da perna de apoio.",
+       "id": "i1_1",
+       "video": "https://www.youtube.com/watch?v=TS7tLpZhhPA&start=0&end=10"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "nombre": "Fuerza 1 · Cadera + Empuje",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Pull-through en polea",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "De costas á polea, corda entre as pernas. Bisagra de cadeira: cu atrás e logo aperta glúteos para erguerte. Xeonllos case quietos.",
+       "id": "i2_0",
+       "video": "https://www.youtube.com/shorts/nQ7zAx020fI"
+      },
+      {
+       "nombre": "Press de pecho en polea de pie",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Un pé diante, abdome firme. Empuxa as asas cara diante á altura do peito, sen adiantar a cabeza.",
+       "id": "i2_1",
+       "video": "https://www.youtube.com/shorts/wvnNxJOVH14"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "nombre": "Fuerza 2 · Rodilla + Tracción",
+     "series": 4,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Sentadilla en Smith (o jaca)",
+       "reps": "8",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Faina na jaca: costas e cabeza apoiadas. Recorrido curto, xeonllos ata 60-70º. Se doe, acurta máis o percorrido.",
+       "id": "i3_0",
+       "video": "https://www.youtube.com/shorts/iKCJCydYYrE"
+      },
+      {
+       "nombre": "Jalón unilateral sentado en polea alta",
+       "reps": "8/brazo",
+       "series": 4,
+       "rpe": "8",
+       "desc": "1'30",
+       "notas": "Sentada, tira cara á cadeira levando o cóbado abaixo. Ombreiro lonxe da orella.",
+       "id": "i3_1",
+       "video": "https://www.youtube.com/shorts/l3Ml4g83zIU"
+      }
+     ]
+    },
+    {
+     "id": "b4",
+     "nombre": "Accesorio · Core + Glúteo",
+     "series": 3,
+     "tiempo": "",
+     "items": [
+      {
+       "nombre": "Crunch inverso en banco",
+       "reps": "15",
+       "series": 3,
+       "rpe": "6",
+       "desc": "1'",
+       "notas": "Tumbada, agárrate ao banco por detrás da cabeza (que queda apoiada). Leva os xeonllos ao peito despegando un pouco a pelve, baixa lento.",
+       "id": "i4_0",
+       "video": "https://www.youtube.com/shorts/l2AH6gMvY4c"
+      },
+      {
+       "nombre": "Abducción de cadera en polea de pie",
+       "reps": "15/pierna",
+       "series": 3,
+       "rpe": "7",
+       "desc": "1'",
+       "notas": "Tobilleira na polea baixa. Leva a perna cara a fóra sen inclinar o tronco.",
+       "id": "i4_1",
+       "video": "https://www.youtube.com/shorts/no8JrJ4wxIw"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

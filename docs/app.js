@@ -524,7 +524,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas); importarNoaEne27(); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -791,6 +791,24 @@ async function importarHyroxCadenas() {
     const libres = docs.filter(x => !D.registro.some(r => r.ses === x.doc.id));
     if (libres.length) { guardar(libres.map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }))); renderCoach(); toast('Nuevas cadenas de estaciones en los viernes de Hyrox', 3500); }
     LS.set('abs2-mig-hyrox-cadenas', true);
+  } catch (e) {}
+}
+
+/* Noa Morales · mesociclo de fuerza xaneiro 2027 (4 semanas, martes y jueves). Solo en ABS. */
+async function importarNoaEne27() {
+  if (LS.get('abs2-mig-noa-ene27', false)) return;
+  try {
+    const docs = await (await fetch('migracion-noa-ene27.json', { cache: 'no-store' })).json();
+    const n = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const todos = D.deportista.filter(x => n(x.nombre).startsWith('noa'));
+    const pref = todos.filter(x => n(x.nombre).includes('morales'));
+    const lista = pref.length ? pref : todos;
+    let d = lista.find(x => !x.archivado) || lista[0];
+    const nuevos = [];
+    if (!d) { d = { id: 'd' + uid(), nombre: 'Noa Morales Sánchez', pin: '', deportes: ['fuerza'], grupos: [], notas: 'Principiante. 2 días/semana (martes e xoves).' }; nuevos.push({ tipo: 'deportista', doc: d }); }
+    const faltan = docs.filter(x => !byId('sesion', x.doc.id)).map(x => ({ tipo: 'sesion', doc: { ...x.doc, dep: d.id } }));
+    if (nuevos.length || faltan.length) { guardar([...nuevos, ...faltan]); renderCoach(); toast('Nuevo mesociclo de Noa (enero, 8 sesiones)', 3500); }
+    LS.set('abs2-mig-noa-ene27', true);
   } catch (e) {}
 }
 
