@@ -3,18 +3,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s1-d2",
-   "fecha": "2027-01-05",
+   "fecha": "2026-12-30",
    "titulo": "Noa · Fullbody A",
-   "subtitulo": "Mesociclo xaneiro · Semana 1/4 · Técnica 3×12",
+   "subtitulo": "Mesociclo dec-xan · Semana 1/4 · Técnica 3×12",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "6",
    "notas": "Técnica: semana para aprender os movementos. Peso que permita facer 2-3 repeticións máis do que marca. Baixada lenta (3 s). Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Martes",
+   "diaTxt": "Miércoles",
    "plan": {
     "id": "noa-ene-27",
     "semana": 1,
-    "dia": 2
+    "dia": 3
    },
    "bloques": [
     {
@@ -164,18 +164,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s1-d4",
-   "fecha": "2027-01-07",
+   "fecha": "2027-01-04",
    "titulo": "Noa · Fullbody B",
-   "subtitulo": "Mesociclo xaneiro · Semana 1/4 · Técnica 3×12",
+   "subtitulo": "Mesociclo dec-xan · Semana 1/4 · Técnica 3×12",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "6",
    "notas": "Técnica: semana para aprender os movementos. Peso que permita facer 2-3 repeticións máis do que marca. Baixada lenta (3 s). Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Jueves",
+   "diaTxt": "Lunes",
    "plan": {
     "id": "noa-ene-27",
     "semana": 1,
-    "dia": 4
+    "dia": 1
    },
    "bloques": [
     {
@@ -325,18 +325,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s2-d2",
-   "fecha": "2027-01-12",
+   "fecha": "2027-01-07",
    "titulo": "Noa · Fullbody A",
-   "subtitulo": "Mesociclo xaneiro · Semana 2/4 · Carga 3×10",
+   "subtitulo": "Mesociclo dec-xan · Semana 2/4 · Carga 3×10",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "7",
    "notas": "Sube un pouco o peso respecto á semana 1 (2-5 %). Debe custar, pero coa técnica perfecta. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Martes",
+   "diaTxt": "Jueves",
    "plan": {
     "id": "noa-ene-27",
     "semana": 2,
-    "dia": 2
+    "dia": 4
    },
    "bloques": [
     {
@@ -486,18 +486,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s2-d4",
-   "fecha": "2027-01-14",
+   "fecha": "2027-01-12",
    "titulo": "Noa · Fullbody B",
-   "subtitulo": "Mesociclo xaneiro · Semana 2/4 · Carga 3×10",
+   "subtitulo": "Mesociclo dec-xan · Semana 2/4 · Carga 3×10",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "7",
    "notas": "Sube un pouco o peso respecto á semana 1 (2-5 %). Debe custar, pero coa técnica perfecta. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Jueves",
+   "diaTxt": "Martes",
    "plan": {
     "id": "noa-ene-27",
     "semana": 2,
-    "dia": 4
+    "dia": 2
    },
    "bloques": [
     {
@@ -647,18 +647,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s3-d2",
-   "fecha": "2027-01-19",
+   "fecha": "2027-01-14",
    "titulo": "Noa · Fullbody A",
-   "subtitulo": "Mesociclo xaneiro · Semana 3/4 · Volume 4×10",
+   "subtitulo": "Mesociclo dec-xan · Semana 3/4 · Volume 4×10",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "7",
    "notas": "Mesmo peso ca semana 2, pero unha serie máis (4 series). Se a última serie sae ben, sube un chisco. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Martes",
+   "diaTxt": "Jueves",
    "plan": {
     "id": "noa-ene-27",
     "semana": 3,
-    "dia": 2
+    "dia": 4
    },
    "bloques": [
     {
@@ -808,18 +808,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s3-d4",
-   "fecha": "2027-01-21",
+   "fecha": "2027-01-19",
    "titulo": "Noa · Fullbody B",
-   "subtitulo": "Mesociclo xaneiro · Semana 3/4 · Volume 4×10",
+   "subtitulo": "Mesociclo dec-xan · Semana 3/4 · Volume 4×10",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "7",
    "notas": "Mesmo peso ca semana 2, pero unha serie máis (4 series). Se a última serie sae ben, sube un chisco. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Jueves",
+   "diaTxt": "Martes",
    "plan": {
     "id": "noa-ene-27",
     "semana": 3,
-    "dia": 4
+    "dia": 2
    },
    "bloques": [
     {
@@ -969,18 +969,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s4-d2",
-   "fecha": "2027-01-26",
+   "fecha": "2027-01-21",
    "titulo": "Noa · Fullbody A",
-   "subtitulo": "Mesociclo xaneiro · Semana 4/4 · Intensidade 4×8",
+   "subtitulo": "Mesociclo dec-xan · Semana 4/4 · Intensidade 4×8",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "8",
    "notas": "Semana máis pesada do bloque: sube o peso e baixa a 8 repeticións. Para se a técnica empeza a fallar. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Martes",
+   "diaTxt": "Jueves",
    "plan": {
     "id": "noa-ene-27",
     "semana": 4,
-    "dia": 2
+    "dia": 4
    },
    "bloques": [
     {
@@ -1130,18 +1130,18 @@
   "tipo": "sesion",
   "doc": {
    "id": "noa-ene27-s4-d4",
-   "fecha": "2027-01-28",
+   "fecha": "2027-01-26",
    "titulo": "Noa · Fullbody B",
-   "subtitulo": "Mesociclo xaneiro · Semana 4/4 · Intensidade 4×8",
+   "subtitulo": "Mesociclo dec-xan · Semana 4/4 · Intensidade 4×8",
    "deporte": "fuerza",
    "duracion": "45",
    "rpeObj": "8",
    "notas": "Semana máis pesada do bloque: sube o peso e baixa a 8 repeticións. Para se a técnica empeza a fallar. Xeonllos: dor ata 3/10 é aceptable; se pasa de 3/10, acurta o percorrido ou baixa o peso. Pescozo neutro (queixo lixeiramente metido), sen encoller ombreiros. Se o estrés ou o cansancio están moi altos ese día, fai unha volta menos en cada bloque.",
-   "diaTxt": "Jueves",
+   "diaTxt": "Martes",
    "plan": {
     "id": "noa-ene-27",
     "semana": 4,
-    "dia": 4
+    "dia": 2
    },
    "bloques": [
     {
