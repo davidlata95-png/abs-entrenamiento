@@ -932,3 +932,11 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .tv.yts{display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--muted);border:1px dashed var(--line)}
 .tv.yts svg{width:20px;height:20px}.tv.yts small{font-size:10.5px;font-weight:700}
 .tgym .tbv{font-size:12.5px;font-weight:700;gap:3px}
+/* Vista «Semanas»: ejercicios del día con series × reps y RPE/RIR */
+.tpejs{display:flex;flex-direction:column;gap:4px;margin-top:5px;min-width:0}
+.tpbn{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.tpe{display:block;border-left:2px solid color-mix(in srgb,var(--c) 45%,var(--line));padding-left:6px;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.tpe b{display:block;font-weight:700}
+.tpq{font-family:var(--f-num);font-size:11px;color:var(--muted)}
+.tpq .rpe{margin-left:2px;padding:0 6px;font-size:10px;white-space:normal}
+.tpcal0{font-size:10.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}

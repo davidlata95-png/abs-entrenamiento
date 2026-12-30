@@ -1365,20 +1365,32 @@ function cumplido(s, d, hoy) {
   return s.fecha < hoy ? 0 : null;
 }
 const colorCump = p => p === null ? '' : p >= 1.2 ? 'mas' : p >= .8 ? 'ok' : p >= .5 ? 'medio' : 'no';
-// Texto del entreno para la tarjeta: notas o, si no hay, la lista de ejercicios / tareas
+// Texto del entreno para la tarjeta de las sesiones escritas (natación, carrera): notas y primera línea de cada tarea
 function textoSesion(s) {
-  // Resumen para el calendario: en fuerza, el calentamiento (movilidad, activación…) en una línea y los ejercicios principales uno por línea
-  const l = [], cal = [], CAL = /movil|activ|calent|warm|vuelta a la calma|estira/i;
-  (s.bloques || []).forEach(b => {
-    if (s.deporte === 'fuerza' && CAL.test(b.nombre || '') && (b.items || []).length) { cal.push(b.nombre); return; }
-    (b.items || []).forEach(it => {
-      if (s.deporte === 'fuerza' && it.nombre) { const n = nSeries(b, it); l.push(`${it.nombre}${it.reps ? ` ${n}×${it.reps}` : ''}`); }
-      else if (it.texto) l.push(String(it.texto).split('\n')[0]);
-      else if (it.nombre) l.push(it.nombre + (it.dist ? ' ' + it.dist : ''));
-    });
-  });
-  const nota = String(s.notas || '').trim(), notaC = s.deporte === 'fuerza' && nota.length > 90 ? nota.slice(0, 88).replace(/\s+\S*$/, '') + '…' : nota;
-  return [notaC, cal.length ? cal.join(' · ') : '', l.join('\n')].filter(Boolean).join('\n');
+  const l = (s.bloques || []).flatMap(b => (b.items || []).map(it => it.texto ? String(it.texto).split('\n')[0] : it.nombre ? it.nombre + (it.dist ? ' ' + it.dist : '') : '')).filter(Boolean);
+  return [String(s.notas || '').trim(), l.join('\n')].filter(Boolean).join('\n');
+}
+// Lo que hay que hacer en un ejercicio: series × reps (o metros / tiempo), carga y RPE o RIR, tal como esté escrito en la sesión
+function prescEj(s, b, it) {
+  const n = nSeries(b, it), dist = it.dist && (/^[\d.,\s]+$/.test(it.dist) ? it.dist + ' m' : it.dist), tpo = it.tiempo && (/^[\d.,\s]+$/.test(it.tiempo) ? it.tiempo + ' min' : it.tiempo);
+  const que = it.reps || dist || tpo, vol = que ? (n > 1 || it.reps ? n + ' × ' : '') + que : s.deporte === 'fuerza' || n > 1 ? n + (n === 1 ? ' serie' : ' series') : '';
+  return { vol: [vol, it.reps && dist, que !== tpo && tpo].filter(Boolean).join(' · '), carga: it.carga || '', rpe: it.rpe ? (/^\d/.test(it.rpe) && !/%/.test(it.rpe) ? 'RPE ' + it.rpe : String(it.rpe)) : '' };
+}
+const CAL_RE = /movil|activ|calent|warm|vuelta a la calma|estira/i;
+// Vista «Semanas»: todos los ejercicios del día con sus series, reps y RPE/RIR. El calentamiento va junto en un párrafo para no alargar la tarjeta.
+// Devuelve '' si la sesión no tiene ejercicios sueltos (natación o carrera escritas): esas siguen con su texto.
+function ejerciciosCard(s) {
+  const bl = (s.bloques || []).map(b => ({ b, its: (b.items || []).filter(it => it.nombre || it.texto) })).filter(x => x.its.length);
+  if (esNatDoc(s) || !bl.some(x => x.its.some(it => it.nombre && !it.texto))) return '';
+  return bl.map(({ b, its }) => {
+    const linea = it => { const x = prescEj(s, b, it); return [x.vol, x.carga, x.rpe].filter(Boolean).join(' · '); };
+    if (CAL_RE.test(b.nombre || '')) return `<span class="tpcal0"><b>${esc(b.nombre)}:</b> ${its.map(it => it.texto ? esc(String(it.texto).split('\n')[0]) : esc(it.nombre) + (linea(it) ? ` <span>(${esc(linea(it))})</span>` : '')).join(', ')}</span>`;
+    return `${bl.length > 1 && b.nombre ? `<span class="tpbn">${esc(b.nombre)}</span>` : ''}${its.map(it => {
+      if (it.texto) return `<span class="tpe">${esc(String(it.texto).split('\n')[0])}</span>`;
+      const x = prescEj(s, b, it), v = [x.vol, x.carga].filter(Boolean).join(' · ');
+      return `<span class="tpe"><b>${esc(it.nombre)}</b>${v || x.rpe ? `<span class="tpq">${esc(v)}${rpePill(it.rpe)}</span>` : ''}</span>`;
+    }).join('')}`;
+  }).join('');
 }
 function tpCard(s, Q, hoy) {
   const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), r = regDeEn(s, d), mp = minPrev(s);
@@ -1389,7 +1401,7 @@ function tpCard(s, Q, hoy) {
   const nc = r ? Object.values(r.coment || {}).filter(Boolean).length + (r.nota ? 1 : 0) : 0;
   const nv = d ? (D.video || []).filter(v => v.ses === s.id && v.dep === d.id && !(v.corr || []).length).length : 0;
   const series = s.deporte === 'fuerza' ? (s.bloques || []).reduce((a, b) => a + (b.items || []).reduce((c, it) => c + (it.nombre ? nSeries(b, it) : 0), 0), 0) : 0;
-  const pct = p === null ? '' : Math.round(p * 100) + ' %';
+  const pct = p === null ? '' : Math.round(p * 100) + ' %', ejs = ejerciciosCard(s), nota = String(s.notas || '').trim(), txt = ejs ? (nota.length > 90 ? nota.slice(0, 88).replace(/\s+\S*$/, '') + '…' : nota) : textoSesion(s);
   return `<button type="button" class="tpc ${colorCump(p)}" style="--c:${DEP[s.deporte]?.c || 'var(--muted)'}" data-s="${s.id}" title="${esc(s.titulo || DEP[s.deporte]?.n || '')}${pct ? ' · hecho ' + pct : ''}">
     <span class="tpcopy" data-cp="${s.id}" role="button" title="Copiar sesión (Ctrl+C)" aria-label="Copiar sesión">⧉</span>
     <span class="tph"><span class="tpi">${icoDep(s.deporte)}</span>${nc ? `<span class="tpb">💬 ${nc}</span>` : ''}${nv ? '<span class="tpb nuevo">🎥</span>' : ''}</span>
@@ -1398,7 +1410,8 @@ function tpCard(s, Q, hoy) {
     ${e?.metros ? `<span class="tpm">${fmtDist(e.metros)}</span>` : ''}
     ${e?.ecos ? `<span class="tpm">${e.ecos} ECOs</span>` : series ? `<span class="tpm">${series} series</span>` : ''}
     ${hecho ? `<span class="tpok">${esc(hecho)}</span>` : ''}
-    ${textoSesion(s) ? `<span class="tpx">${esc(textoSesion(s))}</span>` : ''}
+    ${txt ? `<span class="tpx">${esc(txt)}</span>` : ''}
+    ${ejs ? `<span class="tpejs">${ejs}</span>` : ''}
     <i class="tpbar" aria-label="${pct ? 'Hecho ' + pct : 'Sin hacer todavía'}"></i></button>`;
 }
 // Resumen de una semana (columna de la derecha)
@@ -1453,11 +1466,10 @@ function tpCardDet(s, Q, hoy) {
     let letra = 0;
     cuerpo = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
       const L = String.fromCharCode(65 + Math.min(letra++, 25)), varios = b.items.length > 1;
-      const cab = [b.nombre, s.deporte === 'fuerza' && b.circuito ? '↻ ' + (b.series ? b.series + ' vueltas' : 'circuito') : ''].filter(Boolean).join(' · ');
+      const cab = [b.nombre, s.deporte === 'fuerza' && b.circuito ? '↻ circuito' : ''].filter(Boolean).join(' · ');
       return `<div class="tdb">${cab ? `<div class="tdbh">${esc(cab)}</div>` : ''}${b.items.map((it, ii) => {
         if (s.deporte !== 'fuerza' && it.texto) return `<div class="tdtx" data-ed="${s.id}|${bi}|${ii}">${txtHTML(String(it.texto), s.deporte)}</div>`;
-        const v = vidId(it.video), n = nSeries(b, it);
-        const x = s.deporte === 'fuerza' ? [b.circuito ? (it.reps ? it.reps + ' reps' : '') : n + (it.reps ? ' × ' + it.reps : n === 1 ? ' serie' : ' series'), it.carga, it.rpe && (/^\d/.test(it.rpe) ? 'RPE ' + it.rpe : it.rpe)].filter(Boolean).join(' · ') : [it.dist && it.dist + ' m', it.carga].filter(Boolean).join(' · ');
+        const v = vidId(it.video), pr = prescEj(s, b, it), x = [pr.vol, pr.carga, pr.rpe].filter(Boolean).join(' · ');
         return `<div class="tde" data-ed="${s.id}|${bi}|${ii}" title="Toca para editar"><span class="tdl">${L}${varios ? ii + 1 : ''}</span>${v ? `<img class="tdv" src="https://i.ytimg.com/vi/${v}/default.jpg" alt="" loading="lazy">` : ''}<span class="tden"><b>${esc(it.nombre || '')}</b>${x ? `<small>${esc(x)}</small>` : ''}</span></div>`;
       }).join('')}</div>`;
     }).join('');
@@ -1956,7 +1968,7 @@ function editSesion(s, nueva, enPlan) {
    Un bloque por columna con sus ejercicios; todo se cambia ahí mismo y se guarda solo, sin pasar por «Editar». */
 /* Sesión como hoja (opción C, 17 dic 2026): línea de tiempo vertical; cada bloque es un punto con su nombre y series,
    y debajo cada ejercicio en una línea «series×reps  ejercicio  RPE · descanso». Tocar una línea la edita ahí mismo. */
-const rpePill = v => { if (!v) return ''; const t = String(v).trim(), n = parseFloat(t.replace(/^\D+/, '')); return ` <span class="rpe" data-n="${isNaN(n) ? '' : n >= 8 ? 'alto' : n >= 6 ? 'medio' : 'bajo'}">${/^\d/.test(t) ? 'RPE ' : ''}${esc(t)}</span>`; };
+const rpePill = v => { if (!v) return ''; const t = String(v).trim(), n0 = parseFloat(t.replace(/^\D+/, '')), n = /^RIR/i.test(t) ? 10 - n0 : n0; return ` <span class="rpe" data-n="${isNaN(n) ? '' : n >= 8 ? 'alto' : n >= 6 ? 'medio' : 'bajo'}">${/^\d/.test(t) ? 'RPE ' : ''}${esc(t)}</span>`; };
 // Lo mismo para el deportista (carrera, Hyrox, ergos…): cada línea con su check y, al tocar 💬, su comentario
 function hojaDep(s, r) {
   const c = DEP[s.deporte]?.c || 'var(--accent)';
