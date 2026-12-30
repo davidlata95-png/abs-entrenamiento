@@ -1249,7 +1249,7 @@ function vCalendario(m) {
   m.querySelectorAll('[data-s]').forEach(b => {
     if (S.ui.sel.has(b.dataset.s)) b.classList.add('sel');
     b.onclick = e => { if (e.target.closest('[data-cp]')) { e.stopPropagation(); return copiarSes([b.dataset.s]); }
-      const ed = !S.ui.selOn && e.target.closest('[data-ed]'); if (ed) { e.stopPropagation(); return editarTarea(...ed.dataset.ed.split('|')); } if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
+      const ed = !S.ui.selOn && e.target.closest('[data-ed]'); if (ed && e.target.closest('.tdv')) { e.stopPropagation(); return verVideoEj(ed.dataset.ed); } if (ed) { e.stopPropagation(); return editarTarea(...ed.dataset.ed.split('|')); } if (!S.ui.selOn) return verSesion(byId('sesion', b.dataset.s)); S.ui.sel.has(b.dataset.s) ? S.ui.sel.delete(b.dataset.s) : S.ui.sel.add(b.dataset.s); b.classList.toggle('sel'); barraSel(); };
     // Arrastrar una sesión a otro día la mueve; con Ctrl (o Alt) pulsado, la copia
     b.draggable = true;
     b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.s); e.dataTransfer.effectAllowed = 'copyMove'; b.classList.add('drag'); };
@@ -1469,7 +1469,8 @@ function tpCardDet(s, Q, hoy) {
   if (esNatDoc(s)) cuerpo = natDoc(s, true);
   else {
     let letra = 0;
-    cuerpo = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
+    const conVideo = (s.bloques || []).map(b => ({ ...b, items: (b.items || []).map(it => ({ ...it, video: vidDe(it) })) }));
+    cuerpo = conVideo.map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length).map(([b, bi]) => {
       const L = String.fromCharCode(65 + Math.min(letra++, 25)), varios = b.items.length > 1;
       const cab = [b.nombre, s.deporte === 'fuerza' && b.circuito ? '↻ ' + (b.series ? b.series + ' vueltas' : 'circuito') : ''].filter(Boolean).join(' · ');
       return `<div class="tdb">${cab ? `<div class="tdbh">${esc(cab)}</div>` : ''}${b.items.map((it, ii) => {
@@ -1990,7 +1991,7 @@ function hojaDep(s, r) {
       }).join('')}</div>`;
   }).join('')}</div>`;
 }
-function hojaSesion(s, r = {}) {
+function hojaSesion(s, r = {}, sel) {
   const c = DEP[s.deporte]?.c || 'var(--accent)';
   const bs = (s.bloques || []).map((b, bi) => [b, bi]).filter(([b]) => (b.items || []).length);
   if (!bs.length) return '<div class="card"><p class="muted" style="margin:0">Esta sesión no tiene ejercicios. Pulsa «Editar» para añadirlos.</p></div>';
@@ -2002,8 +2003,8 @@ function hojaSesion(s, r = {}) {
         const x = [it.carga, it.desc && 'desc. ' + it.desc].filter(Boolean).map(esc).join(' · ');
         const kg = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.kg).map(([, v]) => +String(v.kg).replace(',', '.')).filter(v => !isNaN(v));
         const hechas = Object.entries(r.sets || {}).filter(([k, v]) => k.startsWith(bi + '|' + ii + '|') && v.ok).length, com = r.coment?.[bi + '|' + ii];
-        const tx = it.texto && !it.nombre ? String(it.texto) : '';
-        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}</span></div>`;
+        const tx = it.texto && !it.nombre ? String(it.texto) : '', vurl = vidDe(it), v = vidId(vurl);
+        return `<div class="hln" data-ed="${s.id}|${bi}|${ii}" role="button" tabindex="0" title="Toca para editar"><span class="q">${q}</span><span class="t">${tx ? `<span style="white-space:pre-wrap">${esc(tx)}</span>` : esc(it.nombre || '')}${rpePill(it.rpe)}${x ? `<span class="hx"> · ${x}</span>` : ''}${it.notas ? `<small>${esc(it.notas)}</small>` : ''}${hechas || kg.length ? `<small class="ok">✓ ${hechas ? hechas + ' de ' + n : ''}${kg.length ? (hechas ? ' · ' : '') + 'hasta ' + Math.max(...kg) + ' kg' : ''}</small>` : ''}${com ? `<small class="cm">💬 ${esc(com)}</small>` : ''}${v ? `<button type="button" class="lnk hvid" ${tramo(vurl)} data-n="${esc(it.nombre || '')}">▶ Ver vídeo</button>` : ''}${sel ? videosCoachHTML(s, bi, ii, sel.id) : ''}</span></div>`;
       }).join('')}</div>`;
   }).join('')}<p class="small muted hpie">Toca un ejercicio para cambiarlo · «Editar» para añadir o quitar bloques</p></div>`;
 }
@@ -2091,7 +2092,7 @@ function verSesion(s, quienId) {
       ${s.notas ? `<p class="small" style="margin:0;white-space:pre-wrap">${esc(s.notas)}</p>` : ''}
       ${gente.length > 1 ? `<div class="chips">${gente.map(d => `<button type="button" class="chip" data-vq="${d.id}" aria-pressed="${d === sel}">${conAlgo(regDep(d)) ? '<i style="--c:var(--ok)"></i>' : ''}${esc(d.nombre)}</button>`).join('')}</div>` : ''}
     </div>
-    ${bloquesFuerza ? hojaSesion(s, r) : ''}
+    ${bloquesFuerza ? hojaSesion(s, r, sel) : ''}
     ${sel ? `<div class="vres card"><div class="row"><div class="avatar">${esc(ini(sel.nombre))}</div><b class="grow">${esc(sel.nombre)}</b>
       ${r.rpe !== undefined && r.rpe !== '' ? `<span class="kv"><small>RPE</small><b>${esc(r.rpe)}</b></span><span class="kv"><small>Min</small><b>${esc(r.minutos || '—')}</b></span><span class="kv"><small>Carga</small><b>${ua(r)} UA</b></span>` : '<small class="muted">Aún no ha registrado esta sesión</small>'}</div>
       ${r.nota ? `<p class="bubble">${esc(r.nota)}</p>` : ''}
@@ -2115,7 +2116,7 @@ function verSesion(s, quienId) {
         return `<details class="exd"><summary><span class="exn">${esc(it.nombre || '')}</span><span class="exc">${x.map(esc).join(' · ')}</span>${com ? `<span class="exm on" aria-label="Tiene comentario">${ICO_H.nota}</span>` : ''}</summary>${art}</details>`;
       }).join('')}</section>`).join('')}`;
   abrirEd(s.titulo || DEP[s.deporte]?.n || 'Sesión', html, () => { setTimeout(() => editSesion(s), 0); }, 'Editar');
-  if (bloquesFuerza) document.querySelectorAll('#edBody [data-ed]').forEach(x => x.onclick = () => editarTarea(...x.dataset.ed.split('|'), n => verSesion(n, sel?.id)));
+  if (bloquesFuerza) document.querySelectorAll('#edBody [data-ed]').forEach(x => x.onclick = e => e.target.closest('button') ? undefined : editarTarea(...x.dataset.ed.split('|'), n => verSesion(n, sel?.id)));
   document.querySelectorAll('[data-vq]').forEach(b => b.onclick = () => verSesion(s, b.dataset.vq));
   document.querySelectorAll('#edBody [data-vtec]').forEach(b => b.onclick = e => { e.preventDefault(); verVideoTec(b.dataset.vtec); });
   if (sel) marcarVisto(hilo(s, sel, regDep(sel)).map(m => m.k));
@@ -3790,7 +3791,7 @@ function setupDialogs() {
   $('#pk').addEventListener('click', e => { if (e.target.id === 'pk') $('#pk').close(); });
   $('#rPlus').onclick = () => { if (R.fin || R.none) return; R.end += 15000; R.tot += 15; tick(); };
   $('#rSkip').onclick = ocultarDescanso;
-  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb, #edBody .bvid'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
+  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb, #edBody .bvid, #edBody .hvid[data-v]'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
 }
 function abrirEd(titulo, html, ok, okTxt = 'Guardar') { $('#edT').textContent = titulo; $('#edBody').classList.remove('ancho'); $('#edBody').innerHTML = html; $('#edOk').textContent = okTxt; edOk = ok; const d = $('#ed'); if (!d.open) d.showModal(); $('#edBody').scrollTop = 0; }
 function cerrarEd() { const d = $('#ed'); if (d.open) d.close(); edOk = null; }
@@ -3818,6 +3819,11 @@ function abrirVideo(v, n, s, e) {
   const url = e > s ? `${base}&start=${s}&end=${e}` : `${base}&loop=1&playlist=${v}`;
   f.src = url; clearInterval(vidT); if (e > s) vidT = setInterval(() => { f.src = url; }, (e - s) * 1000 + 1500);
   d.showModal();
+}
+// Vídeo de un ejercicio de una sesión, por su posición «sesión|bloque|ejercicio»
+function verVideoEj(k) {
+  const [sid, bi, ii] = k.split('|'), it = byId('sesion', sid)?.bloques?.[+bi]?.items?.[+ii], u = it && vidDe(it); if (!vidId(u)) return;
+  const c = clip(u); abrirVideo.h = !/shorts\//.test(u); abrirVideo(vidId(u), it.nombre, c.s, c.e);
 }
 function cerrarVideo() { clearInterval(vidT); const d = $('#vd'), mv = d.querySelector('video'); d.querySelector('iframe').src = 'about:blank'; mv.pause(); mv.removeAttribute('src'); mv.load(); if (d.open) d.close(); }
 

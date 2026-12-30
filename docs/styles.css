@@ -845,7 +845,9 @@ dialog.preg h3{margin:0 0 4px;font-size:16px}dialog.preg p{margin:0 0 14px;color
 .tdbh{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
 .tde{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;background:var(--card2);padding:4px 6px}
 .tdl{flex:none;min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--fg);font-size:10.5px;font-weight:800;display:grid;place-items:center}
-.tdv{flex:none;width:34px;height:26px;object-fit:cover;border-radius:4px}
+.tdv{flex:none;width:44px;height:32px;cursor:pointer;object-fit:cover;border-radius:4px}
+/* ▶ sobre la miniatura: al tocarla se abre el vídeo (el resto de la línea edita) */
+.tdv+.tden{position:relative}.tdv+.tden::before{content:"▶";position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);width:44px;height:32px;display:grid;place-items:center;color:#fff;font-size:12px;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none}
 .tden{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .tden b{font-size:11.5px;font-weight:700;overflow-wrap:anywhere}.tden small{font-size:10.5px;color:var(--muted);font-family:var(--f-num)}
 .tdn{margin:2px 0 0;font-size:11px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
