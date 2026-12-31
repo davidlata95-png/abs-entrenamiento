@@ -801,7 +801,8 @@ textarea.bin{resize:none;field-sizing:content;min-height:0;line-height:1.3;overf
 .bsug{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;max-height:300px;overflow:auto}
 .bsug button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--fg);text-align:left;padding:6px 8px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}
 .bsug button:hover,.bsug button.on{background:var(--card2)}
-.bsug button svg{width:12px;height:12px;color:var(--hero1,#e8742b);flex:0 0 auto}.bsug button i{width:12px;flex:0 0 auto}
+.bsug button img{width:56px;height:32px;object-fit:cover;border-radius:5px;flex:0 0 auto;background:var(--card2)}.bsug button{min-height:42px;flex:0 0 auto}
+.bsug button svg{width:12px;height:12px;color:var(--hero1,#e8742b);flex:0 0 auto}.bsug button i{width:56px;flex:0 0 auto}
 .bsug button span{flex:1}.bsug small{color:var(--muted);font-size:11px}
 .bin.btexto{font-size:12px;line-height:1.35}
 /* Copiar y pegar sesiones */
@@ -950,3 +951,7 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .pauctl{align-items:flex-end}
 .pauctl .l{flex:1;min-width:170px;max-width:240px}
 .item>.filad{display:flex;gap:10px;align-items:center;flex:1}
+/* Vídeo del ejercicio en la ventanita de editar */
+.edv{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.edv small{color:var(--muted);font-size:12px}
+.edvb{position:relative;width:96px;height:54px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--card2);cursor:pointer;flex:0 0 auto}.edvb img{width:100%;height:100%;object-fit:cover;display:block}
+.edvb span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.25)}.edvb svg{width:22px;height:22px}

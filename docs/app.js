@@ -1394,23 +1394,40 @@ function editarTarea(sid, bi, ii, despues) {
   const d = document.createElement('dialog'); d.className = 'preg edt';
   const f = (k, n, v, w, ph) => `<label class="l" style="${w ? 'flex:0 0 ' + w : 'flex:1'}">${n}<input class="f" data-tk="${k}" value="${esc(v ?? '')}" ${ph ? `placeholder="${esc(ph)}"` : ''}></label>`;
   d.innerHTML = `<h3>${esc(s0.titulo || DEP[s0.deporte]?.n || 'Sesión')} · ${esc(b0.nombre || 'Bloque ' + (+bi + 1))}</h3>
-    <form method="dialog" class="list">${fz ? `${f('nombre', 'Ejercicio', it0.nombre)}<div class="row">${f('series', b0.circuito ? 'Vueltas' : 'Series', it0.series || b0.series, '80px')}${f('reps', 'Reps', it0.reps, '100px')}${f('carga', 'Carga', it0.carga, '100px', 'p. ej. 70 %')}${f('rpe', 'RPE', it0.rpe, '70px')}${f('desc', 'Descanso', it0.desc, '100px')}</div>${f('notas', 'Indicaciones', it0.notas)}`
+    <form method="dialog" class="list">${fz ? `${f('nombre', 'Ejercicio', it0.nombre, '', 'Escribe para buscar en la biblioteca')}<div class="edv"></div><div class="row">${f('series', b0.circuito ? 'Vueltas' : 'Series', it0.series || b0.series, '80px')}${f('reps', 'Reps', it0.reps, '100px')}${f('carga', 'Carga', it0.carga, '100px', 'p. ej. 70 %')}${f('rpe', 'RPE', it0.rpe, '70px')}${f('desc', 'Descanso', it0.desc, '100px')}</div>${f('notas', 'Indicaciones', it0.notas)}`
       : txt ? `<label class="l">Tarea<textarea class="f mono" data-tk="texto" rows="${Math.min(10, String(it0.texto).split('\n').length + 1)}">${esc(it0.texto)}</textarea></label>${f('dist', 'Metros', it0.dist, '120px')}`
       : `${f('nombre', 'Tarea', it0.nombre)}${f('dist', 'Metros', it0.dist, '120px')}`}
       <div class="pregops"><button type="submit" class="btn pri" value="ok">Guardar</button><button type="button" class="btn danger" data-tq>Quitar tarea</button><button type="submit" class="btn ghost" value="">Cancelar</button></div></form>`;
   document.body.appendChild(d);
   const fin = docN => { guardar([{ tipo: 'sesion', doc: docN }]); renderCoach(); if (despues) despues(docN); };
   d.querySelector('[data-tq]').onclick = () => { if (!confirm('¿Quitar esta tarea de la sesión?')) return; const n = clone(s0); n.bloques[+bi].items.splice(+ii, 1); d.close(); fin(n); toast('Tarea quitada'); };
+  // Al cambiar el ejercicio cambia su vídeo: el de la biblioteca o, si el nombre no está en ella, ninguno (salvo que se deje el de antes)
+  const nom = d.querySelector('[data-tk="nombre"]'), edv = d.querySelector('.edv'); let eleg = null, dejar = false;
+  const ponerNombre = it => {
+    const v = nom.value.trim(), e = eleg || (v !== String(it0.nombre || '').trim() && ejPorNombre(v));
+    if (e) ponerEj(it, e); else if (v !== String(it0.nombre || '').trim()) { it.nombre = v; delete it.ej; if (dejar) it.video = vidDe(it0); else delete it.video; }
+    return it;
+  };
+  const verVid = () => {
+    if (!edv) return;
+    const it = ponerNombre(clone(it0)), u = vidDe(it), antes = vidDe(it0), otro = it.nombre !== it0.nombre;
+    edv.innerHTML = vidId(u) ? `<button type="button" class="edvb" aria-label="Ver vídeo">${miniVid(u)}<span>${PLAY}</span></button><small>${dejar && otro ? 'Se queda el vídeo de antes' : u !== antes ? 'Vídeo nuevo · toca para verlo' : 'Vídeo · toca para verlo'}</small>`
+      : `<small>Sin vídeo${it.nombre && !ejPorNombre(it.nombre) ? ': no está en la biblioteca con ese nombre' : ''}</small>${otro && it.nombre && vidId(antes) ? '<button type="button" class="lnk" data-dejar>Dejar el de antes</button>' : ''}`;
+    const b = edv.querySelector('.edvb'); if (b) b.onclick = () => { const c = clip(u); abrirVideo.h = !/shorts\//.test(u); abrirVideo(vidId(u), it.nombre, c.s, c.e); };
+    const q = edv.querySelector('[data-dejar]'); if (q) q.onclick = () => { dejar = true; verVid(); };
+  };
+  if (nom) { nom.addEventListener('input', () => { eleg = null; dejar = false; verVid(); }); conSug(nom, s0.deporte, e => { eleg = e; verVid(); }); verVid(); }
   d.onclose = () => {
     if (d.returnValue === 'ok') {
       const n = clone(s0), it = n.bloques[+bi].items[+ii];
-      d.querySelectorAll('[data-tk]').forEach(x => { const k = x.dataset.tk, v = x.value.trim(); if (k === 'series') { if (+v && +v !== +b0.series) it.series = +v; else delete it.series; } else it[k] = v; });
+      if (nom) ponerNombre(it);
+      d.querySelectorAll('[data-tk]').forEach(x => { const k = x.dataset.tk, v = x.value.trim(); if (k === 'series') { if (+v && +v !== +b0.series) it.series = +v; else delete it.series; } else if (k !== 'nombre') it[k] = v; });
       if (txt) delete it.filas;
       fin(n); toast('Tarea guardada');
     }
     d.remove();
   };
-  d.showModal(); d.querySelector('[data-tk]')?.focus();
+  d.showModal(); (nom || d.querySelector('[data-tk]'))?.focus(); nom?.select();
 }
 /* ---------- Copiar y pegar sesiones (como en TrainingPeaks) ----------
    ⧉ en la tarjeta (o Ctrl+C con el ratón encima) la copia; «📋 Pegar» en cualquier día (o Ctrl+V con el ratón encima) la pega,
@@ -2046,6 +2063,19 @@ function editSesion(s, nueva, enPlan) {
     B.querySelectorAll('[data-ai]').forEach(x => x.onclick = () => { leer(); elegirEjercicio(s.deporte, ej => { s.bloques[+x.dataset.ai].items.push(itemDesde(ej)); pintar(); }); });
     B.querySelectorAll('[data-di]').forEach(x => x.onclick = () => { leer(); const [bi, ii] = x.dataset.di.split('|').map(Number); s.bloques[bi].items.splice(ii, 1); pintar(); });
     B.querySelectorAll('[data-mi]').forEach(x => x.onclick = () => { leer(); const [bi, ii, d] = x.dataset.mi.split('|').map(Number); const it = s.bloques[bi].items, j = ii + d; if (j < 0 || j >= it.length) return; [it[ii], it[j]] = [it[j], it[ii]]; pintar(); });
+    // Nombre del ejercicio: al elegirlo de la biblioteca (o escribir uno que existe) se pone su vídeo; si es otro, se quita el que había
+    B.querySelectorAll('[data-ik="nombre"]').forEach(el => {
+      const [bi, ii] = el.dataset.i.split('|').map(Number), it = s.bloques[bi].items[ii], vi = B.querySelector(`[data-i="${el.dataset.i}"][data-ik="video"]`);
+      const poner = e => { ponerEj(it, e); vi.value = it.video || ''; };
+      conSug(el, s.deporte, poner);
+      el.addEventListener('change', () => {
+        const v = el.value.trim(), antes = String(it.nombre || '').trim(); if (v === antes) return;
+        const e = ejPorNombre(v), suyo = vi.value.trim() !== String(it.video || '').trim(); // enlace pegado a mano: se respeta
+        if (e && !suyo) return poner(e);
+        it.nombre = v; if (e) it.ej = e.id; else delete it.ej;
+        if (!suyo && antes && vi.value) { vi.value = ''; delete it.video; toast(`«${v}» no está en la biblioteca: se ha quitado el vídeo anterior`, 3500); }
+      });
+    });
     B.querySelectorAll('[data-bk="circuito"]').forEach(x => x.onchange = () => { leer(); pintar(); });
     $('#favB').onclick = () => {
       leer(); const nombre = prompt('Nombre de la sesión favorita', s.titulo || DEP[s.deporte]?.n || 'Sesión'); if (!nombre) return;
@@ -2132,24 +2162,42 @@ function bloquesEdit(s, r, sel) {
 // Biblioteca de ejercicios: buscar por nombre y lista desplegable al escribir
 const ejPorNombre = n => { const q = norm(String(n || '').trim()); return q ? D.ejercicio.find(e => norm(e.nombre || '') === q) : null; };
 function ponerEj(it, e) { it.nombre = e.nombre; it.ej = e.id; if (vidId(e.video)) it.video = e.video; else delete it.video; }
-let sugEl = null, sugI = -1, sugPick = null;
-function cerrarSug() { sugEl?.remove(); sugEl = null; sugI = -1; sugPick = null; }
+let sugEl = null, sugI = -1, sugPick = null, sugDe = null;
+function cerrarSug() { sugEl?.remove(); sugEl = null; sugI = -1; sugPick = null; sugDe = null; }
+// La lista va pegada al campo: debajo, o encima si el teclado del móvil no deja sitio
+function colocarSug() {
+  if (!sugEl || !sugDe) return;
+  const r = sugDe.getBoundingClientRect(), vv = window.visualViewport, y0 = vv ? vv.offsetTop : 0, y1 = y0 + (vv ? vv.height : innerHeight);
+  const ab = y1 - r.bottom - 10, ar = r.top - y0 - 10, sube = ab < 180 && ar > ab, w = Math.min(Math.max(r.width, 260), innerWidth - 16);
+  Object.assign(sugEl.style, { left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px', width: w + 'px', maxHeight: Math.max(90, Math.min(330, sube ? ar : ab)) + 'px', top: sube ? 'auto' : r.bottom + 2 + 'px', bottom: sube ? innerHeight - r.top + 2 + 'px' : 'auto' });
+}
+document.addEventListener('scroll', e => { if (sugEl && e.target !== sugEl) colocarSug(); }, true);
+window.visualViewport?.addEventListener('resize', colocarSug);
+// Campo con el nombre de un ejercicio: al escribir sale la biblioteca; ratón, dedo o flechas + Intro para elegir
+function conSug(el, dep, pick) {
+  el.setAttribute('autocomplete', 'off');
+  el.addEventListener('input', () => sugerirEj(el, dep, e => { el.value = e.nombre; cerrarSug(); pick(e); }));
+  el.addEventListener('keydown', e => { if (sugNav(e)) e.stopImmediatePropagation(); }, true);
+  el.addEventListener('blur', () => setTimeout(() => { if (sugDe === el) cerrarSug(); }, 150));
+}
+const miniVid = u => `<img src="https://i.ytimg.com/vi/${vidId(u)}/mqdefault.jpg" alt="" loading="lazy">`;
 function sugerirEj(el, dep, pick) {
   const q = norm(el.value.trim());
   if (q.length < 2) return cerrarSug();
   const ws = q.split(/\s+/), l = D.ejercicio.filter(e => { const n = norm(e.nombre || ''); return ws.every(w => n.includes(w)); })
-    .sort((a, b) => (b.deporte === dep) - (a.deporte === dep) || norm(b.nombre).startsWith(q) - norm(a.nombre).startsWith(q) || a.nombre.localeCompare(b.nombre)).slice(0, 8);
+    .sort((a, b) => (b.deporte === dep) - (a.deporte === dep) || norm(b.nombre).startsWith(q) - norm(a.nombre).startsWith(q) || !!vidId(b.video) - !!vidId(a.video) || a.nombre.localeCompare(b.nombre)).slice(0, 12);
   if (!l.length) return cerrarSug();
-  if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'bsug'; $('#ed').appendChild(sugEl); }
-  const r = el.getBoundingClientRect(); Object.assign(sugEl.style, { left: r.left + 'px', top: r.bottom + 2 + 'px', width: Math.max(r.width, 240) + 'px' });
+  if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'bsug'; (el.closest('dialog') || document.body).appendChild(sugEl); }
+  sugDe = el; colocarSug();
   sugPick = i => pick(l[i]); sugI = -1;
-  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? PLAY : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('');
+  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? miniVid(e.video) : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('');
+  sugEl.scrollTop = 0;
   sugEl.querySelectorAll('[data-si]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); sugPick?.(+b.dataset.si); });
 }
 function sugNav(e) {
   if (!sugEl) return false;
   const bs = [...sugEl.querySelectorAll('[data-si]')];
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === sugI)); return true; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === sugI)); bs[sugI].scrollIntoView({ block: 'nearest' }); return true; }
   if (e.key === 'Enter' && sugI >= 0) { e.preventDefault(); sugPick?.(sugI); return true; }
   if (e.key === 'Escape') { e.preventDefault(); cerrarSug(); return true; }
   return false;
