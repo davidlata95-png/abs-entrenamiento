@@ -942,3 +942,11 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .tpq{font-family:var(--f-num);font-size:11px;color:var(--muted)}
 .tpq .rpe{margin-left:2px;padding:0 6px;font-size:10px;white-space:normal}
 .tpcal0{font-size:10.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+/* Clientes en pausa */
+.pauln{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.pauln .lnkb,.item>.lnkb{border:0;background:none;text-align:left;padding:2px 0;cursor:pointer;min-width:0}
+.pauln .lnkb b,.pauln .lnkb small{display:block}
+.pauh{margin:18px 0 8px}
+.pauctl{align-items:flex-end}
+.pauctl .l{flex:1;min-width:170px;max-width:240px}
+.item>.filad{display:flex;gap:10px;align-items:center;flex:1}

@@ -50,7 +50,7 @@ function load() {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(__dirname + '/../apps-script/Codigo.gs', 'utf8') + '\n;this.doPost=doPost;this.doGet=doGet;this.avisosDiarios=avisosDiarios;this.resumenSesion_=resumenSesion_;', ctx);
+  vm.runInContext(fs.readFileSync(__dirname + '/../apps-script/Codigo.gs', 'utf8') + '\n;this.doPost=doPost;this.doGet=doGet;this.avisosDiarios=avisosDiarios;this.avisosNoche=avisosNoche;this.resumenSesion_=resumenSesion_;', ctx);
   const post = body => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
   const get = params => { const o = ctx.doGet({ parameter: params }); return o.text ? JSON.parse(o.text) : o; };
   return { post, get, sheets, ctx };
