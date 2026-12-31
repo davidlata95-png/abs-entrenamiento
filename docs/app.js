@@ -303,6 +303,24 @@ const byId = (t, id) => (D[t] || []).find(x => x.id === id);
 const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
 const depsOrd = () => D.deportista.filter(d => !d.archivado).sort(porNombre);
 const gruposOrd = () => [...D.grupo].sort(porNombre);
+// Pausa: temporadas en las que un cliente no entrena, d.pausas = [{ desde, hasta }] (hasta = último día en pausa; vacío = sin fecha de vuelta).
+// Sus sesiones no se tocan. Las que caen en la pausa y no ha hecho no cuentan como pendientes. En el servidor, enPausa_ corta los avisos al móvil.
+const pausaDe = (d, k = key(today())) => (d?.pausas || []).find(p => p.desde <= k && (!p.hasta || k <= p.hasta));
+const enPausa = (d, k) => !!pausaDe(d, k);
+const vuelveEl = p => p?.hasta ? key(addDays(parseKey(p.hasta), 1)) : '';
+const cuentaSes = (s, d) => !enPausa(d, s.fecha) || !!hechaPor(s, d);
+const nomDep = d => d.nombre + (enPausa(d) ? ' (en pausa)' : '');
+const txtPausa = p => `En pausa desde el ${fmtD(parseKey(p.desde))}${p.hasta ? ` · vuelve el ${fmtD(parseKey(vuelveEl(p)))}` : ' · sin fecha de vuelta'}`;
+function ponerPausa(id, vuelve) {
+  const d = clone(byId('deportista', id)), p = pausaDe(d), hasta = vuelve ? key(addDays(parseKey(vuelve), -1)) : '';
+  if (p) p.hasta = hasta; else d.pausas = [...(d.pausas || []), { desde: key(today()), hasta }];
+  guardar([{ tipo: 'deportista', doc: d }]); toast(p ? 'Fecha de vuelta cambiada' : `${d.nombre.split(' ')[0]} está en pausa`);
+}
+function quitarPausa(id) {
+  const d = clone(byId('deportista', id)), p = pausaDe(d); if (!p) return;
+  p.hasta = key(addDays(today(), -1)); p.auto = false; d.pausas = d.pausas.filter(x => !x.hasta || x.hasta >= x.desde);
+  guardar([{ tipo: 'deportista', doc: d }]); toast(`${d.nombre.split(' ')[0]} vuelve a estar activo`);
+}
 const miembros = g => g ? depsOrd().filter(d => (d.grupos || []).includes(g.id)) : [];
 // Destinatarios de una sesión: un grupo ("g:ID") o un deportista ("ID")
 function quien(k) {
@@ -310,7 +328,7 @@ function quien(k) {
   const d = byId('deportista', k); return d && !d.archivado && { k, dep: d, nombre: d.nombre, filtro: s => s.dep === d.id, asig: { dep: d.id } };
 }
 const destinos = () => [...gruposOrd().map(g => quien('g:' + g.id)), ...depsOrd().map(d => quien(d.id))];
-const chipsDestinos = (attr, sel) => { const gs = gruposOrd(), ds = depsOrd(); return `${gs.length ? `<div class="l">Grupos<div class="chips">${gs.map(g => `<button type="button" class="chip" ${attr}="g:${g.id}" aria-pressed="${sel === 'g:' + g.id}"><i style="--c:var(--accent)"></i>${esc(g.nombre)}</button>`).join('')}</div></div>` : ''}<div class="l">Deportistas<div class="chips">${ds.map(d => `<button type="button" class="chip" ${attr}="${d.id}" aria-pressed="${sel === d.id}">${esc(d.nombre)}</button>`).join('')}</div></div>`; };
+const chipsDestinos = (attr, sel) => { const gs = gruposOrd(), ds = depsOrd(); return `${gs.length ? `<div class="l">Grupos<div class="chips">${gs.map(g => `<button type="button" class="chip" ${attr}="g:${g.id}" aria-pressed="${sel === 'g:' + g.id}"><i style="--c:var(--accent)"></i>${esc(g.nombre)}</button>`).join('')}</div></div>` : ''}<div class="l">Deportistas<div class="chips">${ds.map(d => `<button type="button" class="chip" ${attr}="${d.id}" aria-pressed="${sel === d.id}">${esc(nomDep(d))}</button>`).join('')}</div></div>`; };
 // Registro de una sesión en el móvil del deportista: en las de grupo cada uno tiene el suyo
 const rid = s => s.grupo ? `${s.id}~${S.yo?.id}` : s.id;
 const regDe = s => s && byId('registro', rid(s));
@@ -1009,7 +1027,11 @@ function avisosCoach() {
       if (nuevos.length) out.push({ k: 'msg|' + nuevos.map(m => m.k).join('§'), t: '💬', h: `<b>${nom}</b> ha escrito en «${esc(s.titulo || DEP[s.deporte]?.n)}» (${fmtD(parseKey(s.fecha))}): <i>${esc(nuevos.at(-1).txt.slice(0, 90))}</i>`, s: s.id, d: d.id });
     });
     (D.video || []).filter(v => v.dep === d.id && !(v.corr || []).length && !off['vid:' + v.id]).forEach(v => out.push({ k: 'vid:' + v.id, t: '🎥', h: `<b>${nom}</b> ha enviado un vídeo de técnica: <i>${esc(v.nombre)}</i>${v.fecha ? ` (${fmtD(parseKey(v.fecha))})` : ''}`, vid: v.id }));
-    const noHechas = ss.filter(s => s.fecha >= hace7 && s.fecha < hoy && !hechaPor(s, d));
+    const noHechas = ss.filter(s => s.fecha >= hace7 && s.fecha < hoy && !hechaPor(s, d) && cuentaSes(s, d));
+    // En pausa: solo llegan lo que escribe o envía y el aviso de que vuelve (desde 3 días antes hasta 3 días después)
+    const pv = (d.pausas || []).find(p => p.hasta && p.hasta >= key(addDays(today(), -4)) && p.hasta < key(addDays(today(), 3)) && p.auto !== false), fv = vuelveEl(pv), kP = 'pau:' + d.id + ':' + fv;
+    if (pv && !off[kP]) out.push({ k: kP, t: '▶️', h: `<b>${nom}</b> ${fv > hoy ? 'vuelve' : 'ha vuelto'} de la pausa ${fv === hoy ? 'hoy' : 'el ' + fmtD(parseKey(fv))}${ss.some(s => s.fecha >= fv && s.fecha >= hoy) ? '' : ' y no tiene nada programado'}`, u: d.id });
+    if (enPausa(d)) return;
     const kN = 'nh:' + d.id + ':' + noHechas.map(s => s.id).join(',');
     if (noHechas.length && !off[kN]) out.push({ k: kN, t: '⏳', h: `<b>${nom}</b> no ha registrado ${noHechas.length === 1 ? 'una sesión' : noHechas.length + ' sesiones'} en los últimos 7 días: ${noHechas.map(s => DIAS[(parseKey(s.fecha).getDay() + 6) % 7]).join(', ')}`, u: d.id });
     const activo = ss.some(s => s.fecha >= key(addDays(today(), -28)));
@@ -1035,8 +1057,10 @@ function vInicio(m) {
   S.ui.semIni = S.ui.semIni || key(monday(today()));
   const lunD = parseKey(S.ui.semIni), lun = key(lunD), dom = key(addDays(lunD, 6)), estaSem = lun === key(monday(today()));
   const dias = Array.from({ length: 7 }, (_, i) => key(addDays(lunD, i)));
-  const filas = depsOrd().filter(d => !d.archivado).map(d => {
-    const ss = sesionesDe(d), sem = ss.filter(s => s.fecha >= lun && s.fecha <= dom);
+  // Quien está en pausa no sale en la lista (se mira hoy o, en otra semana, su domingo: así aparece ya en la semana en que vuelve)
+  const pausados = depsOrd().filter(d => enPausa(d)), refP = estaSem ? hoy : dom;
+  const filas = depsOrd().filter(d => !enPausa(d, refP)).map(d => {
+    const ss = sesionesDe(d).filter(s => cuentaSes(s, d)), sem = ss.filter(s => s.fecha >= lun && s.fecha <= dom);
     const hechas = sem.filter(s => hechaPor(s, d)).length;
     let ePlan = 0, eHecho = 0, mPlan = 0, mHecho = 0;
     sem.filter(s => conEcos(s.deporte)).forEach(s => { const x = realizado(s, d); if (x.plan) { ePlan += x.plan.ecos || 0; mPlan += x.plan.metros || 0; } eHecho += x.ecos || 0; mHecho += x.dist || 0; });
@@ -1059,8 +1083,9 @@ function vInicio(m) {
         <div class="pct" style="--c:${color(x.pct)};--p:${x.pct || 0}"><b>${x.pct === null ? '—' : x.pct + '%'}</b><small>${x.hechas}/${x.sem.length}</small></div></button>
       <div class="wk7">${dias.map((k, i) => { const l = x.sem.filter(s => s.fecha === k); return `<div class="d7 ${k === hoy ? 'hoy' : ''} ${k < hoy ? 'pas' : ''}"><span>${DIAS[i].slice(0, 1)}<b>${parseKey(k).getDate()}</b></span>${l.map(s => { const h = hechaPor(s, x.d); return `<button class="s7 ${h ? 'ok' : k < hoy ? 'no' : ''}" style="--c:${DEP[s.deporte]?.c}" data-vs="${s.id}|${x.d.id}" title="${esc(s.titulo || DEP[s.deporte]?.n)}">${h ? '✓ ' : ''}${esc(s.titulo || DEP[s.deporte]?.n)}</button>`; }).join('')}</div>`; }).join('')}</div></div>`).join('')}</div>`
       : '<div class="empty">No hay deportistas con sesiones esta semana.</div>'}
+    ${pausados.length ? `<div class="card"><b>En pausa (${pausados.length})</b>${pausados.map(d => `<div class="pauln"><button class="lnkb grow" data-pf="${d.id}"><b>${esc(d.nombre)}</b><small class="muted">${txtPausa(pausaDe(d))}</small></button><button class="btn sm" data-react="${d.id}">Reactivar</button></div>`).join('')}</div>` : ''}
     <p class="small muted" style="margin:0">Una sesión cuenta como hecha si la ha registrado en la app (RPE, kilos o marcada) o si ese día tiene una actividad de Strava del mismo deporte. Toca un nombre para ir a su calendario y editar la semana, o una sesión para ver lo que hizo.</p>`;
-  enlazarAvisos();
+  enlazarAvisos(); enlazarPausas(m);
   m.querySelectorAll('[data-avx]').forEach(b => b.onclick = () => { const k = b.dataset.avx; if (k.startsWith('msg|')) marcarVisto(k.slice(4).split('§')); else { const o = LS.get('abs2-avisoOff', {}); o[k] = 1; LS.set('abs2-avisoOff', o); } vInicio(m); });
   m.querySelectorAll('[data-avs]').forEach(b => b.onclick = () => { const [sid, did] = b.dataset.avs.split('|'); verSesion(byId('sesion', sid), did); });
   m.querySelectorAll('[data-avv]').forEach(b => b.onclick = () => verVideoTec(b.dataset.avv));
@@ -1074,13 +1099,19 @@ function vInicio(m) {
 }
 
 /* ---------- Deportistas ---------- */
+function enlazarPausas(m) {
+  m.querySelectorAll('[data-react]').forEach(b => b.onclick = () => { quitarPausa(b.dataset.react); renderCoach(); });
+  m.querySelectorAll('[data-paus]').forEach(b => b.onclick = () => { ponerPausa(b.dataset.paus, ''); renderCoach(); });
+  m.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => editDeportista(byId('deportista', b.dataset.pf)));
+}
 function vDeportistas(m) {
-  const deps = D.deportista.filter(d => !d.archivado).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const deps = depsOrd().filter(d => !enPausa(d)), paus = depsOrd().filter(d => enPausa(d));
   const arch = D.deportista.filter(d => d.archivado);
   m.innerHTML = `<div class="row"><h2 class="grow">Deportistas</h2><button class="btn pri" id="enA">🔗 Enlace para nuevos</button><label class="btn" style="cursor:pointer">Importar<input type="file" id="dimp" accept=".json,application/json" hidden></label><button class="btn" id="cfP">🔔 Avisos</button><button class="btn" id="t2gB" title="${esc(t2gUltima())}">🔄 Train2Go</button><button class="btn strava-b" id="cfS">${STRAVA_LOGO} Strava</button><button class="btn pri" id="nd">+ Nuevo deportista</button></div>
-    ${deps.length ? `<div class="list">${deps.map(d => `<button class="item" data-d="${d.id}"><div class="avatar">${esc(ini(d.nombre))}</div><div class="t"><b>${esc(d.nombre)}</b><small>${esc([...(d.grupos || []).map(g => byId('grupo', g)?.nombre), d.grupo, (d.deportes || []).map(x => DEP[x]?.n).join(' · ')].filter(Boolean).join(' · '))}</small></div><span class="chip mono">${d.pin ? 'PIN ' + esc(d.pin) : 'Sin PIN'}</span></button>`).join('')}</div>` : '<div class="empty">Aún no hay deportistas. Crea el primero para asignarle sesiones o un plan.</div>'}
+    ${deps.length || paus.length ? `<div class="list">${deps.map(d => `<div class="item"><button class="lnkb filad" data-d="${d.id}"><div class="avatar">${esc(ini(d.nombre))}</div><div class="t"><b>${esc(d.nombre)}</b><small>${esc([...(d.grupos || []).map(g => byId('grupo', g)?.nombre), d.grupo, (d.deportes || []).map(x => DEP[x]?.n).join(' · ')].filter(Boolean).join(' · '))}</small></div><span class="chip mono">${d.pin ? 'PIN ' + esc(d.pin) : 'Sin PIN'}</span></button><button class="btn sm" data-paus="${d.id}" aria-label="Pausar a ${esc(d.nombre)}">Pausar</button></div>`).join('')}</div>` : '<div class="empty">Aún no hay deportistas. Crea el primero para asignarle sesiones o un plan.</div>'}
+    ${paus.length ? `<h3 class="pauh">En pausa (${paus.length})</h3><div class="list">${paus.map(d => `<div class="item paus"><button class="lnkb t" data-pf="${d.id}"><b>${esc(d.nombre)}</b><small>${txtPausa(pausaDe(d))}</small></button><button class="btn sm" data-react="${d.id}">Reactivar</button></div>`).join('')}</div>` : ''}
     ${arch.length ? `<details><summary class="muted small">Archivados (${arch.length})</summary><div class="list" style="margin-top:8px">${arch.map(d => `<button class="item" data-d="${d.id}"><div class="avatar">${esc(ini(d.nombre))}</div><div class="t"><b>${esc(d.nombre)}</b></div></button>`).join('')}</div></details>` : ''}`;
-  $('#nd').onclick = () => editDeportista();
+  $('#nd').onclick = () => editDeportista(); enlazarPausas(m);
   $('#cfS').onclick = () => configStrava();
   $('#cfP').onclick = () => configAvisos();
   $('#t2gB').onclick = () => abrirT2G();
@@ -1123,7 +1154,10 @@ function editDeportista(d) {
   const nuevo = !d;
   d = d ? clone(d) : { id: uid(), nombre: '', pin: String(Math.floor(1000 + Math.random() * 9000)), deportes: [], grupos: S.ui.dep?.startsWith('g:') ? [S.ui.dep.slice(2)] : [], notas: '' };
   d.grupos = d.grupos || [];
+  const pau = !nuevo && !d.archivado && pausaDe(d), manana = key(addDays(today(), 1));
   abrirEd(nuevo ? 'Nuevo deportista' : d.nombre, `
+    ${nuevo || d.archivado ? '' : `<div class="card list pausa"><div><b>${pau ? '' + txtPausa(pau) : '¿No está entrenando?'}</b><p class="small muted" style="margin:2px 0 0">En pausa no recibe los avisos de entreno en el móvil y deja de salir en Inicio y en tus avisos. Puede seguir entrando y sus sesiones no se borran.</p></div>
+      <div class="row pauctl"><label class="l">Vuelve el (opcional)<input class="f" type="date" id="pauF" min="${manana}" value="${vuelveEl(pau)}"></label>${pau ? '<button type="button" class="btn" id="pauG">Cambiar fecha</button><button type="button" class="btn pri" id="pauQ">Reactivar</button>' : '<button type="button" class="btn" id="pauG">Pausar</button>'}</div></div>`}
     <div class="card list">
       <label class="l">Nombre y apellido<input class="f" id="dn" value="${esc(d.nombre)}" required></label>
       <label class="l">PIN de acceso (4 cifras)<input class="f mono" id="dpn" value="${esc(d.pin || '')}" inputmode="numeric" maxlength="4" style="max-width:160px"><small class="muted">Si lo dejas vacío, lo crea el deportista la primera vez que entra.</small></label>
@@ -1152,6 +1186,8 @@ function editDeportista(d) {
   const stOff = $('#stOff'); if (stOff) stOff.onclick = async () => { if (!confirm('¿Desconectar el Strava de ' + d.nombre + '?')) return; const j = await api({ a: 'coach', op: 'stravaDesconectar', clave: S.auth.clave, dep: d.id }).catch(() => ({})); if (j.ok) { S.stravaE = j.estado; toast('Desconectado'); cerrarEd(); renderCoach(); } };
   document.querySelectorAll('[data-dgr]').forEach(b => b.onclick = () => { const k = b.dataset.dgr; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); d.grupos = on ? [...new Set([...d.grupos, k])] : d.grupos.filter(x => x !== k); });
   document.querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { const k = b.dataset.dp; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); d.deportes = on ? [...new Set([...(d.deportes || []), k])] : d.deportes.filter(x => x !== k); });
+  if ($('#pauG')) $('#pauG').onclick = () => { const f = $('#pauF').value; if (f && f < manana) return toast('La vuelta tiene que ser a partir de mañana'); ponerPausa(d.id, f); cerrarEd(); renderCoach(); };
+  if ($('#pauQ')) $('#pauQ').onclick = () => { quitarPausa(d.id); cerrarEd(); renderCoach(); };
   if (!nuevo) {
     $('#arc').onclick = () => { d.archivado = !d.archivado; guardar([{ tipo: 'deportista', doc: d }]); cerrarEd(); renderCoach(); };
     $('#del').onclick = () => {
@@ -1199,7 +1235,7 @@ function editGrupo(g) {
       <label class="l">Nombre del grupo<input class="f" id="gn" value="${esc(g.nombre)}" placeholder="p. ej. Preparación física CDNS" required></label>
       <label class="l">Código del enlace<input class="f mono" id="gc" value="${esc(g.codigo)}" placeholder="Se crea solo" maxlength="12" style="max-width:200px;text-transform:uppercase"><small class="muted">Va al final del enlace (…?g=CÓDIGO). Si lo cambias, el enlace anterior deja de funcionar.</small></label>
       <div class="l">Deportes<div class="chips">${Object.entries(DEP).map(([k, v]) => `<button type="button" class="chip" data-gdp="${k}" aria-pressed="${(g.deportes || []).includes(k)}"><i style="--c:${v.c}"></i>${v.n}</button>`).join('')}</div></div>
-      <div class="l">Personas del grupo${depsOrd().length ? `<div class="chips">${depsOrd().map(d => `<button type="button" class="chip" data-gm="${d.id}" aria-pressed="${sel.has(d.id)}">${esc(d.nombre)}</button>`).join('')}</div>` : ''}<small class="muted">También se apuntan solas al entrar con el enlace.</small></div>
+      <div class="l">Personas del grupo${depsOrd().length ? `<div class="chips">${depsOrd().map(d => `<button type="button" class="chip" data-gm="${d.id}" aria-pressed="${sel.has(d.id)}">${esc(nomDep(d))}</button>`).join('')}</div>` : ''}<small class="muted">También se apuntan solas al entrar con el enlace.</small></div>
       ${ritmosEd(g)}
       <div id="ficha"></div>
       <label class="l">Notas<textarea class="f" id="gno">${esc(g.notas || '')}</textarea></label></div>
@@ -1238,7 +1274,7 @@ function editGrupo(g) {
 function selDep(id, val = S.ui.dep) {
   const gs = gruposOrd(), ds = depsOrd();
   const op = (k, n) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(n)}</option>`;
-  return `<select class="f" id="${id}" style="max-width:300px" aria-label="Grupo o deportista">${gs.length ? `<optgroup label="Grupos">${gs.map(g => op('g:' + g.id, g.nombre)).join('')}</optgroup>` : ''}<optgroup label="Deportistas">${ds.map(d => op(d.id, d.nombre)).join('')}</optgroup></select>`;
+  return `<select class="f" id="${id}" style="max-width:300px" aria-label="Grupo o deportista">${gs.length ? `<optgroup label="Grupos">${gs.map(g => op('g:' + g.id, g.nombre)).join('')}</optgroup>` : ''}<optgroup label="Deportistas">${ds.map(d => op(d.id, nomDep(d))).join('')}</optgroup></select>`;
 }
 function vCalendario(m) {
   const ds = destinos();
@@ -1250,7 +1286,7 @@ function vCalendario(m) {
   const ses = D.sesion.filter(Q.filtro);
   const fin = addDays(lun, 6), deSemana = ses.filter(s => s.fecha >= key(lun) && s.fecha <= key(fin));
   const ecoSem = deSemana.reduce((a, s) => a + (conEcos(s.deporte) ? ecoDe(s)?.ecos || 0 : 0), 0);
-  const resumen = (ecoSem ? `${ecoSem} ECOs previstos · ` : '') + (Q.grupo ? `${miembros(Q.grupo).length} personas · ${deSemana.length} ${deSemana.length === 1 ? 'sesión' : 'sesiones'}` : `Carga registrada: ${deSemana.reduce((a, s) => a + ua(byId('registro', s.id)), 0)} UA`);
+  const resumen = (ecoSem ? `${ecoSem} ECOs previstos · ` : '') + (Q.grupo ? `${miembros(Q.grupo).length} personas${(n => n ? ` (${n} en pausa)` : '')(miembros(Q.grupo).filter(x => enPausa(x)).length)} · ${deSemana.length} ${deSemana.length === 1 ? 'sesión' : 'sesiones'}` : `Carga registrada: ${deSemana.reduce((a, s) => a + ua(byId('registro', s.id)), 0)} UA`);
   // Vista como TrainingPeaks: una barra con el cliente, «Hoy» y las flechas, y debajo sus semanas. En el PC se puede abrir un segundo cliente al lado.
   const ancho = innerWidth >= 1100, doble = ancho && S.ui.calDoble;
   if (doble && !quien(S.ui.dep2)) S.ui.dep2 = (ds.find(x => x.k !== S.ui.dep) || ds[0]).k;
@@ -1417,6 +1453,7 @@ const minPrev = s => +s.duracion || (conEcos(s.deporte) && ecoDe(s)?.min) || 0;
 function cumplido(s, d, hoy) {
   if (!d) return null;
   const rt = D.registro.find(r => r.ses === s.id && r.dep === d.id && r.t2g); if (rt) return rt.t2g / 100;
+  if (!cuentaSes(s, d)) return null;
   const x = realizado(s, d), h = hechaPor(s, d);
   if (x.pct !== null && x.pct !== undefined && (x.pct > 0 || !h)) return x.pct;
   if (h) return 1;
@@ -1453,7 +1490,7 @@ function ejerciciosCard(s) {
 function tpCard(s, Q, hoy) {
   const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), r = regDeEn(s, d), mp = minPrev(s);
   let p = cumplido(s, d, hoy), hecho = '';
-  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
+  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).filter(x => cuentaSes(s, x)).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
   else if (r && (r.minutos || r.rpe !== undefined && r.rpe !== '')) hecho = ['✓', r.minutos && hm(r.minutos), r.rpe !== undefined && r.rpe !== '' && 'RPE ' + r.rpe, ua(r) && ua(r) + ' UA'].filter(Boolean).join(' · ');
   else if (d && s.deporte !== 'fuerza') { const x = realizado(s, d); if (x.acts?.length) hecho = '✓ ' + [x.dist && fmtDist(x.dist), x.mov && hm(x.mov / 60)].filter(Boolean).join(' · '); }
   const nc = r ? Object.values(r.coment || {}).filter(Boolean).length + (r.nota ? 1 : 0) : 0;
@@ -1514,7 +1551,7 @@ function tpSemanas(lun, ses, Q, o = {}) {
 function tpCardDet(s, Q, hoy) {
   const d = Q.dep, e = conEcos(s.deporte) && ecoDe(s), mp = minPrev(s);
   let p = cumplido(s, d, hoy), hecho = '';
-  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
+  if (Q.grupo) { const n = D.registro.filter(x => x.ses === s.id && (ua(x) || Object.values(x.sets || {}).some(v => v.ok || v.kg))).length, t = miembros(Q.grupo).filter(x => cuentaSes(s, x)).length; if (n) hecho = `✓ ${n} de ${t}`; p = t && (n || s.fecha < hoy) ? n / t : null; }
   else { const r = regDeEn(s, d); if (r && (r.minutos || r.rpe !== undefined && r.rpe !== '')) hecho = ['✓', r.minutos && hm(r.minutos), r.rpe !== undefined && r.rpe !== '' && 'RPE ' + r.rpe].filter(Boolean).join(' · '); }
   const pct = p === null ? '' : Math.round(p * 100) + ' %';
   const meta = [mp && hm(mp), e?.metros && fmtDist(e.metros), e?.ecos && e.ecos + ' ECOs'].filter(Boolean).join(' · ');
@@ -1668,7 +1705,7 @@ function partirNatacion(txt, fechaPorDefecto) {
   }).filter(d => d.texto.trim());
 }
 function importarNatacion(k) {
-  const ds = [...gruposOrd().map(g => ['g:' + g.id, 'Grupo · ' + g.nombre]), ...depsOrd().map(d => [d.id, d.nombre])];
+  const ds = [...gruposOrd().map(g => ['g:' + g.id, 'Grupo · ' + g.nombre]), ...depsOrd().map(d => [d.id, nomDep(d)])];
   abrirEd('Importar natación', `<div class="card list">
     <label class="l">Para<select class="f" id="inQ">${opts(ds, k)}</select><small class="muted">Si es un grupo, lo ve cada persona del grupo en Hoy y en Programa. Para un grupo nuevo, créalo antes en Grupos.</small></label>
     <label class="l">Entrenos (pega uno o varios días)<textarea class="f mono" id="inT" rows="14" placeholder="Lunes 9/11 · Aeróbico\n300 Suave\n6x50 @ :50 A1\n\n6x [Patada]\n    100 @ 1:40 A1\n    3x25 @ :30 R100\n\nMartes 10/11\n…"></textarea>
@@ -1749,7 +1786,7 @@ async function importarPlani(k) {
   let j; try { j = await api({ a: 'coach', op: 'plani', clave: S.auth.clave }); } catch (e) { return toast('No se pudo leer la planificación'); }
   if (!j.ok) return toast(j.error === 'clave' ? 'Vuelve a entrar como entrenador' : j.error || 'No se pudo leer la planificación');
   if (!j.dias.length) return toast('No hay pestañas «Sesión dd-mm-aa» en ' + j.nombre);
-  const grupos = [...gruposOrd().map(g => ['g:' + g.id, 'Grupo · ' + g.nombre]), ...depsOrd().map(d => [d.id, d.nombre])];
+  const grupos = [...gruposOrd().map(g => ['g:' + g.id, 'Grupo · ' + g.nombre]), ...depsOrd().map(d => [d.id, nomDep(d)])];
   const partes = [...new Set(j.dias.flatMap(d => partesPlani(d.filas).map(x => x.nombre.toUpperCase())))];
   const prefs = LS.get('abs2-plani', {}), lun = key(monday(today()));
   abrirEd('De la planificación', `<div class="card list"><p class="muted small" style="margin:0">Hoja «${esc(j.nombre)}» · pestañas «Sesión dd-mm-aa»</p>
@@ -2604,7 +2641,7 @@ function grupoStatsHTML(deps) {
   const W = deps.map(d => ({ d, w: statsSem(d, 8) }));
   return `<div class="card"><h3>Grupo: sesiones previstas y hechas</h3><div class="chart" id="chG"></div><p class="small muted" style="margin:4px 0 0"><i class="lg" style="--c:var(--line)"></i> previstas <i class="lg" style="--c:var(--s-natacion)"></i> hechas (suma de todo el grupo)</p></div>
     <div class="card scroll"><h3>% hecho por persona</h3><table class="data"><thead><tr><th>Deportista</th>${W[0].w.slice(-4).map(x => `<th class="n">${fmtD(x.l)}</th>`).join('')}<th>Check-in</th></tr></thead><tbody>
-    ${W.map(({ d, w }) => `<tr><td>${esc(d.nombre)}</td>${w.slice(-4).map(x => `<td class="n">${x.pct === null ? '—' : x.pct + ' %'}</td>`).join('')}<td class="small">${w.at(-1).c ? (checkinMal(w.at(-1).c) ? '⚠️ ' : '✓ ') + CHECK_P.map(([k]) => w.at(-1).c[k]).join('·') : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    ${W.map(({ d, w }) => `<tr><td>${esc(nomDep(d))}</td>${w.slice(-4).map(x => `<td class="n">${x.pct === null ? '—' : x.pct + ' %'}</td>`).join('')}<td class="small">${w.at(-1).c ? (checkinMal(w.at(-1).c) ? '⚠️ ' : '✓ ') + CHECK_P.map(([k]) => w.at(-1).c[k]).join('·') : '—'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function vCarga(m) {
   if (S.ui.cargaG && !byId('grupo', S.ui.cargaG)) S.ui.cargaG = '';
@@ -2616,7 +2653,7 @@ function vCarga(m) {
     ${D.grupo.length ? `<div class="chips"><button class="chip" data-cgg="" aria-pressed="${!S.ui.cargaG}">Todos</button>${gruposOrd().map(g => `<button class="chip" data-cgg="${g.id}" aria-pressed="${S.ui.cargaG === g.id}"><i style="--c:var(--accent)"></i>${esc(g.nombre)}</button>`).join('')}</div>` : ''}
     ${S.ui.cargaG ? grupoStatsHTML(deps) : ''}
     <div class="card scroll"><table class="data"><thead><tr><th>Deportista</th><th class="n">Semana pasada (UA)</th><th class="n">Esta semana (UA)</th><th class="n">Cambio</th></tr></thead><tbody>
-    ${filas.map(f => `<tr><td><button class="btn ghost sm" data-cg="${f.d.id}">${esc(f.d.nombre)}</button></td><td class="n">${f.ant}</td><td class="n">${f.act}</td><td class="n">${f.ant ? (f.act >= f.ant ? '+' : '') + Math.round((f.act - f.ant) / f.ant * 100) + ' %' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    ${filas.map(f => `<tr><td><button class="btn ghost sm" data-cg="${f.d.id}">${esc(nomDep(f.d))}</button></td><td class="n">${f.ant}</td><td class="n">${f.act}</td><td class="n">${f.ant ? (f.act >= f.ant ? '+' : '') + Math.round((f.act - f.ant) / f.ant * 100) + ' %' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   m.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { S.ui.cargaDep = b.dataset.cg; renderCoach(); });
   const ch = $('#chG'); if (ch) { const W = deps.map(d => statsSem(d, 8)); barras2(ch, W[0].map((x, i) => { const a = W.reduce((t, w) => t + w[i].n, 0), b = W.reduce((t, w) => t + w[i].hechas, 0); return { etq: fmtD(x.l), a, b, tip: `Semana del ${fmtD(x.l)}: ${b} de ${a} sesiones hechas (${a ? Math.round(b / a * 100) : 0} %)` }; })); }
   m.querySelectorAll('[data-cgg]').forEach(b => b.onclick = () => { S.ui.cargaG = b.dataset.cgg; renderCoach(); });
@@ -2646,7 +2683,7 @@ function vCargaDep(m, dep, propio) {
 // Gráfico de barras de una sola serie (SVG), con tooltip al pasar o tocar
 // Previsto frente a hecho por semana (últimas n semanas) para una persona
 function statsSem(d, n = 12) {
-  const lun0 = monday(today()), ss = sesionesDe(d);
+  const lun0 = monday(today()), ss = sesionesDe(d).filter(s => cuentaSes(s, d));
   return Array.from({ length: n }, (_, i) => {
     const l = addDays(lun0, -7 * (n - 1 - i)), k0 = key(l), k1 = key(addDays(l, 6)), sem = ss.filter(s => s.fecha >= k0 && s.fecha <= k1);
     let ePlan = 0, eHecho = 0, mPlan = 0, mHecho = 0, uaT = 0, rpes = [];

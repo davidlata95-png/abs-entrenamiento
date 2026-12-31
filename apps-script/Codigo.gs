@@ -681,6 +681,8 @@ function resumenSesion_(s) {
   const extra = s.deporte === 'natacion' && m ? Math.round(m).toLocaleString('es-ES') + ' m' : s.duracion ? s.duracion + ' min' : '';
   return tit + (extra ? ': ' + extra : '');
 }
+// Cliente en pausa ese día (d.pausas = [{ desde, hasta }]; sin «hasta», hasta que el entrenador lo reactive): no recibe los avisos de entreno
+function enPausa_(d, dia) { return (d.pausas || []).some(p => p.desde <= dia && (!p.hasta || dia <= p.hasta)); }
 // Aviso de cada mañana: «Hoy tienes entrenamiento» con el resumen de cada sesión (y los lunes, recordar el check-in).
 // Al día siguiente de la última sesión de un plan (mesociclo) con fuerza, aviso de que ya puede ver su progreso.
 // Se instala con instalarAvisos().
@@ -689,7 +691,7 @@ function avisosDiarios() {
   const ayer = Utilities.formatDate(new Date(ahora.getTime() - 864e5), 'Europe/Madrid', 'yyyy-MM-dd');
   const lunes = Utilities.formatDate(ahora, 'Europe/Madrid', 'u') === '1';
   const ses = docs_(filas, 'sesion'), planes = docs_(filas, 'plan');
-  docs_(filas, 'deportista').filter(d => !d.archivado).forEach(d => {
+  docs_(filas, 'deportista').filter(d => !d.archivado && !enPausa_(d, hoy)).forEach(d => {
     const mias = sesionesDelDia_(ses, d, hoy);
     // Texto elegido por el entrenador (13 dic 2026): «Hoy hay entreno, Nacho» · «Hoy toca esto. Cuando acabes, márcalo y cuéntame qué tal.» + resumen
     const pila = String(d.nombre || '').trim().split(/\s+/)[0];
@@ -717,7 +719,7 @@ function avisosNoche() {
     if (r && ((r.rpe !== undefined && r.rpe !== '') || r.minutos || algo(r.sets) || algo(r.hecho))) return true;
     return acts.some(x => x.dep === d.id && STRAVA_DEP_[x.tipo] === s.deporte);
   };
-  docs_(filas, 'deportista').filter(d => !d.archivado).forEach(d => {
+  docs_(filas, 'deportista').filter(d => !d.archivado && !enPausa_(d, hoy)).forEach(d => {
     const pend = sesionesDelDia_(ses, d, hoy).filter(s => !hecha(s, d));
     if (!pend.length) return;
     const nom = s => '«' + (s.titulo || DEP_N_[s.deporte] || 'Sesión') + '»';
