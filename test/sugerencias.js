@@ -37,10 +37,18 @@ const { chromium } = require('playwright'); const assert = require('assert'); co
     await abre(1); await p.fill('dialog.edt [data-tk="reps"]', '6'); await ok(); x = await it(1); assert.deepStrictEqual([x.reps, x.video], ['6', yt('b')]);
     // Editor completo
     await p.evaluate(() => { cerrarEd(); editSesion(byId('sesion', 's1')); }); const E = k => p.locator(`#edBody [data-i="0|0"][data-ik="${k}"]`);
+    assert.strictEqual(await p.locator('#edBody [data-edv="0|0"]').innerText(), 'Sin vídeo');
     await E('nombre').fill('press'); if (OUT) await p.screenshot({ path: `${OUT}/editor-${n}.png` }); await p.locator('.bsug button').first().click(); assert.strictEqual(await E('video').inputValue(), yt('b'));
     await E('nombre').fill('Otra cosa'); await E('reps').click(); assert.strictEqual(await E('video').inputValue(), '');
     await E('video').fill(yt('z')); await E('nombre').fill('Dominada prona'); await E('reps').click(); assert.strictEqual(await E('video').inputValue(), yt('z'), 'respeta el enlace pegado');
     await E('nombre').fill('domin'); await p.locator('.bsug button', { hasText: 'banda' }).click(); await p.click('#edOk'); x = await it(0); assert.deepStrictEqual([x.nombre, x.ej, x.video], ['Dominada con banda', 'e3', yt('d')]);
+    // Ejercicio nuevo: campo vacío = toda la biblioteca; plurales y «de» no estorban; sin resultados lo dice
+    await p.evaluate(() => editSesion(byId('sesion', 's1'))); await p.click('[data-ab="0"]'); const N = p.locator('#edBody [data-i="0|2"][data-ik="nombre"]'), L = p.locator('.bsug button');
+    await N.click(); assert.strictEqual(await L.count(), 4); if (OUT) await p.screenshot({ path: `${OUT}/nuevo-${n}.png` });
+    await N.fill('dominadas'); assert.strictEqual(await L.count(), 2); await N.fill('press de banca'); assert.strictEqual(await L.count(), 1); await N.fill('zzzz'); assert.strictEqual(await p.locator('.bsug p').count(), 1);
+    await N.fill('press de banca'); await L.first().click(); const M = p.locator('#edBody [data-edv="0|2"] .edvb'); await M.click(); assert(/embed\/b{11}/.test(await p.evaluate(() => document.querySelector('#vd[open] iframe').src))); await p.click('#vd .vclose');
+    if (OUT) await p.screenshot({ path: `${OUT}/video-editor-${n}.png` });
+    await p.click('#edOk'); x = await it(2); assert.deepStrictEqual([x.nombre, x.video], ['Press banca', yt('b')]);
     await p.evaluate(o => guardar([{ tipo: 'sesion', doc: JSON.parse(o) }]), orig); await p.waitForTimeout(1500); await p.close();
   }
   assert.deepStrictEqual(errs, []); console.log('SUGERENCIAS OK'); await b.close(); srv.close(); process.exit(0);

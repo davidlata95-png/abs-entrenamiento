@@ -955,3 +955,4 @@ dialog.edt{width:min(560px,94vw)}dialog.edt .row{display:flex;gap:8px;flex-wrap:
 .edv{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.edv small{color:var(--muted);font-size:12px}
 .edvb{position:relative;width:96px;height:54px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--card2);cursor:pointer;flex:0 0 auto}.edvb img{width:100%;height:100%;object-fit:cover;display:block}
 .edvb span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.25)}.edvb svg{width:22px;height:22px}
+.edv:empty{display:none}.bsug p{margin:0;padding:8px;font-size:13px;color:var(--muted)}
