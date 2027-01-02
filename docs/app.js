@@ -2080,7 +2080,9 @@ function editSesion(s, nueva, enPlan) {
     // Nombre del ejercicio: al elegirlo de la biblioteca (o escribir uno que existe) se pone su vídeo; si es otro, se quita el que había
     B.querySelectorAll('[data-ik="nombre"]').forEach(el => {
       const [bi, ii] = el.dataset.i.split('|').map(Number), it = s.bloques[bi].items[ii], vi = B.querySelector(`[data-i="${el.dataset.i}"][data-ik="video"]`);
-      const poner = e => { ponerEj(it, e); vi.value = it.video || ''; };
+      const mini = () => { B.querySelector(`[data-edv="${el.dataset.i}"]`).innerHTML = vidEd({ nombre: el.value.trim(), ej: it.ej, video: vi.value }, s.deporte); };
+      const poner = e => { ponerEj(it, e); vi.value = it.video || ''; mini(); };
+      vi.addEventListener('input', mini);
       conSug(el, s.deporte, poner);
       el.addEventListener('change', () => {
         const v = el.value.trim(), antes = String(it.nombre || '').trim(); if (v === antes) return;
@@ -2088,6 +2090,7 @@ function editSesion(s, nueva, enPlan) {
         if (e && !suyo) return poner(e);
         it.nombre = v; if (e) it.ej = e.id; else delete it.ej;
         if (!suyo && antes && vi.value) { vi.value = ''; delete it.video; toast(`«${v}» no está en la biblioteca: se ha quitado el vídeo anterior`, 3500); }
+        mini();
       });
     });
     B.querySelectorAll('[data-bk="circuito"]').forEach(x => x.onchange = () => { leer(); pintar(); });
@@ -2190,27 +2193,37 @@ window.visualViewport?.addEventListener('resize', colocarSug);
 // Campo con el nombre de un ejercicio: al escribir sale la biblioteca; ratón, dedo o flechas + Intro para elegir
 function conSug(el, dep, pick) {
   el.setAttribute('autocomplete', 'off');
-  el.addEventListener('input', () => sugerirEj(el, dep, e => { el.value = e.nombre; cerrarSug(); pick(e); }));
+  const abrir = () => sugerirEj(el, dep, e => { el.value = e.nombre; cerrarSug(); pick(e); });
+  el.addEventListener('input', abrir);
+  ['focus', 'click'].forEach(ev => el.addEventListener(ev, () => { if (!el.value.trim() && sugDe !== el) abrir(); })); // campo vacío: toda la biblioteca
   el.addEventListener('keydown', e => { if (sugNav(e)) e.stopImmediatePropagation(); }, true);
   el.addEventListener('blur', () => setTimeout(() => { if (sugDe === el && document.activeElement !== el) cerrarSug(); }, 150));
 }
 const miniVid = u => `<img src="https://i.ytimg.com/vi/${vidId(u)}/mqdefault.jpg" alt="" loading="lazy">`;
+// Busca por palabras sueltas, sin tildes, plurales ni «de/con/en»; si ninguno las tiene todas, salen los más parecidos
+const SUG_NO = new Set(['de', 'del', 'con', 'a', 'al', 'en', 'el', 'la', 'los', 'las', 'y', 'o', 'un', 'una']);
+function buscarEj(txt, dep) {
+  const q = norm(txt.trim()), ts = q.split(/[^a-z0-9ñ]+/).filter(Boolean), ut = ts.filter(w => !SUG_NO.has(w));
+  const ws = (ut.length ? ut : ts).map(w => w.length > 4 ? w.replace(/([^aeiou])es$/, '$1').replace(/s$/, '') : w);
+  const l = D.ejercicio.map(e => { const n = norm(e.nombre || ''); return { e, k: ws.filter(w => n.includes(w)).length, ini: n.startsWith(q) }; });
+  const todas = l.filter(x => x.k === ws.length), res = todas.length ? todas : l.filter(x => x.k >= ws.length / 2);
+  return res.sort((a, b) => b.k - a.k || (b.e.deporte === dep) - (a.e.deporte === dep) || b.ini - a.ini || a.e.nombre.localeCompare(b.e.nombre)).slice(0, q ? 12 : 60).map(x => x.e);
+}
 function sugerirEj(el, dep, pick) {
-  const q = norm(el.value.trim());
-  if (q.length < 2) return cerrarSug();
-  const ws = q.split(/\s+/), l = D.ejercicio.filter(e => { const n = norm(e.nombre || ''); return ws.every(w => n.includes(w)); })
-    .sort((a, b) => (b.deporte === dep) - (a.deporte === dep) || norm(b.nombre).startsWith(q) - norm(a.nombre).startsWith(q) || !!vidId(b.video) - !!vidId(a.video) || a.nombre.localeCompare(b.nombre)).slice(0, 12);
-  if (!l.length) return cerrarSug();
+  const q = el.value.trim(), gym = dep === 'fuerza' || dep === 'otro';
+  if (q.length < 2 && !gym) return cerrarSug();
+  const l = buscarEj(q, dep);
+  if (!l.length && !(gym && q.length > 2)) return cerrarSug();
   if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'bsug'; (el.closest('dialog') || document.body).appendChild(sugEl); }
   sugDe = el; colocarSug();
   sugPick = i => pick(l[i]); sugI = -1;
-  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? miniVid(e.video) : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('');
+  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? miniVid(e.video) : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('') || '<p>Nada parecido en la biblioteca: se guarda como lo escribas</p>';
   sugEl.scrollTop = 0;
   sugEl.querySelectorAll('[data-si]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); sugPick?.(+b.dataset.si); });
 }
 function sugNav(e) {
   if (!sugEl) return false;
-  const bs = [...sugEl.querySelectorAll('[data-si]')];
+  const bs = [...sugEl.querySelectorAll('[data-si]')]; if (!bs.length && e.key !== 'Escape') return false;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === sugI)); bs[sugI].scrollIntoView({ block: 'nearest' }); return true; }
   if (e.key === 'Enter' && sugI >= 0) { e.preventDefault(); sugPick?.(sugI); return true; }
   if (e.key === 'Escape') { e.preventDefault(); cerrarSug(); return true; }
@@ -2343,11 +2356,17 @@ function filasEd(dep, bi, ii, it, r3s) {
     ${fs.some(f => f.sup) ? '<p class="small muted" style="margin:4px 0 0">Las filas marcadas no decían zona: se ha supuesto. Revísalas.</p>' : ''}
     <div class="row"><button type="button" class="btn sm" data-fa="${id}">+ Fila</button><button type="button" class="btn sm ghost" data-ft="${id}">Rellenar filas desde el texto</button><span class="grow"></span><span class="tot mono" data-ftot="${id}"></span></div></div>`;
 }
+// Vídeo que verá el deportista en ese ejercicio, para abrirlo desde el editor
+function vidEd(it, dep) {
+  const u = vidDe(it);
+  return vidId(u) ? `<button type="button" class="edvb" ${tramo(u)} data-n="${esc(it.nombre || '')}" aria-label="Ver vídeo de ${esc(it.nombre || 'este ejercicio')}">${miniVid(u)}<span>${PLAY}</span></button><small>Toca para ver el vídeo</small>` : dep === 'fuerza' && it.nombre ? '<small>Sin vídeo</small>' : '';
+}
 function itemEd(dep, bi, ii, it, r3s) {
   const id = `${bi}|${ii}`;
   const conTexto = dep !== 'fuerza', eco = conEcos(dep);
   return `<div class="eitem"><div class="top"><label class="grow">Ejercicio / tarea<input data-i="${id}" data-ik="nombre" value="${esc(it.nombre)}" placeholder="${conTexto ? 'p. ej. Calentamiento, 6x100 progresivo' : 'Nombre del ejercicio'}"></label>
     <button class="icon" data-mi="${bi}|${ii}|-1" aria-label="Subir">↑</button><button class="icon" data-mi="${bi}|${ii}|1" aria-label="Bajar">↓</button><button class="icon" data-di="${id}" aria-label="Quitar">✕</button></div>
+    <div class="edv" data-edv="${id}">${vidEd(it, dep)}</div>
     ${conTexto ? `<label>${dep === 'natacion' ? 'Entreno escrito tal cual (p. ej. «6x50 @ :50 A1» o «200 A2 + 100 A3»; respeta sangrías)' : eco ? 'Entreno escrito como en Train2Go (p. ej. 8x50 R2 d/15")' : 'Descripción (texto tal cual lo verá el deportista)'}<textarea data-i="${id}" data-ik="texto" ${eco ? 'class="mono"' : ''}>${esc(it.texto || '')}</textarea></label>` : ''}
     ${dep === 'natacion' ? leyendaNat() : ''}${eco ? filasEd(dep, bi, ii, it, r3s) : ''}
     <div class="fields">${eco ? '' : (CAMPOS[dep] || CAMPOS.otro).map(([k, n]) => `<label>${n}<input data-i="${id}" data-ik="${k}" value="${esc(it[k] || '')}"></label>`).join('')}
@@ -3956,7 +3975,7 @@ function setupDialogs() {
   $('#pk').addEventListener('click', e => { if (e.target.id === 'pk') $('#pk').close(); });
   $('#rPlus').onclick = () => { if (R.fin || R.none) return; R.end += 15000; R.tot += 15; tick(); };
   $('#rSkip').onclick = ocultarDescanso;
-  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb, #edBody .bvid, #edBody .hvid[data-v]'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
+  document.addEventListener('click', e => { const t = e.target.closest('#edBody .thumb, #edBody .bvid, #edBody .hvid[data-v], #edBody .edvb[data-v]'); if (t) { abrirVideo.h = !!t.dataset.h; abrirVideo(t.dataset.v, t.dataset.n, t.dataset.s, t.dataset.e); } });
 }
 function abrirEd(titulo, html, ok, okTxt = 'Guardar') { $('#edT').textContent = titulo; $('#edBody').classList.remove('ancho'); $('#edBody').innerHTML = html; $('#edOk').textContent = okTxt; edOk = ok; const d = $('#ed'); if (!d.open) d.showModal(); $('#edBody').scrollTop = 0; }
 function cerrarEd() { const d = $('#ed'); if (d.open) d.close(); edOk = null; }
