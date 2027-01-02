@@ -555,7 +555,7 @@ async function entrarCoach(clave, silencioso) {
     // aplica lo que quedó pendiente en la cola
     colaG.forEach(c => c.op === 'guardar' ? c.docs.forEach(x => { const l = D[x.tipo]; const i = l.findIndex(d => d.id === x.doc.id); if (i >= 0) l[i] = x.doc; else l.push(x.doc); }) : c.items.forEach(x => D[x.tipo] = D[x.tipo].filter(d => d.id !== x.id)));
     LS.set('abs2-cache', { modo: 'coach', datos: D });
-    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas).then(importarHyroxMMSS).then(importarHyroxNerea); importarNoaEne27().then(importarNoaEne27Fechas); importarNachoEne27().then(importarNachoEne27Videos); stravaSyncCoach(); pushCoach();
+    migrarCats(); migrarBib(); migrarEstilos(); marcoCoach(); abrirDeep(); vaciarCola(); importarFastForce(); importarFastForceV2(); importarFastForceV3(); importarHyroxDavid(); importarHyroxMayo().then(importarHyroxTransicion).then(importarHyroxX16).then(importarHyroxGrupo5).then(importarHyroxPrevencion).then(importarHyroxX16Real).then(importarHyroxX16Real2).then(importarHyroxHP).then(importarHyroxV18).then(importarHyroxTrineo).then(importarHyroxCadenas).then(importarHyroxMMSS).then(importarHyroxNerea); importarNoaEne27().then(importarNoaEne27Fechas); importarNachoEne27().then(importarNachoEne27Videos).then(importarNachoEne27Series); stravaSyncCoach(); pushCoach();
   } catch (e) {
     if (cache?.modo === 'coach') { Object.assign(D, cache.datos); marcoCoach(); setSync('Sin conexión: trabajando con la última copia'); }
     else if (!silencioso) $('#err').textContent = 'No hay conexión con la hoja.';
@@ -908,6 +908,17 @@ async function importarNachoEne27Videos() {
     const cambios = docs.map(x => { const s = byId('sesion', x.doc.id); return s ? { tipo: 'sesion', doc: { ...s, bloques: x.doc.bloques } } : null; }).filter(Boolean);
     if (cambios.length) { guardar(cambios); renderCoach(); toast('Mesociclo de Nacho: vídeos añadidos', 3500); }
     LS.set('abs2-mig-nacho-ene27-v', true);
+  } catch (e) {}
+}
+
+/* Nacho · las series van en el bloque: quita el número de series de cada ejercicio en las sesiones ya importadas */
+async function importarNachoEne27Series() {
+  if (LS.get('abs2-mig-nacho-ene27-s', false)) return;
+  try {
+    const docs = await (await fetch('migracion-nacho-ene27.json', { cache: 'no-store' })).json();
+    const cambios = docs.map(x => { const s = byId('sesion', x.doc.id); return s ? { tipo: 'sesion', doc: { ...s, bloques: x.doc.bloques } } : null; }).filter(Boolean);
+    if (cambios.length) { guardar(cambios); renderCoach(); toast('Mesociclo de Nacho: series por bloque', 3500); }
+    LS.set('abs2-mig-nacho-ene27-s', true);
   } catch (e) {}
 }
 
