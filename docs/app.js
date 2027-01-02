@@ -40,6 +40,19 @@ const CATS = {
 // Categorías antiguas → nuevas (se aplica sola al entrar el entrenador)
 const CAT_ANT_NAT = { 'Calentamiento': 'Warm up', 'Técnica': 'Ejercicios de técnica', 'Velocidad': 'Potencia', 'Vuelta a la calma': 'Cool down' };
 const CAT_ANT = { 'Movilidad': 'Warm up', 'Pliometría y lanzamientos': 'Saltos, pliometría y fuerza explosiva', 'Derivados olímpicos': 'Saltos, pliometría y fuerza explosiva', 'Empuje': 'Fuerza · Empuje', 'Tracción': 'Fuerza · Tracción', 'Dominante de rodilla': 'Fuerza · Dominante de rodilla', 'Dominante de cadera': 'Fuerza · Dominante de cadera', 'Core': 'Accesorios', 'Prevención de hombro': 'Accesorios' };
+// Filtros por tipo de ejercicio de gimnasio: agrupan las categorías de arriba con los nombres que usa el entrenador
+const TIPOS_EJ = [['mov', 'Movilidad', /warm|movil|calent/i], ['act', 'Activación', /activ/i], ['pot', 'Potencia', /salto|pliom|potenc|explos|ol[ií]mp/i], ['fza', 'Fuerza', /^fuerza/i], ['acc', 'Core y accesorios', /acces|core|prevenci/i]];
+const SUB_FZA = [['fza.emp', 'Empuje', /empuje/i], ['fza.tra', 'Tracción', /tracci/i], ['fza.rod', 'Rodilla', /rodilla/i], ['fza.cad', 'Cadera', /cadera/i]];
+const esGym = dep => dep === 'fuerza' || dep === 'otro';
+const deTipo = (e, g) => {
+  if (!g) return true; if (!esGym(e.deporte)) return false;
+  const c = e.cat || '', [k, sub] = g.split('.'), tp = TIPOS_EJ.find(x => x[2].test(c));
+  return tp?.[0] === k && (!sub || SUB_FZA.find(x => x[0] === g)[2].test(c));
+};
+function chipsTipo(g) {
+  const hay = x => D.ejercicio.some(e => vidId(e.video) && deTipo(e, x[0])), ch = ([k, n], on, cls = '') => `<button type="button" class="chip ${cls}" data-tip="${k}" aria-pressed="${on}">${n}</button>`;
+  return `<div class="chips tipos" role="group" aria-label="Tipo de ejercicio">${ch(['', 'Todos'], !g)}${TIPOS_EJ.filter(hay).map(x => ch(x, g.split('.')[0] === x[0]) + (x[0] === 'fza' && g.startsWith('fza') ? SUB_FZA.filter(hay).map(y => ch(y, g === y[0], 'sub')).join('') : '')).join('')}</div>`;
+}
 const ordCat = (dep, c) => { const i = (CATS[dep] || []).indexOf(c); return i < 0 ? 99 : i; };
 // Natación: cada ejercicio va a un estilo (o submarino, salidas, virajes) y se ordena por dificultad (orden manual del entrenador)
 const ESTILOS = ['Crol', 'Espalda', 'Braza', 'Mariposa', 'Submarino', 'Salidas', 'Virajes'];
@@ -2179,8 +2192,8 @@ function bloquesEdit(s, r, sel) {
 // Biblioteca de ejercicios: buscar por nombre y lista desplegable al escribir
 const ejPorNombre = n => { const q = norm(String(n || '').trim()); return q ? D.ejercicio.find(e => norm(e.nombre || '') === q) : null; };
 function ponerEj(it, e) { it.nombre = e.nombre; it.ej = e.id; if (vidId(e.video)) it.video = e.video; else delete it.video; }
-let sugEl = null, sugI = -1, sugPick = null, sugDe = null;
-function cerrarSug() { sugEl?.remove(); sugEl = null; sugI = -1; sugPick = null; sugDe = null; }
+let sugEl = null, sugI = -1, sugPick = null, sugDe = null, sugG = '';
+function cerrarSug() { sugEl?.remove(); sugEl = null; sugI = -1; sugPick = null; sugDe = null; sugG = ''; }
 // La lista va pegada al campo: debajo, o encima si el teclado del móvil no deja sitio
 function colocarSug() {
   if (!sugEl || !sugDe) return;
@@ -2188,37 +2201,42 @@ function colocarSug() {
   const ab = y1 - r.bottom - 10, ar = r.top - y0 - 10, sube = ab < 180 && ar > ab, w = Math.min(Math.max(r.width, 260), innerWidth - 16);
   Object.assign(sugEl.style, { left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px', width: w + 'px', maxHeight: Math.max(90, Math.min(330, sube ? ar : ab)) + 'px', top: sube ? 'auto' : r.bottom + 2 + 'px', bottom: sube ? innerHeight - r.top + 2 + 'px' : 'auto' });
 }
-document.addEventListener('scroll', e => { if (sugEl && e.target !== sugEl) colocarSug(); }, true);
+document.addEventListener('scroll', e => { if (sugEl && !sugEl.contains(e.target)) colocarSug(); }, true);
 window.visualViewport?.addEventListener('resize', colocarSug);
 // Campo con el nombre de un ejercicio: al escribir sale la biblioteca; ratón, dedo o flechas + Intro para elegir
 function conSug(el, dep, pick) {
   el.setAttribute('autocomplete', 'off');
-  const abrir = () => sugerirEj(el, dep, e => { el.value = e.nombre; cerrarSug(); pick(e); });
-  el.addEventListener('input', abrir);
-  ['focus', 'click'].forEach(ev => el.addEventListener(ev, () => { if (!el.value.trim() && sugDe !== el) abrir(); })); // campo vacío: toda la biblioteca
+  const abrir = () => sugerirEj(el, dep, e => { el.value = el.dataset.ini = e.nombre; cerrarSug(); pick(e); });
+  el.dataset.ini = el.value; // mientras no se escriba, la lista enseña toda la biblioteca
+  el.addEventListener('input', () => { if (el.value !== el.dataset.ini) el.dataset.ini = ''; abrir(); });
+  el.addEventListener('focus', () => { if (!el.value.trim() && sugDe !== el) abrir(); });
+  el.addEventListener('click', () => { if (sugDe !== el) { el.dataset.ini = el.value; abrir(); } });
   el.addEventListener('keydown', e => { if (sugNav(e)) e.stopImmediatePropagation(); }, true);
   el.addEventListener('blur', () => setTimeout(() => { if (sugDe === el && document.activeElement !== el) cerrarSug(); }, 150));
 }
 const miniVid = u => `<img src="https://i.ytimg.com/vi/${vidId(u)}/mqdefault.jpg" alt="" loading="lazy">`;
 // Busca por palabras sueltas, sin tildes, plurales ni «de/con/en»; si ninguno las tiene todas, salen los más parecidos
 const SUG_NO = new Set(['de', 'del', 'con', 'a', 'al', 'en', 'el', 'la', 'los', 'las', 'y', 'o', 'un', 'una']);
-function buscarEj(txt, dep) {
+function buscarEj(txt, dep, g) {
   const q = norm(txt.trim()), ts = q.split(/[^a-z0-9ñ]+/).filter(Boolean), ut = ts.filter(w => !SUG_NO.has(w));
   const ws = (ut.length ? ut : ts).map(w => w.length > 4 ? w.replace(/([^aeiou])es$/, '$1').replace(/s$/, '') : w);
-  const l = D.ejercicio.map(e => { const n = norm(e.nombre || ''); return { e, k: ws.filter(w => n.includes(w)).length, ini: n.startsWith(q) }; });
+  const l = D.ejercicio.filter(e => deTipo(e, g)).map(e => { const n = norm(e.nombre || ''); return { e, k: ws.filter(w => n.includes(w)).length, ini: n.startsWith(q) }; });
   const todas = l.filter(x => x.k === ws.length), res = todas.length ? todas : l.filter(x => x.k >= ws.length / 2);
-  return res.sort((a, b) => b.k - a.k || (b.e.deporte === dep) - (a.e.deporte === dep) || b.ini - a.ini || a.e.nombre.localeCompare(b.e.nombre)).slice(0, q ? 12 : 60).map(x => x.e);
+  if (!q) return res.map(x => x.e).sort((a, b) => (b.deporte === dep) - (a.deporte === dep) || ordenEj(a, b)).slice(0, 200);
+  return res.sort((a, b) => b.k - a.k || (b.e.deporte === dep) - (a.e.deporte === dep) || b.ini - a.ini || a.e.nombre.localeCompare(b.e.nombre)).slice(0, g ? 40 : 12).map(x => x.e);
 }
 function sugerirEj(el, dep, pick) {
-  const q = el.value.trim(), gym = dep === 'fuerza' || dep === 'otro';
+  const v = el.value.trim(), q = v && el.value === el.dataset.ini ? '' : v, gym = esGym(dep);
   if (q.length < 2 && !gym) return cerrarSug();
-  const l = buscarEj(q, dep);
-  if (!l.length && !(gym && q.length > 2)) return cerrarSug();
+  const l = buscarEj(q, dep, sugG);
+  if (!l.length && !(gym && (sugG || q.length > 2))) return cerrarSug();
   if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'bsug'; (el.closest('dialog') || document.body).appendChild(sugEl); }
   sugDe = el; colocarSug();
   sugPick = i => pick(l[i]); sugI = -1;
-  sugEl.innerHTML = l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? miniVid(e.video) : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('') || '<p>Nada parecido en la biblioteca: se guarda como lo escribas</p>';
-  sugEl.scrollTop = 0;
+  const px = sugEl.querySelector('.tipos')?.scrollLeft || 0;
+  sugEl.innerHTML = (gym ? chipsTipo(sugG) : '') + (l.map((e, i) => `<button type="button" data-si="${i}">${vidId(e.video) ? miniVid(e.video) : '<i></i>'}<span>${esc(e.nombre)}</span>${e.cat ? `<small>${esc(e.cat)}</small>` : ''}</button>`).join('') || `<p>${sugG ? 'Nada parecido de este tipo. Prueba con «Todos»' : 'Nada parecido en la biblioteca: se guarda como lo escribas'}</p>`);
+  sugEl.scrollTop = 0; if (px) sugEl.querySelector('.tipos').scrollLeft = px;
+  sugEl.querySelectorAll('[data-tip]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); sugG = b.dataset.tip; sugerirEj(el, dep, pick); });
   sugEl.querySelectorAll('[data-si]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); sugPick?.(+b.dataset.si); });
 }
 function sugNav(e) {
@@ -2374,14 +2392,15 @@ function itemEd(dep, bi, ii, it, r3s) {
     <label>Indicación<input data-i="${id}" data-ik="notas" value="${esc(it.notas || '')}"></label></div>`;
 }
 function elegirEjercicio(dep, cb) {
-  const dl = $('#pk'); let f = { q: '', dep, cat: '' };
+  const dl = $('#pk'); let f = { q: '', dep, cat: '', g: '' }; const gym = esGym(dep);
   const pintar = () => {
-    const lista = D.ejercicio.filter(e => (!f.dep || e.deporte === f.dep) && (!f.cat || e.cat === f.cat) && (!f.q || norm(e.nombre).includes(norm(f.q)))).sort(ordenEj);
+    const lista = D.ejercicio.filter(e => (!f.dep || e.deporte === f.dep || (gym && esGym(e.deporte))) && deTipo(e, f.g) && (!f.cat || e.cat === f.cat) && (!f.q || norm(e.nombre).includes(norm(f.q)))).sort(ordenEj);
+    $('#pkG').innerHTML = gym ? chipsTipo(f.g) : ''; $('#pkG').querySelectorAll('[data-tip]').forEach(b => b.onclick = () => { f.g = b.dataset.tip; pintar(); });
     let ult = null;
     $('#pkL').innerHTML = lista.length ? lista.slice(0, 300).map(e => `${e.cat !== ult ? `<div class="bh" style="--c:${DEP[e.deporte]?.c}"><i></i>${esc((ult = e.cat) || 'Sin categoría')}</div>` : ''}<button class="item" data-pe="${e.id}"><div class="t"><b>${esc(e.nombre)}</b><small>${esc(e.cat || '')}</small></div>${e.video ? '<span class="small muted">▶</span>' : ''}</button>`).join('') : '<div class="empty">Nada en la biblioteca con ese filtro.</div>';
     $('#pkL').querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { dl.close(); cb(byId('ejercicio', b.dataset.pe)); });
   };
-  $('#pkC').innerHTML = `<option value="">Todas las categorías</option>${(CATS[dep] || []).map(c => `<option>${esc(c)}</option>`).join('')}`;
+  $('#pkC').hidden = gym; $('#pkC').innerHTML = `<option value="">Todas las categorías</option>${(CATS[dep] || []).map(c => `<option>${esc(c)}</option>`).join('')}`;
   $('#pkQ').value = ''; $('#pkQ').oninput = e => { f.q = e.target.value; pintar(); };
   $('#pkC').onchange = e => { f.cat = e.target.value; pintar(); };
   pintar(); dl.showModal(); $('#pkQ').focus();
@@ -2426,8 +2445,8 @@ function vPlan(m) {
 /* ---------- Biblioteca ---------- */
 function vBiblioteca(m) {
   const f = S.ui.bib = S.ui.bib || { dep: 'fuerza', cat: '', q: '', est: '' };
-  const nat = f.dep === 'natacion', est = nat ? f.est || '' : '';
-  const lista = D.ejercicio.filter(e => vidId(e.video) && e.deporte === f.dep && (!f.cat || e.cat === f.cat) && (!est || (est === '-' ? !e.estilo : e.estilo === est)) && (!f.q || norm(e.nombre + ' ' + (e.texto || '')).includes(norm(f.q)))).sort(est ? ordDif : ordenEj);
+  const nat = f.dep === 'natacion', est = nat ? f.est || '' : '', gym = f.dep === 'fuerza';
+  const lista = D.ejercicio.filter(e => vidId(e.video) && e.deporte === f.dep && (gym ? deTipo(e, f.g || '') : !f.cat || e.cat === f.cat) && (!est || (est === '-' ? !e.estilo : e.estilo === est)) && (!f.q || norm(e.nombre + ' ' + (e.texto || '')).includes(norm(f.q)))).sort(est ? ordDif : ordenEj);
   const grupos = []; lista.forEach(e => { const g = grupos[grupos.length - 1]; if (g && g.cat === (e.cat || '')) g.l.push(e); else grupos.push({ cat: e.cat || '', l: [e] }); });
   const nEst = k => D.ejercicio.filter(e => e.deporte === 'natacion' && vidId(e.video) && (k === '-' ? !e.estilo : e.estilo === k)).length;
   const tarjeta = (e, i) => `<div class="item ejrow">${est ? `<span class="pos mono">${i + 1}</span>` : ''}<button class="t lnkb" data-e="${e.id}">${vidId(e.video) ? `<img src="https://i.ytimg.com/vi/${vidId(e.video)}/default.jpg" alt="" width="48" height="36" style="border-radius:6px;object-fit:cover;flex:none" loading="lazy">` : ''}<span><b>${esc(e.nombre)}</b><small>${[nat && !est && e.estilo, e.nivel, e.dur ? e.dur + ' s' : '', e.fuente].filter(Boolean).map(esc).join(' · ')}</small></span></button>${est && !f.q && !f.cat ? `<button class="icon" data-eo="${e.id}|-1" aria-label="Más fácil">↑</button><button class="icon" data-eo="${e.id}|1" aria-label="Más difícil">↓</button>` : ''}</div>`;
@@ -2437,9 +2456,11 @@ function vBiblioteca(m) {
     ${vacia ? '<div class="card row"><div class="grow"><b>Biblioteca vacía</b><div class="small muted">Puedes empezar con los ejercicios de fuerza del mesociclo High Force (con vídeo), calentamientos de natación de @swimcoachjj y los dos planes High Force de 4 semanas.</div></div><button class="btn pri" id="ini">Cargar biblioteca inicial</button></div>' : ''}
     <div class="chips">${Object.entries(DEP).map(([k, v]) => `<button class="chip" data-bd="${k}" aria-pressed="${f.dep === k}"><i style="--c:${v.c}"></i>${v.n} · ${n(k)}</button>`).join('')}</div>
     ${nat ? `<div class="seg2" role="group" aria-label="Estilo"><button type="button" data-est="" aria-pressed="${!est}">Todos</button>${ESTILOS.map(k => `<button type="button" data-est="${k}" aria-pressed="${est === k}">${k}<small>${nEst(k)}</small></button>`).join('')}${nEst('-') ? `<button type="button" data-est="-" aria-pressed="${est === '-'}">Sin estilo<small>${nEst('-')}</small></button>` : ''}</div>` : ''}
-    <div class="row"><input class="f grow" id="bq" placeholder="Buscar" value="${esc(f.q)}" style="max-width:320px"><select class="f" id="bc" style="max-width:260px"><option value="">Todas las categorías</option>${(CATS[f.dep] || []).map(c => `<option ${c === f.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="row"><input class="f grow" id="bq" placeholder="Buscar" value="${esc(f.q)}" style="max-width:320px"><select class="f" id="bc" ${gym ? 'hidden' : ''} style="max-width:260px"><option value="">Todas las categorías</option>${(CATS[f.dep] || []).map(c => `<option ${c === f.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    ${gym ? chipsTipo(f.g || '') : ''}
     ${est && lista.length ? `<p class="small muted" style="margin:0">De más fácil a más difícil. Usa las flechas para cambiar el orden.</p><div class="list">${lista.map(tarjeta).join('')}</div>`
       : lista.length ? grupos.map(g => `<h3 style="margin-top:6px">${esc(g.cat || 'Sin categoría')} <span class="small muted">· ${g.l.length}</span></h3><div class="libgrid">${g.l.map(e => tarjeta(e)).join('')}</div>`).join('') : '<div class="empty">No hay nada aquí todavía.</div>'}`;
+  m.querySelectorAll('[data-tip]').forEach(b => b.onclick = () => { f.g = b.dataset.tip; vBiblioteca(m); });
   m.querySelectorAll('[data-bd]').forEach(b => b.onclick = () => { f.dep = b.dataset.bd; f.cat = ''; vBiblioteca(m); });
   m.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { f.est = b.dataset.est; vBiblioteca(m); });
   m.querySelectorAll('[data-eo]').forEach(b => b.onclick = () => {
@@ -2452,7 +2473,7 @@ function vBiblioteca(m) {
   $('#bq').oninput = e => { f.q = e.target.value; clearTimeout(f._t); f._t = setTimeout(() => { vBiblioteca(m); const i = $('#bq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   $('#bc').onchange = e => { f.cat = e.target.value; vBiblioteca(m); };
   const bi = $('#ini'); if (bi) bi.onclick = async () => { bi.disabled = true; try { const docs = await (await fetch('inicial.json')).json(); guardar(docs); toast('Biblioteca cargada'); renderCoach(); } catch (e) { bi.disabled = false; toast('No se pudo cargar'); } };
-  $('#ne').onclick = () => editEjercicio({ id: uid(), nombre: '', deporte: f.dep, cat: f.cat || (CATS[f.dep] || [])[0] || '', estilo: est && est !== '-' ? est : '', video: '', texto: '', def: {} }, true);
+  $('#ne').onclick = () => editEjercicio({ id: uid(), nombre: '', deporte: f.dep, cat: (gym ? f.g && CATS.fuerza.find(c => deTipo({ deporte: 'fuerza', cat: c }, f.g)) : f.cat) || (CATS[f.dep] || [])[0] || '', estilo: est && est !== '-' ? est : '', video: '', texto: '', def: {} }, true);
   m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => editEjercicio(clone(byId('ejercicio', b.dataset.e))));
 }
 function editEjercicio(e, nuevo) {
@@ -3961,7 +3982,7 @@ let vidT = null;
 function dialogs() {
   return `<dialog id="vd" aria-label="Vídeo del ejercicio"><div class="vbox"><button type="button" class="vclose" aria-label="Cerrar vídeo">×</button><div class="vframe"><iframe title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><video muted autoplay loop playsinline preload="auto" hidden></video></div><p></p></div></dialog>
   <dialog id="ed"><div class="sheet"><header><button class="btn sm ghost" id="edX">Cancelar</button><h2 id="edT"></h2><button class="btn sm pri" id="edOk">Guardar</button></header><div class="body" id="edBody"></div></div></dialog>
-  <dialog id="pk" aria-label="Elegir de la biblioteca"><div class="card" style="width:min(560px,94vw);max-height:84vh;display:flex;flex-direction:column;gap:8px"><div class="row"><b class="grow">Biblioteca</b><button class="icon" id="pkX" aria-label="Cerrar">✕</button></div><div class="row"><input class="f grow" id="pkQ" placeholder="Buscar"><select class="f" id="pkC" style="max-width:200px"></select></div><div class="list" id="pkL" style="overflow:auto"></div></div></dialog>
+  <dialog id="pk" aria-label="Elegir de la biblioteca"><div class="card" style="width:min(560px,94vw);max-height:84vh;display:flex;flex-direction:column;gap:8px"><div class="row"><b class="grow">Biblioteca</b><button class="icon" id="pkX" aria-label="Cerrar">✕</button></div><div class="row"><input class="f grow" id="pkQ" placeholder="Buscar"><select class="f" id="pkC" style="max-width:200px"></select></div><div id="pkG"></div><div class="list" id="pkL" style="overflow:auto"></div></div></dialog>
   <div id="rest" hidden role="status" aria-live="polite"><div class="rbar"><i></i></div><div class="rrow"><div class="rtx"><small><span id="rLbl">Descanso</span> · <span id="rName"></span></small><b id="rTime">0:00</b></div><button type="button" id="rPlus">+15 s</button><button type="button" id="rSkip">Cerrar</button></div></div>`;
 }
 let edOk = null;
